@@ -1,4 +1,5 @@
 import { RefreshCw, Settings, Unplug, Usb } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type { UnifiedCapabilities } from '../services/protocol/types';
 import type { ConnectedKeyboard, WorkspaceTab } from '../types/keyboard';
 
@@ -14,13 +15,7 @@ interface TopBarProps {
   onOpenSettings: () => void;
 }
 
-const TABS: Array<{ id: WorkspaceTab; label: string }> = [
-  { id: 'keymap', label: '键位布局' },
-  { id: 'combos', label: 'Combos' },
-  { id: 'macros', label: '宏与动态' },
-  { id: 'advanced', label: '高级特性' },
-  { id: 'firmware', label: '固件刷机' },
-];
+const TAB_IDS: WorkspaceTab[] = ['keymap', 'combos', 'macros', 'advanced', 'firmware'];
 
 export function TopBar({
   keyboard,
@@ -33,6 +28,7 @@ export function TopBar({
   onSelectTab,
   onOpenSettings,
 }: TopBarProps) {
+  const { locale, setLocale, t } = useI18n();
   const combosSupported = capabilities.hasCombos;
   const macrosTabSupported =
     capabilities.hasMacros || capabilities.hasTapDance || capabilities.hasKeyOverrides;
@@ -71,20 +67,20 @@ export function TopBar({
           </span>
         ) : (
           <span className="hidden text-[11px] sm:inline" style={{ color: 'var(--kn-text-quiet)' }}>
-            Sofle 预览模式
+            {t.topBar.previewMode}
           </span>
         )}
       </div>
 
       {/* Center: Entropy-style quiet text tabs */}
-      <nav className="flex items-center gap-1" aria-label="工作区切换">
-        {TABS.map((tab, idx) => {
-          const active = activeTab === tab.id;
+      <nav className="flex items-center gap-1" aria-label="Workspace navigation">
+        {TAB_IDS.map((tabId, idx) => {
+          const active = activeTab === tabId;
           const unsupported =
-            (tab.id === 'combos' && !combosSupported) ||
-            (tab.id === 'macros' && !macrosTabSupported);
+            (tabId === 'combos' && !combosSupported) ||
+            (tabId === 'macros' && !macrosTabSupported);
           return (
-            <div key={tab.id} className="flex items-center">
+            <div key={tabId} className="flex items-center">
               {idx > 0 && (
                 <span
                   className="mx-2 h-3.5 w-px"
@@ -93,8 +89,8 @@ export function TopBar({
               )}
               <button
                 type="button"
-                onClick={() => onSelectTab(tab.id)}
-                title={unsupported ? '当前固件分支不支持此功能（点击可查看置灰状态）' : undefined}
+                onClick={() => onSelectTab(tabId)}
+                title={unsupported ? t.topBar.unsupportedTooltip : undefined}
                 className={`relative flex cursor-pointer items-center gap-1.5 px-3 py-2.5 text-xs transition ${
                   unsupported ? 'opacity-45' : ''
                 }`}
@@ -103,7 +99,7 @@ export function TopBar({
                   fontWeight: active ? 600 : 400,
                 }}
               >
-                <span>{tab.label}</span>
+                <span>{t.topBar.tabs[tabId]}</span>
                 {unsupported && (
                   <span
                     className="rounded px-1 py-0.2 text-[9px]"
@@ -112,14 +108,14 @@ export function TopBar({
                       color: 'var(--kn-text-quiet)',
                     }}
                   >
-                    未支持
+                    {t.common.unsupported}
                   </span>
                 )}
-                {tab.id === 'firmware' && hasUpdate && (
+                {tabId === 'firmware' && hasUpdate && (
                   <span
                     className="h-1.5 w-1.5 rounded-full"
                     style={{ backgroundColor: 'var(--kn-accent)' }}
-                    title="发现可更新固件"
+                    title={t.topBar.updateTooltip}
                   />
                 )}
                 {active && (
@@ -134,7 +130,7 @@ export function TopBar({
         })}
       </nav>
 
-      {/* Right: USB Connect / Settings */}
+      {/* Right: USB Connect / Language / Settings */}
       <div className="flex items-center gap-2">
         {keyboard ? (
           <button
@@ -148,7 +144,7 @@ export function TopBar({
             }}
           >
             <Unplug className="h-3.5 w-3.5" />
-            <span>断开</span>
+            <span>{t.topBar.disconnect}</span>
           </button>
         ) : (
           <button
@@ -166,14 +162,48 @@ export function TopBar({
             ) : (
               <Usb className="h-3.5 w-3.5" />
             )}
-            <span>{isConnecting ? '连接中...' : '连接键盘'}</span>
+            <span>{isConnecting ? t.topBar.connecting : t.topBar.connect}</span>
           </button>
         )}
+
+        <div
+          className="flex h-7 items-center rounded-lg border p-0.5 text-[11px]"
+          title={t.topBar.languageTooltip}
+          style={{
+            backgroundColor: 'var(--kn-surface)',
+            borderColor: 'var(--kn-border)',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLocale('en')}
+            className="cursor-pointer rounded px-1.5 py-0.5 transition"
+            style={{
+              backgroundColor: locale === 'en' ? 'var(--kn-surface-2)' : 'transparent',
+              color: locale === 'en' ? 'var(--kn-text)' : 'var(--kn-text-quiet)',
+              fontWeight: locale === 'en' ? 600 : 400,
+            }}
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            onClick={() => setLocale('zh')}
+            className="cursor-pointer rounded px-1.5 py-0.5 transition"
+            style={{
+              backgroundColor: locale === 'zh' ? 'var(--kn-surface-2)' : 'transparent',
+              color: locale === 'zh' ? 'var(--kn-text)' : 'var(--kn-text-quiet)',
+              fontWeight: locale === 'zh' ? 600 : 400,
+            }}
+          >
+            中文
+          </button>
+        </div>
 
         <button
           type="button"
           onClick={onOpenSettings}
-          title="代理设置"
+          title={t.topBar.settingsTooltip}
           className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border transition hover:opacity-85"
           style={{
             backgroundColor: 'var(--kn-surface)',

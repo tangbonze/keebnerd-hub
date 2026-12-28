@@ -5,6 +5,7 @@ import {
   createSoflePreviewMacros,
   createSoflePreviewTapDances,
 } from '../data/layouts/sofle';
+import { useI18n } from '../i18n';
 import { findActionById } from '../services/protocol/KeycodeCatalog';
 import type {
   UnifiedKeyAction,
@@ -33,6 +34,7 @@ export function DynamicMacrosPanel({
   onSaveTapDance,
   onSaveKeyOverride,
 }: DynamicMacrosPanelProps) {
+  const { t } = useI18n();
   const [subTab, setSubTab] = useState<SubTab>('macros');
   const [macroIdx, setMacroIdx] = useState(0);
   const [tdIdx, setTdIdx] = useState(0);
@@ -117,11 +119,11 @@ export function DynamicMacrosPanel({
 
   const currentUnsupportedMessage =
     subTab === 'macros' && !macrosSupported
-      ? `当前固件分支（${keymapState.branch}）未启用运行时 Macros 接口，下列控件已置灰禁用；可切换至 ZMK-Vial 或 DYA Studio 分支使用。`
+      ? t.dynamic.unsupportedMacros(keymapState.branch)
       : subTab === 'tapdance' && !tapDanceSupported
-        ? `当前固件分支（${keymapState.branch}）不支持 Tap Dance 运行时编辑，下列控件已置灰禁用；请切换至 ZMK-Vial 分支。`
+        ? t.dynamic.unsupportedTapDance(keymapState.branch)
         : subTab === 'overrides' && !overridesSupported
-          ? `当前固件分支（${keymapState.branch}）不支持 Key Overrides 运行时编辑，下列控件已置灰禁用；请切换至 ZMK-Vial 分支。`
+          ? t.dynamic.unsupportedOverrides(keymapState.branch)
           : null;
 
   return (
@@ -136,30 +138,30 @@ export function DynamicMacrosPanel({
             [
               {
                 id: 'macros',
-                label: `Macros 宏 (${macrosList.length})`,
+                label: t.dynamic.subTabs.macros(macrosList.length),
                 supported: macrosSupported,
               },
               {
                 id: 'tapdance',
-                label: `Tap Dance 连击 (${tapDancesList.length})`,
+                label: t.dynamic.subTabs.tapdance(tapDancesList.length),
                 supported: tapDanceSupported,
               },
               {
                 id: 'overrides',
-                label: `Key Overrides 覆写 (${keyOverridesList.length})`,
+                label: t.dynamic.subTabs.overrides(keyOverridesList.length),
                 supported: overridesSupported,
               },
             ] as Array<{ id: SubTab; label: string; supported: boolean }>
-          ).map((t) => {
-            const active = subTab === t.id;
+          ).map((subItem) => {
+            const active = subTab === subItem.id;
             return (
               <button
-                key={t.id}
+                key={subItem.id}
                 type="button"
-                onClick={() => setSubTab(t.id)}
-                title={!t.supported ? '当前分支不支持此项（点击可查看置灰界面）' : undefined}
+                onClick={() => setSubTab(subItem.id)}
+                title={!subItem.supported ? t.dynamic.subTabDisabledTip : undefined}
                 className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1 text-xs transition ${
-                  t.supported ? '' : 'opacity-45'
+                  subItem.supported ? '' : 'opacity-45'
                 }`}
                 style={{
                   backgroundColor: active ? 'var(--kn-surface)' : 'transparent',
@@ -168,8 +170,8 @@ export function DynamicMacrosPanel({
                   fontWeight: active ? 600 : 400,
                 }}
               >
-                <span>{t.label}</span>
-                {!t.supported && (
+                <span>{subItem.label}</span>
+                {!subItem.supported && (
                   <span
                     className="rounded px-1 text-[9px]"
                     style={{
@@ -177,7 +179,7 @@ export function DynamicMacrosPanel({
                       color: 'var(--kn-text-quiet)',
                     }}
                   >
-                    未支持
+                    {t.common.unsupported}
                   </span>
                 )}
               </button>
@@ -187,7 +189,7 @@ export function DynamicMacrosPanel({
 
         {!isLiveConnected && (
           <span className="text-[11px]" style={{ color: 'var(--kn-text-quiet)' }}>
-            离线预览（键位页绑定 M(0)/TD(0) 后生效）
+            {t.dynamic.offlineNote}
           </span>
         )}
       </div>
@@ -236,7 +238,7 @@ export function DynamicMacrosPanel({
                     M({m.index}) · {m.name}
                   </span>
                   <span className="text-[10px]" style={{ color: 'var(--kn-text-quiet)' }}>
-                    {m.steps.length} 步
+                    {t.dynamic.stepsCount(m.steps.length)}
                   </span>
                 </button>
               ))}
@@ -251,7 +253,7 @@ export function DynamicMacrosPanel({
                     Macro M({activeMacro.index})
                   </h2>
                   <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-                    在「键位布局」里将任意按键设为 <code>M({activeMacro.index})</code> 即可触发此宏序列
+                    {t.dynamic.macroHint(activeMacro.index)}
                   </p>
                 </div>
 
@@ -266,7 +268,7 @@ export function DynamicMacrosPanel({
                   }}
                 >
                   {saving ? <Save className="h-3.5 w-3.5 animate-pulse" /> : <Check className="h-3.5 w-3.5" />}
-                  <span>{saving ? '写入中...' : '保存宏'}</span>
+                  <span>{saving ? t.common.saving : t.dynamic.saveMacro}</span>
                 </button>
               </div>
 
@@ -284,7 +286,7 @@ export function DynamicMacrosPanel({
                   style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                 >
                   <Type className="h-3.5 w-3.5" />
-                  <span>+ 文本</span>
+                  <span>{t.dynamic.addText}</span>
                 </button>
                 <button
                   type="button"
@@ -293,7 +295,7 @@ export function DynamicMacrosPanel({
                   style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                 >
                   <Keyboard className="h-3.5 w-3.5" />
-                  <span>+ 按键 Tap</span>
+                  <span>{t.dynamic.addTap}</span>
                 </button>
                 <button
                   type="button"
@@ -302,7 +304,7 @@ export function DynamicMacrosPanel({
                   style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>+ 按下 Down</span>
+                  <span>{t.dynamic.addDown}</span>
                 </button>
                 <button
                   type="button"
@@ -311,7 +313,7 @@ export function DynamicMacrosPanel({
                   style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>+ 松开 Up</span>
+                  <span>{t.dynamic.addUp}</span>
                 </button>
                 <button
                   type="button"
@@ -325,7 +327,7 @@ export function DynamicMacrosPanel({
                   style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                 >
                   <Clock className="h-3.5 w-3.5" />
-                  <span>+ 延时 ms</span>
+                  <span>{t.dynamic.addDelay}</span>
                 </button>
               </div>
 
@@ -336,7 +338,7 @@ export function DynamicMacrosPanel({
                     className="rounded-xl border border-dashed p-6 text-center text-xs"
                     style={{ borderColor: 'var(--kn-border)', color: 'var(--kn-text-quiet)' }}
                   >
-                    暂无宏步骤，点击上方按钮添加文本、按键或延时。
+                    {t.dynamic.noSteps}
                   </div>
                 )}
 
@@ -358,7 +360,7 @@ export function DynamicMacrosPanel({
                         <input
                           type="text"
                           value={step.text}
-                          placeholder="输入 ASCII 文本..."
+                          placeholder={t.dynamic.textPlaceholder}
                           onChange={(e) => {
                             const steps = activeMacro.steps.map((st, idx) =>
                               idx === sIdx ? { type: 'text' as const, text: e.target.value } : st,
@@ -375,7 +377,7 @@ export function DynamicMacrosPanel({
 
                       {step.type === 'delay' && (
                         <label className="flex items-center gap-2">
-                          <span style={{ color: 'var(--kn-text-muted)' }}>延时 (ms):</span>
+                          <span style={{ color: 'var(--kn-text-muted)' }}>{t.dynamic.delayLabel}</span>
                           <input
                             type="number"
                             min={1}
@@ -471,7 +473,7 @@ export function DynamicMacrosPanel({
                     <div>
                       <h2 className="text-base font-semibold">Tap Dance TD({activeTd.index})</h2>
                       <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-                        在「键位布局」绑定 <code>TD({activeTd.index})</code> 后生效
+                        {t.dynamic.tdHint(activeTd.index)}
                       </p>
                     </div>
                     <button
@@ -482,17 +484,17 @@ export function DynamicMacrosPanel({
                       style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
                     >
                       <Check className="h-3.5 w-3.5" />
-                      <span>保存 Tap Dance</span>
+                      <span>{t.dynamic.saveTd}</span>
                     </button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {(
                       [
-                        { field: 'onTap', label: '单击 On Tap' },
-                        { field: 'onHold', label: '长按 On Hold' },
-                        { field: 'onDoubleTap', label: '双击 Double Tap' },
-                        { field: 'onTapHold', label: '单击后长按 Tap+Hold' },
+                        { field: 'onTap', label: t.dynamic.tdFields.onTap },
+                        { field: 'onHold', label: t.dynamic.tdFields.onHold },
+                        { field: 'onDoubleTap', label: t.dynamic.tdFields.onDoubleTap },
+                        { field: 'onTapHold', label: t.dynamic.tdFields.onTapHold },
                       ] as const
                     ).map((item) => (
                       <button
@@ -518,7 +520,7 @@ export function DynamicMacrosPanel({
                     className="flex items-center justify-between rounded-xl border px-4 py-3 text-xs"
                     style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                   >
-                    <span>判定阈值 Tapping Term (ms)</span>
+                    <span>{t.dynamic.tappingTerm}</span>
                     <input
                       type="number"
                       min={50}
@@ -588,7 +590,7 @@ export function DynamicMacrosPanel({
                         color: activeKo.enabled ? 'var(--kn-accent-fg)' : 'var(--kn-text-muted)',
                       }}
                     >
-                      {activeKo.enabled ? '已启用' : '已禁用'}
+                      {activeKo.enabled ? t.common.enabled : t.common.disabled}
                     </button>
                   </div>
 
@@ -600,7 +602,7 @@ export function DynamicMacrosPanel({
                       style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                     >
                       <span className="font-semibold">{activeKo.trigger.label}</span>
-                      <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>触发键</span>
+                      <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>{t.dynamic.koTrigger}</span>
                     </button>
                     <span className="text-base font-bold" style={{ color: 'var(--kn-accent)' }}>→</span>
                     <button
@@ -610,7 +612,7 @@ export function DynamicMacrosPanel({
                       style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-accent)' }}
                     >
                       <span className="font-semibold">{activeKo.replacement.label}</span>
-                      <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>替换输出</span>
+                      <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>{t.dynamic.koOutput}</span>
                     </button>
                     <button
                       type="button"
@@ -625,7 +627,7 @@ export function DynamicMacrosPanel({
                       className="ml-auto cursor-pointer rounded-lg border px-3 py-1.5 text-xs"
                       style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                     >
-                      清空
+                      {t.common.clear}
                     </button>
                   </div>
                 </div>

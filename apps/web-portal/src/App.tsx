@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from './i18n';
 import { TopBar } from './components/TopBar';
 import { ACCENT_SWATCHES, BottomBar } from './components/BottomBar';
 import { KeyboardCanvas } from './components/KeyboardCanvas';
@@ -74,6 +75,7 @@ function buildPreviewState(branch: FirmwareBranchId): UnifiedKeymapState {
 }
 
 export function App() {
+  const { t } = useI18n();
   const hidClient = useMemo(() => new ControlHidClient(), []);
   const firmwareService = useMemo(() => new FirmwareService('./manifest.json'), []);
   const adapterRef = useRef<KeymapProtocolAdapter | null>(null);
@@ -491,7 +493,7 @@ export function App() {
             onClick={() => setErrorBanner(null)}
             className="cursor-pointer underline"
           >
-            关闭
+            {t.common.close}
           </button>
         </div>
       )}

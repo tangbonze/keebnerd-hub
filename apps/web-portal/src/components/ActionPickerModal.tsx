@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { useI18n } from '../i18n';
 import { isActionSupported, KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
 import type { UnifiedCapabilities, UnifiedKeyAction } from '../services/protocol/types';
 
@@ -11,23 +12,24 @@ interface ActionPickerModalProps {
   onSelect: (action: UnifiedKeyAction) => void;
 }
 
-const CATEGORIES: Array<{ id: UnifiedKeyAction['category']; label: string }> = [
-  { id: 'basic', label: '基础键' },
-  { id: 'mods', label: '修饰键' },
-  { id: 'layers', label: '层切换' },
-  { id: 'nav', label: '功能与导航' },
-  { id: 'media', label: '媒体与鼠标' },
-  { id: 'zmk', label: 'ZMK / 蓝牙 / DFU' },
-  { id: 'special', label: '宏 / TapDance / 空键' },
+const CATEGORY_IDS: UnifiedKeyAction['category'][] = [
+  'basic',
+  'mods',
+  'layers',
+  'nav',
+  'media',
+  'zmk',
+  'special',
 ];
 
 export function ActionPickerModal({
   open,
-  title = '选择按键动作',
+  title,
   capabilities,
   onClose,
   onSelect,
 }: ActionPickerModalProps) {
+  const { locale, t } = useI18n();
   const [tab, setTab] = useState<UnifiedKeyAction['category']>('basic');
   const [search, setSearch] = useState('');
 
@@ -61,7 +63,7 @@ export function ActionPickerModal({
           className="flex items-center justify-between border-b px-5 py-3.5"
           style={{ borderColor: 'var(--kn-border-subtle)' }}
         >
-          <span className="text-sm font-semibold">{title}</span>
+          <span className="text-sm font-semibold">{title ?? t.modal.defaultTitle}</span>
           <button
             type="button"
             onClick={onClose}
@@ -75,15 +77,15 @@ export function ActionPickerModal({
         <div className="space-y-3 border-b px-5 py-3" style={{ borderColor: 'var(--kn-border-subtle)' }}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1">
-              {CATEGORIES.map((c) => {
-                const active = !search && tab === c.id;
+              {CATEGORY_IDS.map((catId) => {
+                const active = !search && tab === catId;
                 return (
                   <button
-                    key={c.id}
+                    key={catId}
                     type="button"
                     onClick={() => {
                       setSearch('');
-                      setTab(c.id);
+                      setTab(catId);
                     }}
                     className="cursor-pointer rounded-lg px-2.5 py-1 text-xs transition"
                     style={{
@@ -92,7 +94,7 @@ export function ActionPickerModal({
                       fontWeight: active ? 600 : 400,
                     }}
                   >
-                    {c.label}
+                    {t.categories[catId]}
                   </button>
                 );
               })}
@@ -107,7 +109,7 @@ export function ActionPickerModal({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="搜索键码..."
+                placeholder={t.modal.searchPlaceholder}
                 autoFocus
                 className="w-44 rounded-lg border py-1 pr-2.5 pl-8 text-xs outline-none"
                 style={{
@@ -121,7 +123,11 @@ export function ActionPickerModal({
 
         <div className="flex flex-wrap gap-2 overflow-y-auto p-5">
           {items.map((act) => {
-            const { supported, reason } = isActionSupported(act, capabilities);
+            const { supported } = isActionSupported(act, capabilities);
+            const reason = act.id.startsWith('MACRO_')
+              ? t.keymap.macroUnsupportedReason
+              : t.keymap.tdUnsupportedReason;
+            void locale;
             return (
               <button
                 key={act.id}

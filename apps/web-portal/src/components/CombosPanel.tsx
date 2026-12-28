@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Info, Plus, Save, Trash2 } from 'lucide-react';
 import { createSoflePreviewCombos, SOFLE_KEYS } from '../data/layouts/sofle';
+import { useI18n } from '../i18n';
 import { findActionById } from '../services/protocol/KeycodeCatalog';
 import type { UnifiedCombo, UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
 import { ActionPickerModal } from './ActionPickerModal';
@@ -19,6 +20,7 @@ export function CombosPanel({
   isLiveConnected,
   onSaveCombo,
 }: CombosPanelProps) {
+  const { t } = useI18n();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [pickerTarget, setPickerTarget] = useState<
     { kind: 'trigger'; slot: number } | { kind: 'output' } | null
@@ -93,14 +95,14 @@ export function CombosPanel({
         }}
       >
         <div className="mb-2.5 flex items-center justify-between px-1">
-          <span className="text-xs font-semibold">Combos 组合键 ({combos.length})</span>
+          <span className="text-xs font-semibold">{t.combos.title(combos.length)}</span>
           {!isSupported ? (
             <span className="text-[10px]" style={{ color: 'var(--kn-text-quiet)' }}>
-              已置灰
+              {t.common.disabledBadge}
             </span>
           ) : !isLiveConnected ? (
             <span className="text-[10px]" style={{ color: 'var(--kn-text-quiet)' }}>
-              预览
+              {t.common.preview}
             </span>
           ) : null}
         </div>
@@ -112,10 +114,10 @@ export function CombosPanel({
               c.mode === 'position'
                 ? c.keyPositions.length
                   ? c.keyPositions.map((p) => SOFLE_KEYS[p]?.label ?? `#${p}`).join(' + ')
-                  : '未设置触发键'
+                  : t.combos.unsetTrigger
                 : c.triggers.length
-                  ? c.triggers.map((t) => t.label).join(' + ')
-                  : '空槽位';
+                  ? c.triggers.map((tItem) => tItem.label).join(' + ')
+                  : t.combos.emptyTrigger;
 
             return (
               <button
@@ -163,11 +165,7 @@ export function CombosPanel({
               }}
             >
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
-              <div>
-                当前固件分支（<b>{keymapState.branch}</b>）未启用运行时 Combo 接口（官方{' '}
-                <b>ZMK Studio v0.3.0</b> 需在 <code>sofle.keymap</code> 编译定义），下列控件已置灰禁用。可在「固件刷机」中切换为{' '}
-                <b>ZMK-Vial</b> 或 <b>DYA Studio</b> 分支启用实时配置。
-              </div>
+              <div>{t.combos.unsupportedBanner(keymapState.branch)}</div>
             </div>
           )}
 
@@ -185,9 +183,7 @@ export function CombosPanel({
                     {activeCombo.name ? ` · ${activeCombo.name}` : ''}
                   </h2>
                   <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-                    {activeCombo.mode === 'position'
-                      ? 'DYA 模式：点击下方 Sofle 物理按键位置作为同时按下的触发组合'
-                      : 'Vial 模式：选择最多 4 个触发键码与 1 个输出键码'}
+                    {activeCombo.mode === 'position' ? t.combos.dyaHint : t.combos.vialHint}
                   </p>
                 </div>
 
@@ -211,7 +207,7 @@ export function CombosPanel({
                     }}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    <span>清空</span>
+                    <span>{t.common.clear}</span>
                   </button>
 
                   <button
@@ -225,7 +221,7 @@ export function CombosPanel({
                     }}
                   >
                     {saving ? <Save className="h-3.5 w-3.5 animate-pulse" /> : <Check className="h-3.5 w-3.5" />}
-                    <span>{saving ? '写入中...' : '应用到键盘'}</span>
+                    <span>{saving ? t.common.saving : t.common.apply}</span>
                   </button>
                 </div>
               </div>
@@ -240,7 +236,7 @@ export function CombosPanel({
                   }}
                 >
                   <div className="mb-3 text-xs font-medium" style={{ color: 'var(--kn-text-muted)' }}>
-                    触发键（最多 4 个，同时按下触发）
+                    {t.combos.triggersHeader}
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     {[0, 1, 2, 3].map((slot) => {
@@ -261,7 +257,7 @@ export function CombosPanel({
                             <>
                               <span className="font-semibold">{trig.label}</span>
                               <span className="text-[10px]" style={{ color: 'var(--kn-text-quiet)' }}>
-                                Trigger {slot + 1}
+                                {t.combos.triggerSlot(slot + 1)}
                               </span>
                             </>
                           ) : (
@@ -287,7 +283,7 @@ export function CombosPanel({
                     >
                       <span className="font-semibold">{activeCombo.output.label}</span>
                       <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
-                        输出动作
+                        {t.combos.outputAction}
                       </span>
                     </button>
                   </div>
@@ -302,8 +298,9 @@ export function CombosPanel({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="text-xs font-medium" style={{ color: 'var(--kn-text-muted)' }}>
-                      点击 Sofle 键位选择物理触发位置（已选：
-                      {activeCombo.keyPositions.map((p) => `#${p}`).join(', ') || '无'}）
+                      {t.combos.dyaSelectHint(
+                        activeCombo.keyPositions.map((p) => `#${p}`).join(', '),
+                      )}
                     </div>
 
                     <button
@@ -315,7 +312,7 @@ export function CombosPanel({
                         borderColor: 'var(--kn-accent)',
                       }}
                     >
-                      <span style={{ color: 'var(--kn-text-muted)' }}>输出动作:</span>
+                      <span style={{ color: 'var(--kn-text-muted)' }}>{t.combos.outputAction}:</span>
                       <b>{activeCombo.output.label}</b>
                     </button>
                   </div>
@@ -363,7 +360,11 @@ export function CombosPanel({
 
       <ActionPickerModal
         open={isSupported && pickerTarget !== null}
-        title={pickerTarget?.kind === 'output' ? '选择 Combo 输出键' : '选择 Combo 触发键'}
+        title={
+          pickerTarget?.kind === 'output'
+            ? t.combos.pickerOutputTitle
+            : t.combos.pickerTriggerTitle
+        }
         capabilities={keymapState.capabilities}
         onClose={() => setPickerTarget(null)}
         onSelect={handleActionPicked}

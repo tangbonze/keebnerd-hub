@@ -11,6 +11,7 @@ import {
   Usb,
 } from 'lucide-react';
 import { SOFLE_ENCODERS, SOFLE_KEYS } from '../data/layouts/sofle';
+import { useI18n } from '../i18n';
 import { isActionSupported, KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
 import type { UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
 import type { ConnectedKeyboard } from '../types/keyboard';
@@ -36,14 +37,14 @@ interface KeyboardCanvasProps {
 const KEY_UNIT_PX = 50;
 const KEY_GAP_PX = 4;
 
-const PICKER_TABS: Array<{ id: UnifiedKeyAction['category']; label: string }> = [
-  { id: 'basic', label: '基础键' },
-  { id: 'mods', label: '修饰键' },
-  { id: 'layers', label: '层切换' },
-  { id: 'nav', label: '功能与导航' },
-  { id: 'media', label: '媒体与鼠标' },
-  { id: 'zmk', label: 'ZMK / 蓝牙 / DFU' },
-  { id: 'special', label: '特殊' },
+const PICKER_CATEGORY_IDS: UnifiedKeyAction['category'][] = [
+  'basic',
+  'mods',
+  'layers',
+  'nav',
+  'media',
+  'zmk',
+  'special',
 ];
 
 export function KeyboardCanvas({
@@ -58,6 +59,7 @@ export function KeyboardCanvas({
   onSave,
   onDiscard,
 }: KeyboardCanvasProps) {
+  const { t } = useI18n();
   const [layerIndex, setLayerIndex] = useState(0);
   const [selectedKeyPos, setSelectedKeyPos] = useState<number | null>(0);
   const [selectedEncoder, setSelectedEncoder] = useState<{
@@ -135,10 +137,10 @@ export function KeyboardCanvas({
               }}
             />
             <span className="font-medium">
-              {keyboard ? `${keyboard.model} · ${keymapState.branch}` : 'Sofle · 等待识别'}
+              {keyboard ? `${keyboard.model} · ${keymapState.branch}` : t.keymap.awaitingUsb}
             </span>
             <span style={{ color: 'var(--kn-text-muted)' }}>
-              {keyboard ? `· ${keymapState.capabilities.transportLabel}` : '· 插线自动匹配分支'}
+              {keyboard ? `· ${keymapState.capabilities.transportLabel}` : `· ${t.keymap.plugToDetect}`}
             </span>
           </span>
         </div>
@@ -204,7 +206,7 @@ export function KeyboardCanvas({
             >
               <Usb className="h-3.5 w-3.5" />
               <span>
-                {isConnectingTransport ? '读取键位中...' : '首次授权改键通道'}
+                {isConnectingTransport ? t.keymap.readingKeymap : t.keymap.authorizeChannel}
               </span>
             </button>
           )}
@@ -221,7 +223,7 @@ export function KeyboardCanvas({
               }}
             >
               <Lock className="h-3 w-3" />
-              <span>解锁键盘</span>
+              <span>{t.keymap.unlock}</span>
             </button>
           )}
 
@@ -231,7 +233,7 @@ export function KeyboardCanvas({
               style={{ color: 'var(--kn-success)' }}
             >
               <Unlock className="h-3 w-3" />
-              <span>已就绪</span>
+              <span>{t.keymap.ready}</span>
             </span>
           )}
 
@@ -248,7 +250,7 @@ export function KeyboardCanvas({
                     color: 'var(--kn-text-muted)',
                   }}
                 >
-                  重置
+                  {t.keymap.discard}
                 </button>
               )}
               <button
@@ -269,7 +271,7 @@ export function KeyboardCanvas({
                 }}
               >
                 <Save className="h-3.5 w-3.5" />
-                <span>{saving ? '保存中...' : '保存键位'}</span>
+                <span>{saving ? t.common.saving : t.keymap.saveKeymap}</span>
               </button>
             </>
           )}
@@ -371,7 +373,7 @@ export function KeyboardCanvas({
             return (
               <div
                 key={enc.index}
-                title={!encSupported ? '当前分支不支持运行时修改编码器' : undefined}
+                title={!encSupported ? t.keymap.encoderDisabledTooltip : undefined}
                 style={{
                   position: 'absolute',
                   left: `${enc.x * KEY_UNIT_PX - 12}px`,
@@ -445,15 +447,15 @@ export function KeyboardCanvas({
         <div className="mx-auto max-w-5xl space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1">
-              {PICKER_TABS.map((t) => {
-                const active = !search && pickerTab === t.id;
+              {PICKER_CATEGORY_IDS.map((catId) => {
+                const active = !search && pickerTab === catId;
                 return (
                   <button
-                    key={t.id}
+                    key={catId}
                     type="button"
                     onClick={() => {
                       setSearch('');
-                      setPickerTab(t.id);
+                      setPickerTab(catId);
                     }}
                     className="cursor-pointer rounded-lg px-2.5 py-1 text-xs transition"
                     style={{
@@ -462,7 +464,7 @@ export function KeyboardCanvas({
                       fontWeight: active ? 600 : 400,
                     }}
                   >
-                    {t.label}
+                    {t.categories[catId]}
                   </button>
                 );
               })}
@@ -471,10 +473,13 @@ export function KeyboardCanvas({
             <div className="flex items-center gap-3">
               <span className="text-[11px]" style={{ color: 'var(--kn-text-quiet)' }}>
                 {selectedEncoder
-                  ? `正在编辑：${SOFLE_ENCODERS[selectedEncoder.index].label} (${selectedEncoder.dir === 'cw' ? '顺时针' : '逆时针'})`
+                  ? t.keymap.editingEncoder(
+                      SOFLE_ENCODERS[selectedEncoder.index].label,
+                      selectedEncoder.dir,
+                    )
                   : selectedKeyPos !== null
-                    ? `正在编辑：按键 #${selectedKeyPos}`
-                    : '请点击上方按键或编码器'}
+                    ? t.keymap.editingKey(selectedKeyPos)
+                    : t.keymap.selectHint}
               </span>
 
               <div className="relative">
@@ -486,7 +491,7 @@ export function KeyboardCanvas({
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="搜索键码..."
+                  placeholder={t.keymap.searchPlaceholder}
                   className="w-44 rounded-lg border py-1 pr-2.5 pl-8 text-xs outline-none"
                   style={{
                     backgroundColor: 'var(--kn-surface-2)',
@@ -499,7 +504,10 @@ export function KeyboardCanvas({
 
           <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto py-0.5">
             {filteredActions.map((act) => {
-              const { supported, reason } = isActionSupported(act, keymapState.capabilities);
+              const { supported } = isActionSupported(act, keymapState.capabilities);
+              const reason = act.id.startsWith('MACRO_')
+                ? t.keymap.macroUnsupportedReason
+                : t.keymap.tdUnsupportedReason;
               return (
                 <button
                   key={act.id}

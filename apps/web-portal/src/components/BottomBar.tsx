@@ -1,4 +1,5 @@
 import { Moon, Sun } from 'lucide-react';
+import { useI18n } from '../i18n';
 import type { AccentId, ConnectedKeyboard, ThemeMode } from '../types/keyboard';
 
 export const ACCENT_SWATCHES: Array<{ id: AccentId; label: string; hex: string }> = [
@@ -25,6 +26,7 @@ export function BottomBar({
   onSelectTheme,
   onSelectAccent,
 }: BottomBarProps) {
+  const { t } = useI18n();
   return (
     <footer
       className="flex h-8 shrink-0 items-center justify-between border-t px-5 text-[11px]"
@@ -42,15 +44,15 @@ export function BottomBar({
         {keyboard && (
           <span className="hidden sm:inline" style={{ color: 'var(--kn-text-muted)' }}>
             {keyboard.identifiedBy === 'control-hid'
-              ? `0xFF69 已握手 (${keyboard.branch})`
-              : `兼容模式 (${keyboard.branch})`}
+              ? t.bottomBar.controlHidReady(keyboard.branch)
+              : t.bottomBar.compatMode(keyboard.branch)}
           </span>
         )}
       </div>
 
       {/* Right: Entropy-inspired accent dots + Light | Dark switch */}
       <div className="flex items-center gap-4">
-        <div className="hidden items-center gap-1.5 sm:flex" title="主题强调色">
+        <div className="hidden items-center gap-1.5 sm:flex" title={t.bottomBar.accentTitle}>
           {ACCENT_SWATCHES.map((sw) => {
             const active = accent === sw.id;
             return (

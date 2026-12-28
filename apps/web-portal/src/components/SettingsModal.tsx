@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 interface SettingsModalProps {
   open: boolean;
@@ -14,6 +15,7 @@ export function SettingsModal({
   onClose,
   onSave,
 }: SettingsModalProps) {
+  const { t } = useI18n();
   const [proxy, setProxy] = useState(corsProxyBaseUrl);
 
   if (!open) return null;
@@ -32,7 +34,7 @@ export function SettingsModal({
           className="flex items-center justify-between border-b px-5 py-3.5"
           style={{ borderColor: 'var(--kn-border-subtle)' }}
         >
-          <h2 className="text-sm font-semibold">KeebNERD Hub 设置</h2>
+          <h2 className="text-sm font-semibold">{t.settings.title}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -46,7 +48,7 @@ export function SettingsModal({
         <div className="space-y-3 p-5 text-xs">
           <label className="block space-y-1.5">
             <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
-              Cloudflare Worker CORS 代理地址（用于直拉 GitHub Releases 二进制）
+              {t.settings.proxyLabel}
             </span>
             <input
               type="url"
@@ -75,7 +77,7 @@ export function SettingsModal({
               borderColor: 'var(--kn-border)',
             }}
           >
-            取消
+            {t.common.cancel}
           </button>
           <button
             type="button"
@@ -89,7 +91,7 @@ export function SettingsModal({
               color: 'var(--kn-accent-fg)',
             }}
           >
-            保存
+            {t.common.save}
           </button>
         </div>
       </div>

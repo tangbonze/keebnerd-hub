@@ -2,6 +2,7 @@ export type FirmwareBranchId = 'zmk-vial' | 'zmk-studio' | 'dya' | 'unknown';
 export type EditorType = 'vial' | 'zmk-studio' | 'dya';
 export type WorkspaceTab = 'keymap' | 'combos' | 'macros' | 'advanced' | 'firmware';
 export type AccentId = 'rose' | 'violet' | 'blue' | 'amber' | 'copper' | 'teal';
+export type Locale = 'en' | 'zh';
 export type SplitRole = 'single' | 'left_central' | 'right_peripheral' | 'dongle';
 export type ThemeMode = 'dark' | 'light';
 export type ArtifactFormat = 'nrf52-dfu-zip' | 'uf2';
