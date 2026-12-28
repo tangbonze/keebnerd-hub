@@ -10,7 +10,7 @@ import {
   Unlock,
   Usb,
 } from 'lucide-react';
-import { HoldTapBuilder } from './HoldTapBuilder';
+import { HoldTapModal } from './HoldTapModal';
 import { KEYBOARD_LAYOUTS, SUPPORTED_MODEL_IDS } from '../data/layouts';
 import type { KeyboardLayoutDef, KeyboardModelId } from '../data/layouts/types';
 import { useI18n } from '../i18n';
@@ -81,6 +81,7 @@ export function KeyboardCanvas({
   const [pickerTab, setPickerTab] = useState<UnifiedKeyAction['category']>('basic');
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
+  const [holdTapMode, setHoldTapMode] = useState<'lt' | 'mt' | null>(null);
 
   const safeLayerIdx = Math.min(layerIndex, Math.max(0, keymapState.layers.length - 1));
   const activeLayer = keymapState.layers[safeLayerIdx];
@@ -560,34 +561,39 @@ export function KeyboardCanvas({
             </div>
           </div>
 
-          <div className="flex max-h-40 flex-col gap-2 overflow-y-auto py-0.5">
+          <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto py-0.5">
             {((!search.trim() && pickerTab === 'layers') ||
-              'layer-tap lt('.includes(search.trim().toLowerCase())) && (
-              <HoldTapBuilder
-                mode="lt"
-                layerCount={keymapState.layers.length}
-                initialAction={
-                  selectedKeyPos !== null ? activeLayer?.bindings[selectedKeyPos] : undefined
-                }
-                onAssign={(act) => {
-                  void handlePickAction(act);
+              'lt layer-tap'.includes(search.trim().toLowerCase())) && (
+              <button
+                type="button"
+                onClick={() => setHoldTapMode('lt')}
+                className="flex h-12 w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-1 text-center text-[11px] transition hover:brightness-110"
+                style={{
+                  backgroundColor: 'var(--kn-surface-2)',
+                  borderColor: 'var(--kn-accent)',
+                  color: 'var(--kn-accent)',
                 }}
-              />
+              >
+                <span className="font-semibold leading-tight">LT(l,k)</span>
+                <span className="max-w-full truncate text-[9px]">{t.keymap.ltTileSublabel}</span>
+              </button>
             )}
-            {((!search.trim() && pickerTab === 'mods') ||
-              'mod-tap mt('.includes(search.trim().toLowerCase())) && (
-              <HoldTapBuilder
-                mode="mt"
-                layerCount={keymapState.layers.length}
-                initialAction={
-                  selectedKeyPos !== null ? activeLayer?.bindings[selectedKeyPos] : undefined
-                }
-                onAssign={(act) => {
-                  void handlePickAction(act);
+            {((!search.trim() && pickerTab === 'layers') ||
+              'mt mod-tap'.includes(search.trim().toLowerCase())) && (
+              <button
+                type="button"
+                onClick={() => setHoldTapMode('mt')}
+                className="flex h-12 w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-1 text-center text-[11px] transition hover:brightness-110"
+                style={{
+                  backgroundColor: 'var(--kn-surface-2)',
+                  borderColor: 'var(--kn-accent)',
+                  color: 'var(--kn-accent)',
                 }}
-              />
+              >
+                <span className="font-semibold leading-tight">MT(m,k)</span>
+                <span className="max-w-full truncate text-[9px]">{t.keymap.mtTileSublabel}</span>
+              </button>
             )}
-            <div className="flex flex-wrap gap-1.5">
             {filteredActions.map((act) => {
               const { supported, reason: defaultReason } = isActionSupported(
                 act,
@@ -635,10 +641,22 @@ export function KeyboardCanvas({
                 </button>
               );
             })}
-            </div>
           </div>
         </div>
       </div>
+
+      <HoldTapModal
+        open={holdTapMode !== null}
+        mode={holdTapMode ?? 'lt'}
+        layerCount={keymapState.layers.length}
+        initialAction={
+          selectedKeyPos !== null ? activeLayer?.bindings[selectedKeyPos] : undefined
+        }
+        onClose={() => setHoldTapMode(null)}
+        onConfirm={(act) => {
+          void handlePickAction(act);
+        }}
+      />
     </div>
   );
 }
