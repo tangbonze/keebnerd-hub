@@ -42,7 +42,7 @@ function buildPreviewState(branch: FirmwareBranchId): UnifiedKeymapState {
   const b = branch === 'unknown' ? 'zmk-vial' : branch;
   return {
     branch: b,
-    deviceName: 'Sofle (预览)',
+    deviceName: 'Sofle (Preview)',
     unlocked: true,
     hasUnsavedChanges: false,
     capabilities: {

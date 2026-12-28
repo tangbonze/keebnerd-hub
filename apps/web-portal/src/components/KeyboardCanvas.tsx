@@ -12,7 +12,11 @@ import {
 } from 'lucide-react';
 import { SOFLE_ENCODERS, SOFLE_KEYS } from '../data/layouts/sofle';
 import { useI18n } from '../i18n';
-import { isActionSupported, KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
+import {
+  formatActionLabels,
+  isActionSupported,
+  KEYCODE_CATALOG,
+} from '../services/protocol/KeycodeCatalog';
 import type { UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
 import type { ConnectedKeyboard } from '../types/keyboard';
 
@@ -59,7 +63,9 @@ export function KeyboardCanvas({
   onSave,
   onDiscard,
 }: KeyboardCanvasProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const encoderLabel = (idx: number) =>
+    idx === 0 ? (locale === 'zh' ? '左编码器' : 'Left Enc') : locale === 'zh' ? '右编码器' : 'Right Enc';
   const [layerIndex, setLayerIndex] = useState(0);
   const [selectedKeyPos, setSelectedKeyPos] = useState<number | null>(0);
   const [selectedEncoder, setSelectedEncoder] = useState<{
@@ -77,15 +83,18 @@ export function KeyboardCanvas({
     const q = search.trim().toLowerCase();
     return KEYCODE_CATALOG.filter((item) => {
       if (q) {
+        const loc = formatActionLabels(item, locale);
         return (
           item.label.toLowerCase().includes(q) ||
           item.id.toLowerCase().includes(q) ||
-          (item.sublabel?.toLowerCase().includes(q) ?? false)
+          (item.sublabel?.toLowerCase().includes(q) ?? false) ||
+          loc.label.toLowerCase().includes(q) ||
+          (loc.sublabel?.toLowerCase().includes(q) ?? false)
         );
       }
       return item.category === pickerTab;
     });
-  }, [pickerTab, search]);
+  }, [pickerTab, search, locale]);
 
   const canvasBounds = useMemo(() => {
     const maxX = Math.max(...SOFLE_KEYS.map((k) => k.x + (k.w ?? 1)));
@@ -342,17 +351,26 @@ export function KeyboardCanvas({
                 className="flex cursor-pointer flex-col items-center justify-center rounded-lg border px-1 text-center transition hover:brightness-110"
                 title={`Pos ${key.pos} (R${key.row}C${key.col})`}
               >
-                <span className="max-w-full truncate text-[11px] font-medium leading-tight">
-                  {action?.label ?? key.label}
-                </span>
-                {action?.sublabel && (
-                  <span
-                    className="max-w-full truncate text-[9px]"
-                    style={{ color: 'var(--kn-text-quiet)' }}
-                  >
-                    {action.sublabel}
-                  </span>
-                )}
+                {(() => {
+                  const disp = action
+                    ? formatActionLabels(action, locale)
+                    : { label: key.label, sublabel: undefined };
+                  return (
+                    <>
+                      <span className="max-w-full truncate text-[11px] font-medium leading-tight">
+                        {disp.label}
+                      </span>
+                      {disp.sublabel && (
+                        <span
+                          className="max-w-full truncate text-[9px]"
+                          style={{ color: 'var(--kn-text-quiet)' }}
+                        >
+                          {disp.sublabel}
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
               </button>
             );
           })}
@@ -388,7 +406,7 @@ export function KeyboardCanvas({
                 }`}
               >
                 <span className="text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
-                  {enc.label}
+                  {encoderLabel(enc.index)}
                 </span>
                 <div className="flex w-full flex-col gap-1">
                   <button
@@ -408,7 +426,9 @@ export function KeyboardCanvas({
                     }}
                   >
                     <RotateCcw className="h-2.5 w-2.5" />
-                    <span className="truncate">{encState?.ccw.label ?? 'Vol-'}</span>
+                    <span className="truncate">
+                      {encState?.ccw ? formatActionLabels(encState.ccw, locale).label : 'Vol-'}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -427,7 +447,9 @@ export function KeyboardCanvas({
                     }}
                   >
                     <RotateCw className="h-2.5 w-2.5" />
-                    <span className="truncate">{encState?.cw.label ?? 'Vol+'}</span>
+                    <span className="truncate">
+                      {encState?.cw ? formatActionLabels(encState.cw, locale).label : 'Vol+'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -474,7 +496,7 @@ export function KeyboardCanvas({
               <span className="text-[11px]" style={{ color: 'var(--kn-text-quiet)' }}>
                 {selectedEncoder
                   ? t.keymap.editingEncoder(
-                      SOFLE_ENCODERS[selectedEncoder.index].label,
+                      encoderLabel(selectedEncoder.index),
                       selectedEncoder.dir,
                     )
                   : selectedKeyPos !== null
@@ -505,6 +527,7 @@ export function KeyboardCanvas({
           <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto py-0.5">
             {filteredActions.map((act) => {
               const { supported } = isActionSupported(act, keymapState.capabilities);
+              const loc = formatActionLabels(act, locale);
               const reason = act.id.startsWith('MACRO_')
                 ? t.keymap.macroUnsupportedReason
                 : t.keymap.tdUnsupportedReason;
@@ -530,15 +553,15 @@ export function KeyboardCanvas({
                   title={
                     !supported
                       ? reason
-                      : act.sublabel
-                        ? `${act.label} (${act.sublabel})`
-                        : act.label
+                      : loc.sublabel
+                        ? `${loc.label} (${loc.sublabel})`
+                        : loc.label
                   }
                 >
-                  <span className="max-w-full truncate font-medium leading-tight">{act.label}</span>
-                  {act.sublabel && (
+                  <span className="max-w-full truncate font-medium leading-tight">{loc.label}</span>
+                  {loc.sublabel && (
                     <span className="max-w-full truncate text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
-                      {act.sublabel}
+                      {loc.sublabel}
                     </span>
                   )}
                 </button>

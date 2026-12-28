@@ -131,8 +131,8 @@ export const SOFLE_KEYS: readonly PhysicalKeyDef[] = [
 ];
 
 export const SOFLE_ENCODERS: readonly PhysicalEncoderDef[] = [
-  { index: 0, label: '左编码器', x: 6.0, y: 1.55 },
-  { index: 1, label: '右编码器', x: 8.0, y: 1.55 },
+  { index: 0, label: 'Left Enc', x: 6.0, y: 1.55 },
+  { index: 1, label: 'Right Enc', x: 8.0, y: 1.55 },
 ];
 
 const DEFAULT_LAYER_IDS = [

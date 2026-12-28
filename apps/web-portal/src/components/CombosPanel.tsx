@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Info, Plus, Save, Trash2 } from 'lucide-react';
 import { createSoflePreviewCombos, SOFLE_KEYS } from '../data/layouts/sofle';
 import { useI18n } from '../i18n';
-import { findActionById } from '../services/protocol/KeycodeCatalog';
+import { findActionById, formatActionLabels } from '../services/protocol/KeycodeCatalog';
 import type { UnifiedCombo, UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
 import { ActionPickerModal } from './ActionPickerModal';
 
@@ -20,7 +20,7 @@ export function CombosPanel({
   isLiveConnected,
   onSaveCombo,
 }: CombosPanelProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [pickerTarget, setPickerTarget] = useState<
     { kind: 'trigger'; slot: number } | { kind: 'output' } | null
@@ -116,7 +116,7 @@ export function CombosPanel({
                   ? c.keyPositions.map((p) => SOFLE_KEYS[p]?.label ?? `#${p}`).join(' + ')
                   : t.combos.unsetTrigger
                 : c.triggers.length
-                  ? c.triggers.map((tItem) => tItem.label).join(' + ')
+                  ? c.triggers.map((tItem) => formatActionLabels(tItem, locale).label).join(' + ')
                   : t.combos.emptyTrigger;
 
             return (
@@ -143,7 +143,7 @@ export function CombosPanel({
                     </span>
                   </div>
                   <div className="mt-0.5 truncate text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
-                    → {c.output.label}
+                    → {formatActionLabels(c.output, locale).label}
                   </div>
                 </div>
               </button>
@@ -255,7 +255,9 @@ export function CombosPanel({
                         >
                           {trig ? (
                             <>
-                              <span className="font-semibold">{trig.label}</span>
+                              <span className="font-semibold">
+                                {formatActionLabels(trig, locale).label}
+                              </span>
                               <span className="text-[10px]" style={{ color: 'var(--kn-text-quiet)' }}>
                                 {t.combos.triggerSlot(slot + 1)}
                               </span>
@@ -281,7 +283,9 @@ export function CombosPanel({
                         boxShadow: 'var(--kn-key-shadow)',
                       }}
                     >
-                      <span className="font-semibold">{activeCombo.output.label}</span>
+                      <span className="font-semibold">
+                        {formatActionLabels(activeCombo.output, locale).label}
+                      </span>
                       <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
                         {t.combos.outputAction}
                       </span>
@@ -313,7 +317,7 @@ export function CombosPanel({
                       }}
                     >
                       <span style={{ color: 'var(--kn-text-muted)' }}>{t.combos.outputAction}:</span>
-                      <b>{activeCombo.output.label}</b>
+                      <b>{formatActionLabels(activeCombo.output, locale).label}</b>
                     </button>
                   </div>
 

@@ -6,7 +6,7 @@ import {
   createSoflePreviewTapDances,
 } from '../data/layouts/sofle';
 import { useI18n } from '../i18n';
-import { findActionById } from '../services/protocol/KeycodeCatalog';
+import { findActionById, formatActionLabels } from '../services/protocol/KeycodeCatalog';
 import type {
   UnifiedKeyAction,
   UnifiedKeyOverride,
@@ -34,7 +34,7 @@ export function DynamicMacrosPanel({
   onSaveTapDance,
   onSaveKeyOverride,
 }: DynamicMacrosPanelProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [subTab, setSubTab] = useState<SubTab>('macros');
   const [macroIdx, setMacroIdx] = useState(0);
   const [tdIdx, setTdIdx] = useState(0);
@@ -410,7 +410,7 @@ export function DynamicMacrosPanel({
                           >
                             {step.type}
                           </span>
-                          <b>{step.action.label}</b>
+                          <b>{formatActionLabels(step.action, locale).label}</b>
                         </div>
                       )}
                     </div>
@@ -460,7 +460,8 @@ export function DynamicMacrosPanel({
                     >
                       <span className="font-medium">TD({td.index})</span>
                       <span className="truncate text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
-                        {td.onTap.label} / {td.onHold.label}
+                        {formatActionLabels(td.onTap, locale).label} /{' '}
+                        {formatActionLabels(td.onHold, locale).label}
                       </span>
                     </button>
                   ))}
@@ -508,7 +509,9 @@ export function DynamicMacrosPanel({
                           boxShadow: 'var(--kn-key-shadow)',
                         }}
                       >
-                        <span className="text-sm font-semibold">{activeTd[item.field].label}</span>
+                        <span className="text-sm font-semibold">
+                          {formatActionLabels(activeTd[item.field], locale).label}
+                        </span>
                         <span className="mt-1 text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
                           {item.label}
                         </span>
@@ -569,7 +572,8 @@ export function DynamicMacrosPanel({
                         Override #{ko.index}
                       </span>
                       <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
-                        {ko.trigger.label} → {ko.replacement.label}
+                        {formatActionLabels(ko.trigger, locale).label} →{' '}
+                        {formatActionLabels(ko.replacement, locale).label}
                       </span>
                     </button>
                   ))}
@@ -601,7 +605,9 @@ export function DynamicMacrosPanel({
                       className="flex h-16 w-32 cursor-pointer flex-col items-center justify-center rounded-xl border text-xs"
                       style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
                     >
-                      <span className="font-semibold">{activeKo.trigger.label}</span>
+                      <span className="font-semibold">
+                        {formatActionLabels(activeKo.trigger, locale).label}
+                      </span>
                       <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>{t.dynamic.koTrigger}</span>
                     </button>
                     <span className="text-base font-bold" style={{ color: 'var(--kn-accent)' }}>→</span>
@@ -611,7 +617,9 @@ export function DynamicMacrosPanel({
                       className="flex h-16 w-32 cursor-pointer flex-col items-center justify-center rounded-xl border text-xs"
                       style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-accent)' }}
                     >
-                      <span className="font-semibold">{activeKo.replacement.label}</span>
+                      <span className="font-semibold">
+                        {formatActionLabels(activeKo.replacement, locale).label}
+                      </span>
                       <span className="text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>{t.dynamic.koOutput}</span>
                     </button>
                     <button

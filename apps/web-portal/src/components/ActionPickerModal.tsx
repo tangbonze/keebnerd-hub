@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useI18n } from '../i18n';
-import { isActionSupported, KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
+import {
+  formatActionLabels,
+  isActionSupported,
+  KEYCODE_CATALOG,
+} from '../services/protocol/KeycodeCatalog';
 import type { UnifiedCapabilities, UnifiedKeyAction } from '../services/protocol/types';
 
 interface ActionPickerModalProps {
@@ -37,15 +41,18 @@ export function ActionPickerModal({
     const q = search.trim().toLowerCase();
     return KEYCODE_CATALOG.filter((k) => {
       if (q) {
+        const loc = formatActionLabels(k, locale);
         return (
           k.label.toLowerCase().includes(q) ||
           k.id.toLowerCase().includes(q) ||
-          (k.sublabel?.toLowerCase().includes(q) ?? false)
+          (k.sublabel?.toLowerCase().includes(q) ?? false) ||
+          loc.label.toLowerCase().includes(q) ||
+          (loc.sublabel?.toLowerCase().includes(q) ?? false)
         );
       }
       return k.category === tab;
     });
-  }, [tab, search]);
+  }, [tab, search, locale]);
 
   if (!open) return null;
 
@@ -124,10 +131,10 @@ export function ActionPickerModal({
         <div className="flex flex-wrap gap-2 overflow-y-auto p-5">
           {items.map((act) => {
             const { supported } = isActionSupported(act, capabilities);
+            const loc = formatActionLabels(act, locale);
             const reason = act.id.startsWith('MACRO_')
               ? t.keymap.macroUnsupportedReason
               : t.keymap.tdUnsupportedReason;
-            void locale;
             return (
               <button
                 key={act.id}
@@ -151,15 +158,15 @@ export function ActionPickerModal({
                 title={
                   !supported
                     ? reason
-                    : act.sublabel
-                      ? `${act.label} (${act.sublabel})`
-                      : act.label
+                    : loc.sublabel
+                      ? `${loc.label} (${loc.sublabel})`
+                      : loc.label
                 }
               >
-                <span className="max-w-full truncate font-medium leading-tight">{act.label}</span>
-                {act.sublabel && (
+                <span className="max-w-full truncate font-medium leading-tight">{loc.label}</span>
+                {loc.sublabel && (
                   <span className="max-w-full truncate text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
-                    {act.sublabel}
+                    {loc.sublabel}
                   </span>
                 )}
               </button>

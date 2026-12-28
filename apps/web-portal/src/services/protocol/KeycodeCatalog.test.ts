@@ -4,6 +4,7 @@ import {
   QK_KB,
   QK_MOMENTARY,
   findActionById,
+  formatActionLabels,
   isActionSupported,
   qmkCodeToAction,
   zmkBindingToAction,
@@ -53,5 +54,18 @@ describe('KeycodeCatalog', () => {
     expect(isActionSupported(m0, dyaCaps).supported).toBe(true);
     expect(isActionSupported(td0, dyaCaps).supported).toBe(false);
     expect(isActionSupported(keyA, dyaCaps).supported).toBe(true);
+  });
+
+  it('localizes action labels and sublabels between EN and ZH', () => {
+    const boot = findActionById('QK_BOOT')!;
+    const none = findActionById('KC_NO')!;
+    const mo1 = findActionById('MO_1')!;
+
+    expect(formatActionLabels(boot, 'en')).toEqual({ label: 'Boot', sublabel: 'DFU' });
+    expect(formatActionLabels(boot, 'zh')).toEqual({ label: 'Boot', sublabel: '进DFU' });
+    expect(formatActionLabels(none, 'en')).toEqual({ label: 'None', sublabel: 'No Op' });
+    expect(formatActionLabels(none, 'zh')).toEqual({ label: '空 (None)', sublabel: '无动作' });
+    expect(formatActionLabels(mo1, 'en').sublabel).toBe('Momentary');
+    expect(formatActionLabels(mo1, 'zh').sublabel).toBe('按住切层');
   });
 });
