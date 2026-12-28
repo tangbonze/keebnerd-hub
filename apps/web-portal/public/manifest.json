@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T15:15:13.752Z",
+  "generatedAt": "2026-12-28T15:26:30.119Z",
   "corsProxyBaseUrl": "",
   "keyboards": {
     "sofle": {
@@ -734,30 +734,30 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.2",
-          "tagName": "DYA-v1.1.2",
-          "publishedAt": "2026-12-28T15:14:03Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/DYA-v1.1.2",
+          "latest": "1.1.3",
+          "tagName": "DYA-v1.1.3",
+          "publishedAt": "2026-12-28T15:25:41Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/DYA-v1.1.3",
           "artifacts": [
             {
               "name": "lily58_left_niceview.uf2",
               "role": "left",
               "variant": "niceview",
               "format": "uf2",
-              "size": 1079296,
+              "size": 1073664,
               "url": "./firmware/lily58/dya/lily58_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/lily58_left_niceview.uf2",
-              "sha256": "8a8998058cb427171d70290e065197e9d21834a3e73d45dda72bb9dc77766bcd"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/lily58_left_niceview.uf2",
+              "sha256": "d0f36497739ce627c9fe9c35167f6eab5e54c3eb0814b97f6b2153dd2b858b3f"
             },
             {
               "name": "lily58_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 1027584,
+              "size": 1021440,
               "url": "./firmware/lily58/dya/lily58_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/lily58_left_oled.uf2",
-              "sha256": "78412db0b94f42cae8b3c1750dc82e6b842d3177a1fead4f99a681a84f3c75d2"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/lily58_left_oled.uf2",
+              "sha256": "02dc7d2ea049e05c9edba8337276fad7b9aaefcc4e62a16217fa73ea0a6809f1"
             },
             {
               "name": "lily58_right_niceview.uf2",
@@ -766,7 +766,7 @@
               "format": "uf2",
               "size": 694272,
               "url": "./firmware/lily58/dya/lily58_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/lily58_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/lily58_right_niceview.uf2",
               "sha256": "b79d4c9d1c3fe50ea1d69eb67a5365d48ba60b2a909c64444c34f512f8b2b0f2"
             },
             {
@@ -776,7 +776,7 @@
               "format": "uf2",
               "size": 708608,
               "url": "./firmware/lily58/dya/lily58_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/lily58_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/lily58_right_oled.uf2",
               "sha256": "a2edfbb37914d859a63be5cf19e2404e348da58c5be933e263a2ff804029f8eb"
             },
             {
@@ -786,7 +786,7 @@
               "format": "uf2",
               "size": 108032,
               "url": "./firmware/lily58/dya/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
