@@ -466,6 +466,7 @@ export function App() {
     <div className="flex h-screen flex-col overflow-hidden">
       <TopBar
         keyboard={keyboard}
+        capabilities={currentKeymapState.capabilities}
         activeTab={activeTab}
         hasUpdate={hasUpdate}
         isConnecting={isConnecting}

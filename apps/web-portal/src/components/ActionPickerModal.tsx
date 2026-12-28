@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
-import type { UnifiedKeyAction } from '../services/protocol/types';
+import { isActionSupported, KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
+import type { UnifiedCapabilities, UnifiedKeyAction } from '../services/protocol/types';
 
 interface ActionPickerModalProps {
   open: boolean;
   title?: string;
+  capabilities?: UnifiedCapabilities;
   onClose: () => void;
   onSelect: (action: UnifiedKeyAction) => void;
 }
@@ -23,6 +24,7 @@ const CATEGORIES: Array<{ id: UnifiedKeyAction['category']; label: string }> = [
 export function ActionPickerModal({
   open,
   title = '选择按键动作',
+  capabilities,
   onClose,
   onSelect,
 }: ActionPickerModalProps) {
@@ -118,30 +120,45 @@ export function ActionPickerModal({
         </div>
 
         <div className="flex flex-wrap gap-2 overflow-y-auto p-5">
-          {items.map((act) => (
-            <button
-              key={act.id}
-              type="button"
-              onClick={() => {
-                onSelect(act);
-                onClose();
-              }}
-              className="flex h-12 w-12 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border px-1 text-center text-[11px] transition hover:border-[var(--kn-accent)]"
-              style={{
-                backgroundColor: 'var(--kn-surface-2)',
-                borderColor: 'var(--kn-border)',
-                boxShadow: 'var(--kn-key-shadow)',
-              }}
-              title={act.sublabel ? `${act.label} (${act.sublabel})` : act.label}
-            >
-              <span className="max-w-full truncate font-medium leading-tight">{act.label}</span>
-              {act.sublabel && (
-                <span className="max-w-full truncate text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
-                  {act.sublabel}
-                </span>
-              )}
-            </button>
-          ))}
+          {items.map((act) => {
+            const { supported, reason } = isActionSupported(act, capabilities);
+            return (
+              <button
+                key={act.id}
+                type="button"
+                disabled={!supported}
+                onClick={() => {
+                  if (!supported) return;
+                  onSelect(act);
+                  onClose();
+                }}
+                className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border px-1 text-center text-[11px] transition ${
+                  supported
+                    ? 'cursor-pointer hover:border-[var(--kn-accent)]'
+                    : 'cursor-not-allowed opacity-35 grayscale'
+                }`}
+                style={{
+                  backgroundColor: 'var(--kn-surface-2)',
+                  borderColor: 'var(--kn-border)',
+                  boxShadow: 'var(--kn-key-shadow)',
+                }}
+                title={
+                  !supported
+                    ? reason
+                    : act.sublabel
+                      ? `${act.label} (${act.sublabel})`
+                      : act.label
+                }
+              >
+                <span className="max-w-full truncate font-medium leading-tight">{act.label}</span>
+                {act.sublabel && (
+                  <span className="max-w-full truncate text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
+                    {act.sublabel}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

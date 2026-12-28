@@ -1,5 +1,10 @@
 import { useState } from 'react';
 import { Check, Clock, Info, Keyboard, Plus, Save, Trash2, Type } from 'lucide-react';
+import {
+  createSoflePreviewKeyOverrides,
+  createSoflePreviewMacros,
+  createSoflePreviewTapDances,
+} from '../data/layouts/sofle';
 import { findActionById } from '../services/protocol/KeycodeCatalog';
 import type {
   UnifiedKeyAction,
@@ -41,11 +46,26 @@ export function DynamicMacrosPanel({
     | null
   >(null);
 
-  const activeMacro = keymapState.macros[macroIdx] ?? keymapState.macros[0] ?? null;
-  const activeTd = keymapState.tapDances[tdIdx] ?? keymapState.tapDances[0] ?? null;
-  const activeKo = keymapState.keyOverrides[koIdx] ?? keymapState.keyOverrides[0] ?? null;
+  const macrosSupported = keymapState.capabilities.hasMacros;
+  const tapDanceSupported = keymapState.capabilities.hasTapDance;
+  const overridesSupported = keymapState.capabilities.hasKeyOverrides;
+
+  const macrosList = keymapState.macros.length
+    ? keymapState.macros
+    : createSoflePreviewMacros();
+  const tapDancesList = keymapState.tapDances.length
+    ? keymapState.tapDances
+    : createSoflePreviewTapDances();
+  const keyOverridesList = keymapState.keyOverrides.length
+    ? keymapState.keyOverrides
+    : createSoflePreviewKeyOverrides();
+
+  const activeMacro = macrosList[macroIdx] ?? macrosList[0] ?? null;
+  const activeTd = tapDancesList[tdIdx] ?? tapDancesList[0] ?? null;
+  const activeKo = keyOverridesList[koIdx] ?? keyOverridesList[0] ?? null;
 
   async function saveCurrentMacro(next: UnifiedMacro) {
+    if (!macrosSupported) return;
     setSaving(true);
     try {
       await onSaveMacro(next);
@@ -55,6 +75,7 @@ export function DynamicMacrosPanel({
   }
 
   async function saveCurrentTd(next: UnifiedTapDance) {
+    if (!tapDanceSupported) return;
     setSaving(true);
     try {
       await onSaveTapDance(next);
@@ -64,6 +85,7 @@ export function DynamicMacrosPanel({
   }
 
   async function saveCurrentKo(next: UnifiedKeyOverride) {
+    if (!overridesSupported) return;
     setSaving(true);
     try {
       await onSaveKeyOverride(next);
@@ -74,18 +96,18 @@ export function DynamicMacrosPanel({
 
   function handleActionPicked(action: UnifiedKeyAction) {
     if (!pickerState) return;
-    if (pickerState.kind === 'macro-step' && activeMacro) {
+    if (pickerState.kind === 'macro-step' && activeMacro && macrosSupported) {
       const nextStep: UnifiedMacroStep = { type: pickerState.stepKind, action };
       void saveCurrentMacro({
         ...activeMacro,
         steps: [...activeMacro.steps, nextStep],
       });
-    } else if (pickerState.kind === 'td-field' && activeTd) {
+    } else if (pickerState.kind === 'td-field' && activeTd && tapDanceSupported) {
       void saveCurrentTd({
         ...activeTd,
         [pickerState.field]: action,
       });
-    } else if (pickerState.kind === 'ko-field' && activeKo) {
+    } else if (pickerState.kind === 'ko-field' && activeKo && overridesSupported) {
       void saveCurrentKo({
         ...activeKo,
         [pickerState.field]: action,
@@ -93,7 +115,14 @@ export function DynamicMacrosPanel({
     }
   }
 
-  const supported = keymapState.branch === 'zmk-vial' || keymapState.branch === 'dya';
+  const currentUnsupportedMessage =
+    subTab === 'macros' && !macrosSupported
+      ? `当前固件分支（${keymapState.branch}）未启用运行时 Macros 接口，下列控件已置灰禁用；可切换至 ZMK-Vial 或 DYA Studio 分支使用。`
+      : subTab === 'tapdance' && !tapDanceSupported
+        ? `当前固件分支（${keymapState.branch}）不支持 Tap Dance 运行时编辑，下列控件已置灰禁用；请切换至 ZMK-Vial 分支。`
+        : subTab === 'overrides' && !overridesSupported
+          ? `当前固件分支（${keymapState.branch}）不支持 Key Overrides 运行时编辑，下列控件已置灰禁用；请切换至 ZMK-Vial 分支。`
+          : null;
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -105,10 +134,22 @@ export function DynamicMacrosPanel({
         <div className="flex items-center gap-1.5">
           {(
             [
-              { id: 'macros', label: `Macros 宏 (${keymapState.macros.length})` },
-              { id: 'tapdance', label: `Tap Dance 连击 (${keymapState.tapDances.length})` },
-              { id: 'overrides', label: `Key Overrides 覆写 (${keymapState.keyOverrides.length})` },
-            ] as Array<{ id: SubTab; label: string }>
+              {
+                id: 'macros',
+                label: `Macros 宏 (${macrosList.length})`,
+                supported: macrosSupported,
+              },
+              {
+                id: 'tapdance',
+                label: `Tap Dance 连击 (${tapDancesList.length})`,
+                supported: tapDanceSupported,
+              },
+              {
+                id: 'overrides',
+                label: `Key Overrides 覆写 (${keyOverridesList.length})`,
+                supported: overridesSupported,
+              },
+            ] as Array<{ id: SubTab; label: string; supported: boolean }>
           ).map((t) => {
             const active = subTab === t.id;
             return (
@@ -116,7 +157,10 @@ export function DynamicMacrosPanel({
                 key={t.id}
                 type="button"
                 onClick={() => setSubTab(t.id)}
-                className="cursor-pointer rounded-lg border px-3 py-1 text-xs transition"
+                title={!t.supported ? '当前分支不支持此项（点击可查看置灰界面）' : undefined}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1 text-xs transition ${
+                  t.supported ? '' : 'opacity-45'
+                }`}
                 style={{
                   backgroundColor: active ? 'var(--kn-surface)' : 'transparent',
                   borderColor: active ? 'var(--kn-accent)' : 'transparent',
@@ -124,7 +168,18 @@ export function DynamicMacrosPanel({
                   fontWeight: active ? 600 : 400,
                 }}
               >
-                {t.label}
+                <span>{t.label}</span>
+                {!t.supported && (
+                  <span
+                    className="rounded px-1 text-[9px]"
+                    style={{
+                      backgroundColor: 'var(--kn-surface-2)',
+                      color: 'var(--kn-text-quiet)',
+                    }}
+                  >
+                    未支持
+                  </span>
+                )}
               </button>
             );
           })}
@@ -137,10 +192,10 @@ export function DynamicMacrosPanel({
         )}
       </div>
 
-      {!supported && (
-        <div className="p-6">
+      {currentUnsupportedMessage && (
+        <div className="px-6 pt-4">
           <div
-            className="mx-auto flex max-w-3xl items-start gap-2.5 rounded-xl border p-4 text-xs"
+            className="mx-auto flex max-w-4xl items-start gap-2.5 rounded-xl border p-3.5 text-xs"
             style={{
               backgroundColor: 'rgba(210,156,92,0.08)',
               borderColor: 'rgba(210,156,92,0.35)',
@@ -148,23 +203,25 @@ export function DynamicMacrosPanel({
             }}
           >
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              当前分支 <b>ZMK Studio (v0.3.0)</b> 不支持运行时动态编辑 Macros / Tap Dance；请使用{' '}
-              <b>ZMK-Vial</b> 或 <b>DYA Studio</b> 分支。
-            </div>
+            <div>{currentUnsupportedMessage}</div>
           </div>
         </div>
       )}
 
       {/* Macros Tab */}
       {subTab === 'macros' && activeMacro && (
-        <div className="flex flex-1 overflow-hidden">
+        <div
+          className={`flex flex-1 overflow-hidden transition ${
+            macrosSupported ? '' : 'pointer-events-none select-none opacity-45 grayscale'
+          }`}
+          aria-disabled={!macrosSupported}
+        >
           <aside
             className="w-56 shrink-0 overflow-y-auto border-r p-3"
             style={{ backgroundColor: 'var(--kn-bg)', borderColor: 'var(--kn-border-subtle)' }}
           >
             <div className="space-y-1.5">
-              {keymapState.macros.map((m, i) => (
+              {macrosList.map((m, i) => (
                 <button
                   key={m.index}
                   type="button"
@@ -376,20 +433,19 @@ export function DynamicMacrosPanel({
       )}
 
       {/* Tap Dance Tab */}
-      {subTab === 'tapdance' && (
-        <div className="flex flex-1 overflow-hidden">
-          {!activeTd ? (
-            <div className="p-6 text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-              当前分支未启用 Vial Tap Dance。
-            </div>
-          ) : (
-            <>
-              <aside
-                className="w-56 shrink-0 overflow-y-auto border-r p-3"
-                style={{ backgroundColor: 'var(--kn-bg)', borderColor: 'var(--kn-border-subtle)' }}
-              >
-                <div className="space-y-1.5">
-                  {keymapState.tapDances.map((td, i) => (
+      {subTab === 'tapdance' && activeTd && (
+        <div
+          className={`flex flex-1 overflow-hidden transition ${
+            tapDanceSupported ? '' : 'pointer-events-none select-none opacity-45 grayscale'
+          }`}
+          aria-disabled={!tapDanceSupported}
+        >
+          <aside
+            className="w-56 shrink-0 overflow-y-auto border-r p-3"
+            style={{ backgroundColor: 'var(--kn-bg)', borderColor: 'var(--kn-border-subtle)' }}
+          >
+            <div className="space-y-1.5">
+              {tapDancesList.map((td, i) => (
                     <button
                       key={td.index}
                       type="button"
@@ -480,26 +536,23 @@ export function DynamicMacrosPanel({
                   </label>
                 </div>
               </div>
-            </>
-          )}
         </div>
       )}
 
       {/* Key Overrides Tab */}
-      {subTab === 'overrides' && (
-        <div className="flex flex-1 overflow-hidden">
-          {!activeKo ? (
-            <div className="p-6 text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-              当前分支未启用 Key Overrides。
-            </div>
-          ) : (
-            <>
-              <aside
-                className="w-56 shrink-0 overflow-y-auto border-r p-3"
-                style={{ backgroundColor: 'var(--kn-bg)', borderColor: 'var(--kn-border-subtle)' }}
-              >
-                <div className="space-y-1.5">
-                  {keymapState.keyOverrides.map((ko, i) => (
+      {subTab === 'overrides' && activeKo && (
+        <div
+          className={`flex flex-1 overflow-hidden transition ${
+            overridesSupported ? '' : 'pointer-events-none select-none opacity-45 grayscale'
+          }`}
+          aria-disabled={!overridesSupported}
+        >
+          <aside
+            className="w-56 shrink-0 overflow-y-auto border-r p-3"
+            style={{ backgroundColor: 'var(--kn-bg)', borderColor: 'var(--kn-border-subtle)' }}
+          >
+            <div className="space-y-1.5">
+              {keyOverridesList.map((ko, i) => (
                     <button
                       key={ko.index}
                       type="button"
@@ -577,13 +630,17 @@ export function DynamicMacrosPanel({
                   </div>
                 </div>
               </div>
-            </>
-          )}
         </div>
       )}
 
       <ActionPickerModal
-        open={pickerState !== null}
+        open={
+          pickerState !== null &&
+          ((pickerState.kind === 'macro-step' && macrosSupported) ||
+            (pickerState.kind === 'td-field' && tapDanceSupported) ||
+            (pickerState.kind === 'ko-field' && overridesSupported))
+        }
+        capabilities={keymapState.capabilities}
         onClose={() => setPickerState(null)}
         onSelect={handleActionPicked}
       />

@@ -4,10 +4,12 @@ import {
   QK_KB,
   QK_MOMENTARY,
   findActionById,
+  isActionSupported,
   qmkCodeToAction,
   zmkBindingToAction,
   zmkKeyUsage,
 } from './KeycodeCatalog';
+import type { UnifiedCapabilities } from './types';
 
 describe('KeycodeCatalog', () => {
   it('maps QMK keycodes to unified actions', () => {
@@ -29,5 +31,27 @@ describe('KeycodeCatalog', () => {
     const space = findActionById('KC_SPC');
     expect(space?.qmkCode).toBe(0x2c);
     expect(space?.zmk?.param1).toBe(zmkKeyUsage(0x2c));
+  });
+
+  it('reports macro and tap-dance availability from capabilities', () => {
+    const dyaCaps: UnifiedCapabilities = {
+      hasEncoders: true,
+      hasMacros: true,
+      hasTapDance: false,
+      hasCombos: true,
+      hasKeyOverrides: false,
+      hasDyaExtensions: true,
+      supportsLayerMgmt: true,
+      requiresExplicitSave: true,
+      comboTriggerMode: 'position',
+      transportLabel: 'DYA',
+    };
+    const m0 = findActionById('MACRO_0')!;
+    const td0 = findActionById('TD_0')!;
+    const keyA = findActionById('KC_A')!;
+
+    expect(isActionSupported(m0, dyaCaps).supported).toBe(true);
+    expect(isActionSupported(td0, dyaCaps).supported).toBe(false);
+    expect(isActionSupported(keyA, dyaCaps).supported).toBe(true);
   });
 });

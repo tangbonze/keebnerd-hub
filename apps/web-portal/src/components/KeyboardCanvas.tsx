@@ -11,7 +11,7 @@ import {
   Usb,
 } from 'lucide-react';
 import { SOFLE_ENCODERS, SOFLE_KEYS } from '../data/layouts/sofle';
-import { KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
+import { isActionSupported, KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
 import type { UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
 import type { ConnectedKeyboard } from '../types/keyboard';
 
@@ -357,15 +357,21 @@ export function KeyboardCanvas({
 
           {/* Rotary Encoders (ENC_L / ENC_R) */}
           {SOFLE_ENCODERS.map((enc) => {
+            const encSupported = keymapState.capabilities.hasEncoders;
             const encState = activeLayer?.encoders[enc.index];
             const cwSelected =
-              selectedEncoder?.index === enc.index && selectedEncoder.dir === 'cw';
+              encSupported &&
+              selectedEncoder?.index === enc.index &&
+              selectedEncoder.dir === 'cw';
             const ccwSelected =
-              selectedEncoder?.index === enc.index && selectedEncoder.dir === 'ccw';
+              encSupported &&
+              selectedEncoder?.index === enc.index &&
+              selectedEncoder.dir === 'ccw';
 
             return (
               <div
                 key={enc.index}
+                title={!encSupported ? '当前分支不支持运行时修改编码器' : undefined}
                 style={{
                   position: 'absolute',
                   left: `${enc.x * KEY_UNIT_PX - 12}px`,
@@ -375,7 +381,9 @@ export function KeyboardCanvas({
                   borderColor: cwSelected || ccwSelected ? 'var(--kn-accent)' : 'var(--kn-border)',
                   boxShadow: 'var(--kn-key-shadow)',
                 }}
-                className="flex flex-col items-center gap-1 rounded-xl border p-1.5"
+                className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 ${
+                  encSupported ? '' : 'opacity-45 grayscale'
+                }`}
               >
                 <span className="text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
                   {enc.label}
@@ -383,11 +391,15 @@ export function KeyboardCanvas({
                 <div className="flex w-full flex-col gap-1">
                   <button
                     type="button"
+                    disabled={!encSupported}
                     onClick={() => {
+                      if (!encSupported) return;
                       setSelectedKeyPos(null);
                       setSelectedEncoder({ index: enc.index, dir: 'ccw' });
                     }}
-                    className="flex cursor-pointer items-center justify-between rounded px-1.5 py-0.5 text-[10px]"
+                    className={`flex items-center justify-between rounded px-1.5 py-0.5 text-[10px] ${
+                      encSupported ? 'cursor-pointer' : 'cursor-not-allowed'
+                    }`}
                     style={{
                       backgroundColor: ccwSelected ? 'var(--kn-accent)' : 'var(--kn-surface-2)',
                       color: ccwSelected ? 'var(--kn-accent-fg)' : 'var(--kn-text)',
@@ -398,11 +410,15 @@ export function KeyboardCanvas({
                   </button>
                   <button
                     type="button"
+                    disabled={!encSupported}
                     onClick={() => {
+                      if (!encSupported) return;
                       setSelectedKeyPos(null);
                       setSelectedEncoder({ index: enc.index, dir: 'cw' });
                     }}
-                    className="flex cursor-pointer items-center justify-between rounded px-1.5 py-0.5 text-[10px]"
+                    className={`flex items-center justify-between rounded px-1.5 py-0.5 text-[10px] ${
+                      encSupported ? 'cursor-pointer' : 'cursor-not-allowed'
+                    }`}
                     style={{
                       backgroundColor: cwSelected ? 'var(--kn-accent)' : 'var(--kn-surface-2)',
                       color: cwSelected ? 'var(--kn-accent-fg)' : 'var(--kn-text)',
@@ -482,27 +498,44 @@ export function KeyboardCanvas({
           </div>
 
           <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto py-0.5">
-            {filteredActions.map((act) => (
-              <button
-                key={act.id}
-                type="button"
-                onClick={() => void handlePickAction(act)}
-                className="flex h-12 w-12 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border px-1 text-center text-[11px] transition hover:border-[var(--kn-accent)]"
-                style={{
-                  backgroundColor: 'var(--kn-surface-2)',
-                  borderColor: 'var(--kn-border)',
-                  boxShadow: 'var(--kn-key-shadow)',
-                }}
-                title={act.sublabel ? `${act.label} (${act.sublabel})` : act.label}
-              >
-                <span className="max-w-full truncate font-medium leading-tight">{act.label}</span>
-                {act.sublabel && (
-                  <span className="max-w-full truncate text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
-                    {act.sublabel}
-                  </span>
-                )}
-              </button>
-            ))}
+            {filteredActions.map((act) => {
+              const { supported, reason } = isActionSupported(act, keymapState.capabilities);
+              return (
+                <button
+                  key={act.id}
+                  type="button"
+                  disabled={!supported}
+                  onClick={() => {
+                    if (!supported) return;
+                    void handlePickAction(act);
+                  }}
+                  className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border px-1 text-center text-[11px] transition ${
+                    supported
+                      ? 'cursor-pointer hover:border-[var(--kn-accent)]'
+                      : 'cursor-not-allowed opacity-35 grayscale'
+                  }`}
+                  style={{
+                    backgroundColor: 'var(--kn-surface-2)',
+                    borderColor: 'var(--kn-border)',
+                    boxShadow: 'var(--kn-key-shadow)',
+                  }}
+                  title={
+                    !supported
+                      ? reason
+                      : act.sublabel
+                        ? `${act.label} (${act.sublabel})`
+                        : act.label
+                  }
+                >
+                  <span className="max-w-full truncate font-medium leading-tight">{act.label}</span>
+                  {act.sublabel && (
+                    <span className="max-w-full truncate text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
+                      {act.sublabel}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

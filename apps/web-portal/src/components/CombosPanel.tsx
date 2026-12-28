@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Info, Plus, Save, Trash2 } from 'lucide-react';
-import { SOFLE_KEYS } from '../data/layouts/sofle';
+import { createSoflePreviewCombos, SOFLE_KEYS } from '../data/layouts/sofle';
 import { findActionById } from '../services/protocol/KeycodeCatalog';
 import type { UnifiedCombo, UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
 import { ActionPickerModal } from './ActionPickerModal';
@@ -25,13 +25,16 @@ export function CombosPanel({
   >(null);
   const [saving, setSaving] = useState(false);
 
-  const combos = keymapState.combos;
+  const isSupported = keymapState.capabilities.hasCombos;
+  const fallbackMode =
+    keymapState.capabilities.comboTriggerMode === 'position' ? 'position' : 'keycode';
+  const combos = keymapState.combos.length
+    ? keymapState.combos
+    : createSoflePreviewCombos(fallbackMode);
   const activeCombo = combos[selectedIndex] ?? combos[0] ?? null;
 
-  const isSupported =
-    keymapState.branch === 'zmk-vial' || keymapState.branch === 'dya';
-
   async function updateAndSave(next: UnifiedCombo) {
+    if (!isSupported) return;
     setSaving(true);
     try {
       await onSaveCombo(next);
@@ -41,7 +44,7 @@ export function CombosPanel({
   }
 
   function handleActionPicked(action: UnifiedKeyAction) {
-    if (!activeCombo || !pickerTarget) return;
+    if (!isSupported || !activeCombo || !pickerTarget) return;
     if (pickerTarget.kind === 'output') {
       void updateAndSave({
         ...activeCombo,
@@ -65,7 +68,7 @@ export function CombosPanel({
   }
 
   function togglePosition(pos: number) {
-    if (!activeCombo) return;
+    if (!isSupported || !activeCombo) return;
     const exists = activeCombo.keyPositions.includes(pos);
     const nextPositions = exists
       ? activeCombo.keyPositions.filter((p) => p !== pos)
@@ -81,7 +84,9 @@ export function CombosPanel({
     <div className="flex flex-1 overflow-hidden">
       {/* Left Sidebar: Combo Slots */}
       <aside
-        className="w-64 shrink-0 overflow-y-auto border-r p-3"
+        className={`w-64 shrink-0 overflow-y-auto border-r p-3 transition ${
+          isSupported ? '' : 'pointer-events-none select-none opacity-45 grayscale'
+        }`}
         style={{
           backgroundColor: 'var(--kn-bg)',
           borderColor: 'var(--kn-border-subtle)',
@@ -89,11 +94,15 @@ export function CombosPanel({
       >
         <div className="mb-2.5 flex items-center justify-between px-1">
           <span className="text-xs font-semibold">Combos 组合键 ({combos.length})</span>
-          {!isLiveConnected && (
+          {!isSupported ? (
+            <span className="text-[10px]" style={{ color: 'var(--kn-text-quiet)' }}>
+              已置灰
+            </span>
+          ) : !isLiveConnected ? (
             <span className="text-[10px]" style={{ color: 'var(--kn-text-quiet)' }}>
               预览
             </span>
-          )}
+          ) : null}
         </div>
 
         <div className="space-y-1.5">
@@ -155,15 +164,20 @@ export function CombosPanel({
             >
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                官方 <b>ZMK Studio (v0.3.0)</b> 固件默认不在运行时开放 Combo / Macro 接口（需在{' '}
-                <code>sofle.keymap</code> 编译定义）。如需网页免编译配置 Combo，可在「固件刷机」中切换为{' '}
-                <b>ZMK-Vial</b> 或 <b>DYA Studio</b> 分支。
+                当前固件分支（<b>{keymapState.branch}</b>）未启用运行时 Combo 接口（官方{' '}
+                <b>ZMK Studio v0.3.0</b> 需在 <code>sofle.keymap</code> 编译定义），下列控件已置灰禁用。可在「固件刷机」中切换为{' '}
+                <b>ZMK-Vial</b> 或 <b>DYA Studio</b> 分支启用实时配置。
               </div>
             </div>
           )}
 
           {activeCombo && (
-            <>
+            <div
+              className={`space-y-5 transition ${
+                isSupported ? '' : 'pointer-events-none select-none opacity-45 grayscale'
+              }`}
+              aria-disabled={!isSupported}
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-semibold">
@@ -342,14 +356,15 @@ export function CombosPanel({
                   </div>
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
       </div>
 
       <ActionPickerModal
-        open={pickerTarget !== null}
+        open={isSupported && pickerTarget !== null}
         title={pickerTarget?.kind === 'output' ? '选择 Combo 输出键' : '选择 Combo 触发键'}
+        capabilities={keymapState.capabilities}
         onClose={() => setPickerTarget(null)}
         onSelect={handleActionPicked}
       />

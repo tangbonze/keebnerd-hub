@@ -1,8 +1,10 @@
 import { RefreshCw, Settings, Unplug, Usb } from 'lucide-react';
+import type { UnifiedCapabilities } from '../services/protocol/types';
 import type { ConnectedKeyboard, WorkspaceTab } from '../types/keyboard';
 
 interface TopBarProps {
   keyboard: ConnectedKeyboard | null;
+  capabilities: UnifiedCapabilities;
   activeTab: WorkspaceTab;
   hasUpdate: boolean;
   isConnecting: boolean;
@@ -22,6 +24,7 @@ const TABS: Array<{ id: WorkspaceTab; label: string }> = [
 
 export function TopBar({
   keyboard,
+  capabilities,
   activeTab,
   hasUpdate,
   isConnecting,
@@ -30,6 +33,9 @@ export function TopBar({
   onSelectTab,
   onOpenSettings,
 }: TopBarProps) {
+  const combosSupported = capabilities.hasCombos;
+  const macrosTabSupported =
+    capabilities.hasMacros || capabilities.hasTapDance || capabilities.hasKeyOverrides;
   return (
     <header
       className="flex h-12 shrink-0 items-center justify-between border-b px-5"
@@ -74,6 +80,9 @@ export function TopBar({
       <nav className="flex items-center gap-1" aria-label="工作区切换">
         {TABS.map((tab, idx) => {
           const active = activeTab === tab.id;
+          const unsupported =
+            (tab.id === 'combos' && !combosSupported) ||
+            (tab.id === 'macros' && !macrosTabSupported);
           return (
             <div key={tab.id} className="flex items-center">
               {idx > 0 && (
@@ -85,13 +94,27 @@ export function TopBar({
               <button
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className="relative flex cursor-pointer items-center gap-1.5 px-3 py-2.5 text-xs transition"
+                title={unsupported ? '当前固件分支不支持此功能（点击可查看置灰状态）' : undefined}
+                className={`relative flex cursor-pointer items-center gap-1.5 px-3 py-2.5 text-xs transition ${
+                  unsupported ? 'opacity-45' : ''
+                }`}
                 style={{
                   color: active ? 'var(--kn-text)' : 'var(--kn-text-muted)',
                   fontWeight: active ? 600 : 400,
                 }}
               >
                 <span>{tab.label}</span>
+                {unsupported && (
+                  <span
+                    className="rounded px-1 py-0.2 text-[9px]"
+                    style={{
+                      backgroundColor: 'var(--kn-surface-2)',
+                      color: 'var(--kn-text-quiet)',
+                    }}
+                  >
+                    未支持
+                  </span>
+                )}
                 {tab.id === 'firmware' && hasUpdate && (
                   <span
                     className="h-1.5 w-1.5 rounded-full"

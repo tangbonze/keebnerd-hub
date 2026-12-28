@@ -1,4 +1,4 @@
-import type { UnifiedKeyAction } from './types';
+import type { UnifiedCapabilities, UnifiedKeyAction } from './types';
 
 // ZMK HID Usage Page helper: ((page << 16) | usageId)
 export const ZMK_PAGE_KEY = 0x07;
@@ -335,4 +335,19 @@ export function zmkBindingToAction(
     qmkCode: QK_NO,
     zmk: { behaviorHint: behaviorName, param1, param2 },
   };
+}
+
+/** Checks whether a catalog action is supported by the active firmware capabilities. */
+export function isActionSupported(
+  action: UnifiedKeyAction,
+  capabilities?: UnifiedCapabilities,
+): { supported: boolean; reason?: string } {
+  if (!capabilities) return { supported: true };
+  if (action.id.startsWith('MACRO_') && !capabilities.hasMacros) {
+    return { supported: false, reason: '当前分支不支持宏 M()' };
+  }
+  if (action.id.startsWith('TD_') && !capabilities.hasTapDance) {
+    return { supported: false, reason: '当前分支不支持 Tap Dance TD()' };
+  }
+  return { supported: true };
 }
