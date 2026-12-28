@@ -123,6 +123,10 @@ export function inferKeyboardHeuristic(
     model = 'sofle';
   } else if (lower.includes('corne') || lower.includes('crkbd')) {
     model = 'corne';
+  } else if (lower.includes('silakka')) {
+    model = 'silakka54';
+  } else if (lower.includes('lily58') || lower.includes('lily')) {
+    model = 'lily58';
   }
 
   let branch: FirmwareBranchId = 'unknown';
@@ -142,7 +146,10 @@ export function inferKeyboardHeuristic(
     variant: 'oled',
     branch,
     version: '0.0.0',
-    splitRole: model === 'sofle' || model === 'corne' ? 'left_central' : 'single',
+    splitRole:
+      model === 'sofle' || model === 'corne' || model === 'silakka54' || model === 'lily58'
+        ? 'left_central'
+        : 'single',
     bootloaderCaps: { serialDfu: true, uf2: true },
     productName,
     vendorId: device.vendorId,

@@ -476,11 +476,23 @@ export function App() {
 
   const handleUnlock = useCallback(async () => {
     if (!adapterRef.current?.unlock) return;
-    const ok = await adapterRef.current.unlock();
-    if (ok) {
-      setLiveState(await adapterRef.current.loadState());
+    if (adapterRef.current.branch === 'zmk-vial') {
+      setErrorBanner(t.keymap.vialUnlockingNotice);
+    } else {
+      setErrorBanner(null);
     }
-  }, []);
+    try {
+      const ok = await adapterRef.current.unlock();
+      if (ok) {
+        setErrorBanner(null);
+        setLiveState(await adapterRef.current.loadState());
+      } else if (adapterRef.current.branch === 'zmk-vial') {
+        setErrorBanner(t.keymap.vialUnlockTimeout);
+      }
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, [t]);
 
   const hasUpdate = useMemo(
     () => firmwareService.checkUpdate(keyboard, manifest).hasUpdate,

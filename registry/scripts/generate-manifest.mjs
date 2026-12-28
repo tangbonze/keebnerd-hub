@@ -30,7 +30,7 @@ function classifyAsset(name) {
   if (!format) return null;
 
   let role = 'single';
-  if (lower.includes('settings_reset')) role = 'settings_reset';
+  if (lower.includes('settings_reset') || lower.includes('settings-reset')) role = 'settings_reset';
   else if (lower.includes('left')) role = 'left';
   else if (lower.includes('right')) role = 'right';
   else if (lower.includes('dongle')) role = 'dongle';

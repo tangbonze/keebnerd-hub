@@ -550,6 +550,9 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
   }
 
   async unlock(): Promise<boolean> {
+    const status = await this.transact([CMD_VIAL_PREFIX, VIAL_GET_UNLOCK_STATUS]);
+    if (status[0] === 1) return true;
+
     await this.transact([CMD_VIAL_PREFIX, VIAL_UNLOCK_START]);
     for (let i = 0; i < 40; i++) {
       const rsp = await this.transact([CMD_VIAL_PREFIX, VIAL_UNLOCK_POLL]);

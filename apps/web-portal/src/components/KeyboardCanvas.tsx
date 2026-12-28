@@ -562,38 +562,45 @@ export function KeyboardCanvas({
           </div>
 
           <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto py-0.5">
-            {((!search.trim() && pickerTab === 'layers') ||
-              'lt layer-tap'.includes(search.trim().toLowerCase())) && (
-              <button
-                type="button"
-                onClick={() => setHoldTapMode('lt')}
-                className="flex h-12 w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-1 text-center text-[11px] transition hover:brightness-110"
-                style={{
-                  backgroundColor: 'var(--kn-surface-2)',
-                  borderColor: 'var(--kn-accent)',
-                  color: 'var(--kn-accent)',
-                }}
-              >
-                <span className="font-semibold leading-tight">LT(l,k)</span>
-                <span className="max-w-full truncate text-[9px]">{t.keymap.ltTileSublabel}</span>
-              </button>
-            )}
-            {((!search.trim() && pickerTab === 'layers') ||
-              'mt mod-tap'.includes(search.trim().toLowerCase())) && (
-              <button
-                type="button"
-                onClick={() => setHoldTapMode('mt')}
-                className="flex h-12 w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-1 text-center text-[11px] transition hover:brightness-110"
-                style={{
-                  backgroundColor: 'var(--kn-surface-2)',
-                  borderColor: 'var(--kn-accent)',
-                  color: 'var(--kn-accent)',
-                }}
-              >
-                <span className="font-semibold leading-tight">MT(m,k)</span>
-                <span className="max-w-full truncate text-[9px]">{t.keymap.mtTileSublabel}</span>
-              </button>
-            )}
+            {(() => {
+              const qLower = search.trim().toLowerCase();
+              const showLt = qLower ? 'lt layer-tap'.includes(qLower) : pickerTab === 'layers';
+              const showMt = qLower ? 'mt mod-tap'.includes(qLower) : pickerTab === 'layers';
+              return (
+                <>
+                  {showLt && (
+                    <button
+                      type="button"
+                      onClick={() => setHoldTapMode('lt')}
+                      className="flex h-12 w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-1 text-center text-[11px] transition hover:brightness-110"
+                      style={{
+                        backgroundColor: 'var(--kn-surface-2)',
+                        borderColor: 'var(--kn-accent)',
+                        color: 'var(--kn-accent)',
+                      }}
+                    >
+                      <span className="font-semibold leading-tight">LT(l,k)</span>
+                      <span className="max-w-full truncate text-[9px]">{t.keymap.ltTileSublabel}</span>
+                    </button>
+                  )}
+                  {showMt && (
+                    <button
+                      type="button"
+                      onClick={() => setHoldTapMode('mt')}
+                      className="flex h-12 w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-1 text-center text-[11px] transition hover:brightness-110"
+                      style={{
+                        backgroundColor: 'var(--kn-surface-2)',
+                        borderColor: 'var(--kn-accent)',
+                        color: 'var(--kn-accent)',
+                      }}
+                    >
+                      <span className="font-semibold leading-tight">MT(m,k)</span>
+                      <span className="max-w-full truncate text-[9px]">{t.keymap.mtTileSublabel}</span>
+                    </button>
+                  )}
+                </>
+              );
+            })()}
             {filteredActions.map((act) => {
               const { supported, reason: defaultReason } = isActionSupported(
                 act,

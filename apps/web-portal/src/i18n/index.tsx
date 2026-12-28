@@ -79,6 +79,10 @@ const EN_MESSAGES = {
     mtHoldLabel: 'Hold Modifier',
     holdTapKeyLabel: 'Tap Key',
     holdTapPreviewLabel: 'Result',
+    vialUnlockingNotice:
+      'Hold both Vial unlock keys on the keyboard for ~2s (within 10s) to complete unlock...',
+    vialUnlockTimeout:
+      'Vial unlock timed out — hold both unlock keys on the keyboard, or update to the latest unlocked zmk-vial firmware.',
     ltModalTitle: 'Configure Layer-Tap · LT(layer, key)',
     ltModalDesc: 'Hold to activate the target layer; tap to send the chosen key.',
     mtModalTitle: 'Configure Mod-Tap · MT(mod, key)',
@@ -175,7 +179,7 @@ const EN_MESSAGES = {
     encoderTip: (hasEncoders: boolean, model: string) =>
       hasEncoders
         ? `Left/Right ${model} rotary encoder bindings (CW / CCW) can be edited directly on the center encoder cards in Keymap.`
-        : `${model} does not have rotary encoders; all 42 matrix keys can be edited directly in Keymap.`,
+        : `${model} does not have rotary encoders; all matrix keys can be edited directly in Keymap.`,
   },
   firmware: {
     heading: 'Firmware Updates & Split Flashing',
@@ -386,6 +390,10 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     mtHoldLabel: '长按触发修饰键',
     holdTapKeyLabel: '轻按发送键值',
     holdTapPreviewLabel: '生成键值',
+    vialUnlockingNotice:
+      '请在 10 秒内同时长按实体键盘上的双键解锁组合（约 2 秒）完成 Vial 解锁，或升级到默认解锁的新版固件…',
+    vialUnlockTimeout:
+      'Vial 解锁等待超时：请同时长按键盘上的双键解锁组合后重试，或在「固件刷机」升级到默认解锁的最新 zmk-vial 固件。',
     ltModalTitle: '配置 LT(layer, key) 长按切层 / 轻按发键',
     ltModalDesc: '按住切换到指定层，轻按发送下面的单键（支持全分支）。',
     mtModalTitle: '配置 MT(mod, key) 长按修饰 / 轻按发键',
@@ -483,7 +491,7 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     encoderTip: (hasEncoders: boolean, model: string) =>
       hasEncoders
         ? `${model} 双编码器（左/右）顺逆时针绑定可在「键位布局」页直接点击画布中央的两个旋钮卡片进行修改。`
-        : `${model} 无编码器硬件，全部 42 枚按键均可在「键位布局」页直接配置。`,
+        : `${model} 无编码器硬件，全部按键均可在「键位布局」页直接配置。`,
   },
   firmware: {
     heading: '固件更新与分体刷机',

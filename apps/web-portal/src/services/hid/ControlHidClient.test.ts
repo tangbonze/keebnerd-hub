@@ -111,6 +111,20 @@ describe('ControlHidClient', () => {
     expect(corne.model).toBe('corne');
     expect(corne.branch).toBe('zmk-studio');
     expect(corne.splitRole).toBe('left_central');
+
+    const silakka = inferKeyboardHeuristic(
+      { vendorId: 0x1d50, productId: 0x615e, productName: 'Silakka54 by Keebnerd', opened: false, collections: [] } as unknown as HIDDevice,
+      null,
+    );
+    expect(silakka.model).toBe('silakka54');
+    expect(silakka.splitRole).toBe('left_central');
+
+    const lily58 = inferKeyboardHeuristic(
+      { vendorId: 0x1d50, productId: 0x615e, productName: 'Lily58 by Keebnerd', opened: false, collections: [] } as unknown as HIDDevice,
+      null,
+    );
+    expect(lily58.model).toBe('lily58');
+    expect(lily58.splitRole).toBe('left_central');
   });
 
   it('performs WebHID handshake and triggers software DFU reboot', async () => {

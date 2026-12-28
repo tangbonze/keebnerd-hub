@@ -13,6 +13,20 @@ import {
   CORNE_POS_TO_MATRIX,
   createCornePreviewLayers,
 } from '../../data/layouts/corne';
+import {
+  SILAKKA54_FTV_MATRIX_TO_POS,
+  SILAKKA54_MATRIX_COLS,
+  SILAKKA54_MATRIX_ROWS,
+  SILAKKA54_POS_TO_MATRIX,
+  createSilakka54PreviewLayers,
+} from '../../data/layouts/silakka54';
+import {
+  LILY58_FTV_MATRIX_TO_POS,
+  LILY58_MATRIX_COLS,
+  LILY58_MATRIX_ROWS,
+  LILY58_POS_TO_MATRIX,
+  createLily58PreviewLayers,
+} from '../../data/layouts/lily58';
 import { findActionById } from './KeycodeCatalog';
 import {
   decodeVialCombo,
@@ -75,6 +89,44 @@ describe('VialProtocolAdapter & Sofle matrix mapping', () => {
     expect(layers[0]).toHaveLength(42);
     expect(layers[0][0].id).toBe('KC_TAB');
     expect(layers[0][39].id).toBe('KC_ENT');
+  });
+
+  it('has complete 1:1 mapping for Silakka54 (54 keys) and Lily58 (58 keys)', () => {
+    expect(SILAKKA54_FTV_MATRIX_TO_POS).toHaveLength(SILAKKA54_MATRIX_ROWS * SILAKKA54_MATRIX_COLS);
+    expect(SILAKKA54_POS_TO_MATRIX.size).toBe(54);
+    expect(createSilakka54PreviewLayers()[0].bindings).toHaveLength(54);
+
+    const sBuf = new Uint8Array(SILAKKA54_MATRIX_ROWS * SILAKKA54_MATRIX_COLS * 2);
+    sBuf[59 * 2] = 0x00;
+    sBuf[59 * 2 + 1] = 0x2c; // index 59 -> pos 51 Space
+    const sLayers = decodeVialKeymapBuffer(
+      sBuf,
+      1,
+      SILAKKA54_MATRIX_ROWS,
+      SILAKKA54_MATRIX_COLS,
+      SILAKKA54_FTV_MATRIX_TO_POS,
+      54,
+    );
+    expect(sLayers[0]).toHaveLength(54);
+    expect(sLayers[0][51].id).toBe('KC_SPC');
+
+    expect(LILY58_FTV_MATRIX_TO_POS).toHaveLength(LILY58_MATRIX_ROWS * LILY58_MATRIX_COLS);
+    expect(LILY58_POS_TO_MATRIX.size).toBe(58);
+    expect(createLily58PreviewLayers()[0].bindings).toHaveLength(58);
+
+    const lBuf = new Uint8Array(LILY58_MATRIX_ROWS * LILY58_MATRIX_COLS * 2);
+    lBuf[59 * 2] = 0x00;
+    lBuf[59 * 2 + 1] = 0x30; // index 59 -> pos 43 ']'
+    const lLayers = decodeVialKeymapBuffer(
+      lBuf,
+      1,
+      LILY58_MATRIX_ROWS,
+      LILY58_MATRIX_COLS,
+      LILY58_FTV_MATRIX_TO_POS,
+      58,
+    );
+    expect(lLayers[0]).toHaveLength(58);
+    expect(lLayers[0][43].id).toBe('KC_RBRC');
   });
 
   it('round-trips Vial combos, tap dances, and macro buffers', () => {

@@ -113,6 +113,14 @@ export function FirmwareWorkspace({
     }
   }, [keyboard, manifest, step, busy]);
 
+  // Ensure selectedVariant stays valid when switching between models (e.g. Sofle -> Silakka54)
+  useEffect(() => {
+    if (!selectedKb?.variants.length) return;
+    if (!selectedKb.variants.some((v) => v.id === selectedVariant)) {
+      setSelectedVariant(selectedKb.variants[0].id);
+    }
+  }, [selectedKb, selectedVariant]);
+
   const selectedBranch = selectedKb?.branches[selectedBranchId] ?? branchList[0] ?? null;
   const guideLayout = useMemo(() => getKeyboardLayout(selectedKb?.id ?? selectedKbId), [selectedKb, selectedKbId]);
   const guideBounds = useMemo(() => {

@@ -6,7 +6,7 @@ import type {
   UnifiedTapDance,
 } from '../../services/protocol/types';
 
-export type KeyboardModelId = 'sofle' | 'corne';
+export type KeyboardModelId = 'sofle' | 'corne' | 'silakka54' | 'lily58';
 
 export interface PhysicalKeyDef {
   pos: number;
