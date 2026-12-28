@@ -4,7 +4,7 @@
   "keyboards": [
     {
       "id": "sofle",
-      "displayName": "Sofle Wireless (nRF52840)",
+      "displayName": "Sofle (nRF52840)",
       "repo": "tangbonze/zmk-config-sofle",
       "mcu": "nrf52840",
       "layoutType": "split",

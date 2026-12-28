@@ -229,7 +229,7 @@ export function createSoflePreviewKeyOverrides(): UnifiedKeyOverride[] {
 
 export const SOFLE_LAYOUT: KeyboardLayoutDef = {
   id: 'sofle',
-  displayName: 'Sofle Wireless',
+  displayName: 'Sofle',
   shortName: 'Sofle',
   keyCount: 60,
   matrixRows: SOFLE_MATRIX_ROWS,
