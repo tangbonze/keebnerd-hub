@@ -271,7 +271,7 @@ const EN_MESSAGES = {
       guidedStep2Checklist: [
         'Keep the Left half powered ON (battery switch on), unplug USB from Left and plug the USB cable into the Right half.',
         'Hold both inner thumb layer keys (LWR + RSE) together, then tap the outermost Right thumb key (BOOT).',
-        'Wait for the breathing LED / NICENANO drive, then click Flash Right Half below.',
+        'When the Right controller LED starts breathing, click Flash Right Half and pick the DFU Serial Port in the browser popup (no UF2 drag needed).',
       ],
       visualKeyLegendHold: 'Hold together: LWR (#53) + RSE (#56)',
       visualKeyLegendTap: 'Tap: Right BOOT (#59)',
@@ -282,11 +282,12 @@ const EN_MESSAGES = {
         'Quickly double-tap the physical Reset button on the Right PCB (or short RST + GND twice within 0.5s) while USB is plugged into the Right half.',
       guidedStep3Title: 'Step 3 · Move USB Back to Left Central (Auto 0xFF69 DFU)',
       guidedStep3Desc:
-        'Unplug USB from Right and plug it back into the Left half. KeebNERD Hub will detect 0xFF69 automatically and enter DFU for you.',
+        'Unplug USB from Right and plug it back into the Left half. Click Flash below — KeebNERD Hub enters DFU via 0xFF69 and flashes directly over USB Serial.',
       leftReadyBadge: 'Left Central Connected (0xFF69 Auto DFU Ready)',
       leftWaitingBadge: 'Waiting for Left Central USB reconnection (or click Flash if already in DFU)...',
-      flashLeftAutoBtn: 'Auto Enter DFU & Flash Left Half',
-      flashLeftDirectBtn: 'Flash Left Half',
+      flashLeftAutoBtn: '1. Enter DFU via 0xFF69',
+      flashLeftDirectBtn: 'Select DFU Port & Flash Left',
+      leftDfuReadyNote: 'Left half is in DFU mode — click below to pick its Serial Port and flash.',
       guidedDoneTitle: 'Both Halves Updated Successfully!',
       guidedDoneDesc:
         'Your Sofle split keyboard is now running the updated firmware on both halves. Reconnect USB to Left to start using or remapping keys.',
@@ -562,7 +563,7 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
       guidedStep2Checklist: [
         '保持左手电池开机不断电，拔下左手 USB 线并插到右手上。',
         '用大拇指同时按住左右内侧切层键（LWR + RSE），再点按右手最外侧拇指键（BOOT）。',
-        '看到呼吸灯亮起或出现 NICENANO 盘符后，点击下方「烧录右手固件」。',
+        '看到右手指示灯进入呼吸状态后，点击下方「烧录右手固件」并在弹窗中选择 DFU 串口即可直接写入（无需拖 UF2 文件）。',
       ],
       visualKeyLegendHold: '同时按住切层：LWR (#53) + RSE (#56)',
       visualKeyLegendTap: '点按：右手 BOOT (#59)',
@@ -573,11 +574,12 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
         '确保 USB 线插在右手上后，快速连续双击右手 PCB 上的物理 Reset 按钮（或 0.5 秒内短接两次 RST 与 GND）。',
       guidedStep3Title: '第 3 步 · 改插左手主机（0xFF69 自动进 DFU）',
       guidedStep3Desc:
-        '将 USB 数据线从右手拔下并插回左手。KeebNERD Hub 会自动识别 0xFF69 通道并帮你自动进入 DFU，全程不用碰键盘按键。',
+        '将 USB 数据线从右手拔下并插回左手。点击下方烧录按钮，网页会自动通过 0xFF69 进 DFU 并直接通过串口完成刷写（无需拖 UF2）。',
       leftReadyBadge: '已识别到左手主机（0xFF69 自动进 DFU 就绪）',
       leftWaitingBadge: '等待左手 USB 插回识别（若左手已手动进 DFU 也可直接点烧录）...',
-      flashLeftAutoBtn: '自动进 DFU 并烧录左手',
-      flashLeftDirectBtn: '烧录左手固件',
+      flashLeftAutoBtn: '1. 通过 0xFF69 进入 DFU',
+      flashLeftDirectBtn: '2. 选择 DFU 串口并烧录左手',
+      leftDfuReadyNote: '左手已进入 DFU 模式 —— 点击下方按钮选择串口即可直接烧录。',
       guidedDoneTitle: '左右双边固件全部更新完成！',
       guidedDoneDesc:
         '左右手现已同步升级为目标固件。保持左手插线或开启无线即可立即使用，并可在「键位布局」继续改键。',

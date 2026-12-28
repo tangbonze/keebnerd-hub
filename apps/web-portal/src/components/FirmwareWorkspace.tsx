@@ -27,6 +27,7 @@ import type {
 } from '../types/keyboard';
 import { ControlHidClient } from '../services/hid/ControlHidClient';
 import { FirmwareService, compareSemver } from '../services/github/FirmwareService';
+import { AdafruitLegacyDfuFlasher } from '../services/flasher/AdafruitLegacyDfuFlasher';
 import { NrfSerialFlasher } from '../services/flasher/NrfSerialFlasher';
 import { isUf2Buffer, Uf2Flasher } from '../services/flasher/Uf2Flasher';
 
@@ -54,6 +55,7 @@ export function FirmwareWorkspace({
   const { t } = useI18n();
   const firmwareService = useMemo(() => new FirmwareService(), []);
   const hidClient = useMemo(() => new ControlHidClient(), []);
+  const adafruitSerialFlasher = useMemo(() => new AdafruitLegacyDfuFlasher(), []);
   const serialFlasher = useMemo(() => new NrfSerialFlasher(), []);
   const uf2Flasher = useMemo(() => new Uf2Flasher(), []);
 
@@ -155,14 +157,10 @@ export function FirmwareWorkspace({
     buffer: ArrayBuffer,
     filename: string,
     format: ArtifactFormat,
+    preselectedPort: SerialPort | null,
   ): Promise<'direct' | 'downloaded'> {
     if (format === 'nrf52-dfu-zip') {
-      setProgress({
-        phase: 'awaiting-port',
-        percent: 5,
-        message: t.firmware.awaitingPort,
-      });
-      const port = await serialFlasher.requestBootloaderPort();
+      const port = preselectedPort ?? (await serialFlasher.requestBootloaderPort());
       await serialFlasher.flashZip(port, buffer, setProgress);
       return 'direct';
     }
@@ -171,8 +169,14 @@ export function FirmwareWorkspace({
       throw new Error('Invalid UF2 firmware file / 无效的 UF2 固件文件');
     }
 
-    // Chromium blocks showDirectoryPicker() on UF2 bootloader root drives ("contains system files").
-    // Verify SHA-256 + UF2 magic header, save cleanly to Downloads, and guide drag-and-drop to NICENANO.
+    // Flash directly via WebSerial (Adafruit nRF52 Bootloader SDK 11 DFU) — no UF2 drag needed!
+    if (typeof navigator !== 'undefined' && navigator.serial) {
+      const port = preselectedPort ?? (await adafruitSerialFlasher.requestBootloaderPort());
+      await adafruitSerialFlasher.flashUf2(port, buffer, setProgress);
+      return 'direct';
+    }
+
+    // Fallback only if browser lacks WebSerial
     uf2Flasher.triggerDownloadFallback(buffer, filename);
     setProgress({
       phase: 'fallback-download',
@@ -189,6 +193,27 @@ export function FirmwareWorkspace({
     setErrorMsg(null);
     setBusy(true);
     try {
+      let preselectedPort: SerialPort | null = null;
+      const targetFormat =
+        localFile && flowMode === 'single'
+          ? localFile.name.toLowerCase().endsWith('.zip')
+            ? 'nrf52-dfu-zip'
+            : 'uf2'
+          : artifact?.format ?? effectiveMethod;
+
+      // Acquire WebSerial port immediately inside the click gesture when the board is already in DFU
+      if (!useSoftwareDfu && typeof navigator !== 'undefined' && navigator.serial) {
+        setProgress({
+          phase: 'awaiting-port',
+          percent: 1,
+          message: t.firmware.awaitingPort,
+        });
+        preselectedPort =
+          targetFormat === 'nrf52-dfu-zip'
+            ? await serialFlasher.requestBootloaderPort()
+            : await adafruitSerialFlasher.requestBootloaderPort();
+      }
+
       await onBeforeFlash();
 
       let buffer: ArrayBuffer;
@@ -230,11 +255,11 @@ export function FirmwareWorkspace({
           keyboard,
           format === 'nrf52-dfu-zip' ? 'serial-only' : 'uf2',
         );
-        await new Promise((r) => setTimeout(r, 900));
+        await new Promise((r) => setTimeout(r, 1200));
         setDfuTriggeredBySoftware(true);
       }
 
-      const outcome = await deliverBuffer(buffer, filename, format);
+      const outcome = await deliverBuffer(buffer, filename, format, preselectedPort);
       if (outcome === 'direct') {
         onFlashCompleted();
       }
@@ -243,6 +268,32 @@ export function FirmwareWorkspace({
       setProgress(null);
       setErrorMsg(err instanceof Error ? err.message : String(err));
       return 'failed';
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleGuidedEnterLeftDfu() {
+    if (!keyboard?.hidDevice) return;
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      setProgress({
+        phase: 'entering-dfu',
+        percent: 5,
+        message: t.firmware.enteringDfu,
+      });
+      await onBeforeFlash();
+      await hidClient.enterBootloader(
+        keyboard,
+        effectiveMethod === 'nrf52-dfu-zip' ? 'serial-only' : 'uf2',
+      );
+      await new Promise((r) => setTimeout(r, 1200));
+      setDfuTriggeredBySoftware(true);
+      setProgress(null);
+    } catch (err) {
+      setProgress(null);
+      setErrorMsg(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
@@ -260,7 +311,7 @@ export function FirmwareWorkspace({
   }
 
   async function handleGuidedFlashLeft() {
-    const outcome = await flashSpecificArtifact(leftArtifact, canSoftwareDfuForLeft);
+    const outcome = await flashSpecificArtifact(leftArtifact, false);
     if (outcome === 'direct') {
       setLeftDone(true);
       setStep(4);
@@ -864,33 +915,41 @@ export function FirmwareWorkspace({
                 <div
                   className="flex items-center gap-3 rounded-xl border p-4 text-xs"
                   style={{
-                    backgroundColor: canSoftwareDfuForLeft
-                      ? 'rgba(104,168,128,0.08)'
-                      : 'var(--kn-surface-2)',
-                    borderColor: canSoftwareDfuForLeft
-                      ? 'var(--kn-success)'
-                      : 'var(--kn-border)',
+                    backgroundColor:
+                      dfuTriggeredBySoftware || canSoftwareDfuForLeft
+                        ? 'rgba(104,168,128,0.08)'
+                        : 'var(--kn-surface-2)',
+                    borderColor:
+                      dfuTriggeredBySoftware || canSoftwareDfuForLeft
+                        ? 'var(--kn-success)'
+                        : 'var(--kn-border)',
                   }}
                 >
                   <span
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                      canSoftwareDfuForLeft ? '' : 'animate-pulse'
+                      dfuTriggeredBySoftware || canSoftwareDfuForLeft ? '' : 'animate-pulse'
                     }`}
                     style={{
-                      backgroundColor: canSoftwareDfuForLeft
-                        ? 'var(--kn-success)'
-                        : 'var(--kn-warning)',
+                      backgroundColor:
+                        dfuTriggeredBySoftware || canSoftwareDfuForLeft
+                          ? 'var(--kn-success)'
+                          : 'var(--kn-warning)',
                     }}
                   />
                   <span
                     className="font-medium"
                     style={{
-                      color: canSoftwareDfuForLeft ? 'var(--kn-success)' : 'var(--kn-text-muted)',
+                      color:
+                        dfuTriggeredBySoftware || canSoftwareDfuForLeft
+                          ? 'var(--kn-success)'
+                          : 'var(--kn-text-muted)',
                     }}
                   >
-                    {canSoftwareDfuForLeft
-                      ? t.firmware.wizard.leftReadyBadge
-                      : t.firmware.wizard.leftWaitingBadge}
+                    {dfuTriggeredBySoftware
+                      ? t.firmware.wizard.leftDfuReadyNote
+                      : canSoftwareDfuForLeft
+                        ? t.firmware.wizard.leftReadyBadge
+                        : t.firmware.wizard.leftWaitingBadge}
                   </span>
                 </div>
 
@@ -952,7 +1011,11 @@ export function FirmwareWorkspace({
                     <button
                       type="button"
                       disabled={busy || !leftArtifact}
-                      onClick={() => void handleGuidedFlashLeft()}
+                      onClick={() =>
+                        void (canSoftwareDfuForLeft && !dfuTriggeredBySoftware
+                          ? handleGuidedEnterLeftDfu()
+                          : handleGuidedFlashLeft())
+                      }
                       className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium disabled:opacity-45"
                       style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
                     >
@@ -960,7 +1023,7 @@ export function FirmwareWorkspace({
                       <span>
                         {busy
                           ? t.firmware.flashing
-                          : canSoftwareDfuForLeft
+                          : canSoftwareDfuForLeft && !dfuTriggeredBySoftware
                             ? t.firmware.wizard.flashLeftAutoBtn
                             : t.firmware.wizard.flashLeftDirectBtn}
                       </span>
