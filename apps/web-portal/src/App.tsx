@@ -214,6 +214,8 @@ export function App() {
         await attachBranchAdapter(kb);
       }
     } catch (err) {
+      await adapterRef.current?.disconnect().catch(() => undefined);
+      adapterRef.current = null;
       setErrorBanner(err instanceof Error ? err.message : String(err));
     } finally {
       setIsConnecting(false);
@@ -259,6 +261,8 @@ export function App() {
       await adapterRef.current.connect();
       setLiveState(await adapterRef.current.loadState());
     } catch (err) {
+      await adapterRef.current?.disconnect().catch(() => undefined);
+      adapterRef.current = null;
       setErrorBanner(err instanceof Error ? err.message : String(err));
     } finally {
       setIsConnectingTransport(false);

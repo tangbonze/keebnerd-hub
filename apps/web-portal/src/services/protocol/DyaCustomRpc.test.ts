@@ -6,6 +6,7 @@ import {
   encodeDyaAppendMacroStepRequest,
   encodeDyaListCombosRequest,
   encodeDyaSetComboRequest,
+  parseTopResponseFrame,
 } from './DyaCustomRpc';
 
 describe('DyaCustomRpc protobuf codecs', () => {
@@ -73,5 +74,18 @@ describe('DyaCustomRpc protobuf codecs', () => {
 
     const macroStepBytes = encodeDyaAppendMacroStepRequest(0, { type: 'delay', ms: 100 });
     expect(macroStepBytes.length).toBeGreaterThan(2);
+  });
+
+  it('defaults omitted proto3 request_id to 0 when Response.request_response is present', () => {
+    // Empty RequestResponse (request_id = 0 omitted by nanopb in proto3)
+    const rspOmittedId = _m0.Writer.create()
+      .uint32((1 << 3) | 2)
+      .bytes(new Uint8Array(0))
+      .finish();
+    expect(parseTopResponseFrame(rspOmittedId)).toEqual({ isNotification: false, requestId: 0 });
+
+    const reqRspExplicit = _m0.Writer.create().uint32((1 << 3) | 0).uint32(7).finish();
+    const rspExplicit = _m0.Writer.create().uint32((1 << 3) | 2).bytes(reqRspExplicit).finish();
+    expect(parseTopResponseFrame(rspExplicit)).toEqual({ isNotification: false, requestId: 7 });
   });
 });

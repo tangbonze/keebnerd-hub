@@ -51,9 +51,8 @@ export interface MuxStudioConnection {
   close(): Promise<void>;
 }
 
-const rpcMutex = new Mutex();
-
 export function createMuxStudioConnection(transport: MuxRpcTransport): MuxStudioConnection {
+  const rpcMutex = new Mutex();
   const { writable: rawReqWritable, readable: rawByteReadable } = new TransformStream<Uint8Array, Uint8Array>();
 
   rawByteReadable
@@ -69,13 +68,31 @@ export function createMuxStudioConnection(transport: MuxRpcTransport): MuxStudio
 
   const reader = respReadable.getReader();
   const writer = rawReqWritable.getWriter();
-  let nextReqId = 0;
+  let nextReqId = 1;
 
   async function sendRawRequest(bytes: Uint8Array, expectedReqId: number): Promise<Uint8Array> {
     return rpcMutex.runExclusive(async () => {
       await writer.write(bytes);
+      const deadlineMs = 5000;
+      const readWithTimeout = () =>
+        new Promise<ReadableStreamReadResult<Uint8Array>>((resolve, reject) => {
+          const timer = globalThis.setTimeout(() => {
+            reject(new Error('Studio 串口响应超时（请确认选择了带 Studio RPC 的左侧主控串口）。'));
+          }, deadlineMs);
+          reader.read().then(
+            (res) => {
+              globalThis.clearTimeout(timer);
+              resolve(res);
+            },
+            (err) => {
+              globalThis.clearTimeout(timer);
+              reject(err);
+            },
+          );
+        });
+
       while (true) {
-        const { done, value } = await reader.read();
+        const { done, value } = await readWithTimeout();
         if (done || !value) {
           throw new Error('Studio 串口连接已断开');
         }
@@ -138,7 +155,7 @@ export function createMuxStudioConnection(transport: MuxRpcTransport): MuxStudio
   };
 }
 
-function parseTopResponseFrame(raw: Uint8Array): { isNotification: boolean; requestId: number } {
+export function parseTopResponseFrame(raw: Uint8Array): { isNotification: boolean; requestId: number } {
   const r = _m0.Reader.create(raw);
   let isNotification = false;
   let requestId = -1;
@@ -146,6 +163,8 @@ function parseTopResponseFrame(raw: Uint8Array): { isNotification: boolean; requ
     const tag = r.uint32();
     const fieldNo = tag >>> 3;
     if (fieldNo === 1 && (tag & 7) === 2) {
+      // Proto3 omits default request_id = 0 on the wire when Response.request_response is present
+      requestId = 0;
       const end = r.uint32() + r.pos;
       while (r.pos < end) {
         const innerTag = r.uint32();
