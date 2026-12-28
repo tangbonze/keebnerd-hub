@@ -15,9 +15,17 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
   readonly branch: FirmwareBranchId;
   protected conn: MuxStudioConnection | null = null;
   protected behaviors = new Map<number, GetBehaviorDetailsResponse>();
+  protected preferredVendorId?: number;
+  protected preferredProductId?: number;
 
-  constructor(branch: FirmwareBranchId = 'zmk-studio') {
+  constructor(
+    branch: FirmwareBranchId = 'zmk-studio',
+    preferredVendorId?: number,
+    preferredProductId?: number,
+  ) {
     this.branch = branch;
+    this.preferredVendorId = preferredVendorId;
+    this.preferredProductId = preferredProductId;
   }
 
   isConnected(): boolean {
@@ -28,15 +36,18 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
     if (this.conn) return true;
     if (typeof navigator === 'undefined' || !navigator.serial) return false;
     const ports = await navigator.serial.getPorts();
-    if (!ports.length) return false;
+    const usbPorts = ports.filter((p) => Boolean(p.getInfo().usbVendorId));
+    if (!usbPorts.length) return false;
 
+    const vid = vendorId ?? this.preferredVendorId;
+    const pid = productId ?? this.preferredProductId;
     const matched =
-      ports.find((p) => {
+      usbPorts.find((p) => {
         const info = p.getInfo();
-        return vendorId && productId
-          ? info.usbVendorId === vendorId && info.usbProductId === productId
+        return vid && pid
+          ? info.usbVendorId === vid && info.usbProductId === pid
           : Boolean(info.usbVendorId);
-      }) ?? ports[0];
+      }) ?? usbPorts[0];
 
     try {
       await matched.open({ baudRate: 12500 });
@@ -72,6 +83,33 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
     if (typeof navigator === 'undefined' || !navigator.serial) {
       throw new Error('当前浏览器不支持 WebSerial API，请使用桌面版 Chrome 或 Edge。');
     }
+
+    if (this.preferredVendorId && this.preferredProductId) {
+      const port = await navigator.serial.requestPort({
+        filters: [{ usbVendorId: this.preferredVendorId, usbProductId: this.preferredProductId }],
+      });
+      await port.open({ baudRate: 12500 });
+      if (!port.readable || !port.writable) {
+        await port.close().catch(() => undefined);
+        throw new Error('所选 USB 串口不可读写，请重新插拔键盘。');
+      }
+      const abortController = new AbortController();
+      const info = port.getInfo();
+      const label = `${info.usbVendorId ?? ''}:${info.usbProductId ?? ''}`;
+      abortController.signal.addEventListener('abort', async () => {
+        await port.writable?.close().catch(() => undefined);
+        await port.readable?.cancel().catch(() => undefined);
+        await port.close();
+      });
+      this.conn = createMuxStudioConnection({
+        label,
+        abortController,
+        readable: port.readable,
+        writable: port.writable,
+      });
+      return;
+    }
+
     const transport = await serialConnect();
     this.conn = createMuxStudioConnection(transport);
   }

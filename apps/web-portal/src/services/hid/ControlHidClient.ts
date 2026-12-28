@@ -198,6 +198,20 @@ async function sendAndAwaitResponse(
   });
 }
 
+export const SUPPORTED_CONTROL_MODELS = new Set(['sofle', 'corne', 'silakka54', 'lily58']);
+
+export function isSupportedControlModel(
+  model: string,
+  manifest?: FirmwareManifest | null,
+): boolean {
+  const normalized = model.trim().toLowerCase();
+  if (!normalized || normalized === 'unknown') return false;
+  if (manifest) {
+    return Object.keys(manifest.keyboards).some((k) => k.toLowerCase() === normalized);
+  }
+  return SUPPORTED_CONTROL_MODELS.has(normalized);
+}
+
 export class ControlHidClient {
   private getHid(): HID {
     if (typeof navigator === 'undefined' || !navigator.hid) {
@@ -208,13 +222,18 @@ export class ControlHidClient {
 
   async requestAndIdentify(manifest?: FirmwareManifest | null): Promise<ConnectedKeyboard | null> {
     const hid = this.getHid();
-    const devices = await hid.requestDevice({ filters: [] });
+    // Filter strictly to USB-only KeebNERD 0xFF69 Control HID interface;
+    // excludes non-supported USB devices and all Bluetooth-connected HID devices.
+    const devices = await hid.requestDevice({
+      filters: [{ usagePage: CONTROL_HID_USAGE_PAGE, usage: CONTROL_HID_USAGE }],
+    });
     if (!devices.length) return null;
 
-    // Prefer the sub-device exposing our unified 0xFF69 control interface
     const controlDev = devices.find(hasControlHidCollection);
-    const chosen = controlDev ?? devices[0];
-    return this.identifyDevice(chosen, manifest);
+    if (!controlDev) {
+      throw new Error('所选设备不是支持的 USB 键盘（缺少 0xFF69 控制通道）。');
+    }
+    return this.identifyDevice(controlDev, manifest);
   }
 
   async reconnectKnown(manifest?: FirmwareManifest | null): Promise<ConnectedKeyboard | null> {
@@ -222,11 +241,10 @@ export class ControlHidClient {
       return null;
     }
     const devices = await navigator.hid.getDevices();
-    if (!devices.length) return null;
-
     const controlDev = devices.find(hasControlHidCollection);
-    const chosen = controlDev ?? devices[0];
-    return this.identifyDevice(chosen, manifest);
+    if (!controlDev) return null;
+
+    return this.identifyDevice(controlDev, manifest);
   }
 
   async identifyDevice(
@@ -240,6 +258,9 @@ export class ControlHidClient {
         RSP_INFO,
       );
       const info = parseControlInfoPacket(rsp);
+      if (!isSupportedControlModel(info.model, manifest)) {
+        throw new Error(`检测到不支持的键盘型号: ${info.model}`);
+      }
       return {
         id: `${device.vendorId.toString(16)}:${device.productId.toString(16)}:${info.model}:${info.branch}`,
         model: info.model,

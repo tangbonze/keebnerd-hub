@@ -188,4 +188,28 @@ describe('ControlHidClient', () => {
     expect(sentCommands).toEqual([CMD_GET_INFO, CMD_ENTER_DFU]);
     expect(encodeCommandPacket(CMD_ENTER_DFU, [0x02])[1]).toBe(0x02);
   });
+
+  it('requests only USB 0xFF69 control-hid devices and ignores unrelated/Bluetooth HID devices', async () => {
+    const requestDevice = vi.fn(async () => []);
+    const getDevices = vi.fn(async () => [
+      {
+        vendorId: 0x05ac,
+        productId: 0x0265,
+        productName: 'Bluetooth Keyboard',
+        collections: [{ usagePage: 0x01, usage: 0x06 }],
+      } as unknown as HIDDevice,
+    ]);
+    vi.stubGlobal('navigator', { hid: { requestDevice, getDevices } });
+
+    try {
+      const client = new ControlHidClient();
+      await expect(client.requestAndIdentify()).resolves.toBeNull();
+      expect(requestDevice).toHaveBeenCalledWith({
+        filters: [{ usagePage: CONTROL_HID_USAGE_PAGE, usage: CONTROL_HID_USAGE }],
+      });
+      await expect(client.reconnectKnown()).resolves.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

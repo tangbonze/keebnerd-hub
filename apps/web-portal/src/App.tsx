@@ -151,7 +151,9 @@ export function App() {
         }
       } else {
         const adapter =
-          branch === 'dya' ? new DyaProtocolAdapter() : new ZmkStudioProtocolAdapter();
+          branch === 'dya'
+            ? new DyaProtocolAdapter(kb.vendorId, kb.productId)
+            : new ZmkStudioProtocolAdapter('zmk-studio', kb.vendorId, kb.productId);
         adapterRef.current = adapter;
         if (await adapter.tryAutoConnect(kb.vendorId, kb.productId)) {
           setLiveState(await adapter.loadState());
@@ -253,8 +255,8 @@ export function App() {
           targetBranch === 'zmk-vial'
             ? new VialProtocolAdapter(null, activeLayout)
             : targetBranch === 'dya'
-              ? new DyaProtocolAdapter()
-              : new ZmkStudioProtocolAdapter();
+              ? new DyaProtocolAdapter(keyboard?.vendorId, keyboard?.productId)
+              : new ZmkStudioProtocolAdapter('zmk-studio', keyboard?.vendorId, keyboard?.productId);
       }
       await adapterRef.current.connect();
       setLiveState(await adapterRef.current.loadState());

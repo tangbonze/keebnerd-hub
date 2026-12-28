@@ -35,8 +35,8 @@ import type {
 export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
   private subsystemIds = new Map<string, number>();
 
-  constructor() {
-    super('dya');
+  constructor(preferredVendorId?: number, preferredProductId?: number) {
+    super('dya', preferredVendorId, preferredProductId);
   }
 
   override async loadState(): Promise<UnifiedKeymapState> {
