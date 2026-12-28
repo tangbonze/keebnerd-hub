@@ -11,8 +11,7 @@ import {
   Usb,
 } from 'lucide-react';
 import { HoldTapModal } from './HoldTapModal';
-import { KEYBOARD_LAYOUTS, SUPPORTED_MODEL_IDS } from '../data/layouts';
-import type { KeyboardLayoutDef, KeyboardModelId } from '../data/layouts/types';
+import type { KeyboardLayoutDef } from '../data/layouts/types';
 import { useI18n } from '../i18n';
 import {
   formatActionLabels,
@@ -28,7 +27,6 @@ interface KeyboardCanvasProps {
   keymapState: UnifiedKeymapState;
   isLiveConnected: boolean;
   isConnectingTransport: boolean;
-  onSelectPreviewModel?: (model: KeyboardModelId) => void;
   onConnectTransport: () => void;
   onUnlock?: () => void;
   onAssignKey: (layerIndex: number, keyPosition: number, action: UnifiedKeyAction) => Promise<void>;
@@ -61,7 +59,6 @@ export function KeyboardCanvas({
   keymapState,
   isLiveConnected,
   isConnectingTransport,
-  onSelectPreviewModel,
   onConnectTransport,
   onUnlock,
   onAssignKey,
@@ -180,34 +177,6 @@ export function KeyboardCanvas({
               {keyboard ? `· ${keymapState.capabilities.transportLabel}` : `· ${t.keymap.plugToDetect}`}
             </span>
           </span>
-          {!keyboard && onSelectPreviewModel && (
-            <div
-              className="flex items-center rounded-lg border p-0.5 text-[11px]"
-              style={{
-                backgroundColor: 'var(--kn-surface)',
-                borderColor: 'var(--kn-border)',
-              }}
-            >
-              {SUPPORTED_MODEL_IDS.map((modelId) => {
-                const active = layout.id === modelId;
-                return (
-                  <button
-                    key={modelId}
-                    type="button"
-                    onClick={() => onSelectPreviewModel(modelId)}
-                    className="cursor-pointer rounded px-2 py-0.5 transition"
-                    style={{
-                      backgroundColor: active ? 'var(--kn-accent)' : 'transparent',
-                      color: active ? 'var(--kn-accent-fg)' : 'var(--kn-text-muted)',
-                      fontWeight: active ? 600 : 400,
-                    }}
-                  >
-                    {KEYBOARD_LAYOUTS[modelId].shortName}
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
 
         {/* Center: Entropy-style Layer Stepper */}

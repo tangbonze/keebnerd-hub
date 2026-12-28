@@ -8,8 +8,8 @@ import { DynamicMacrosPanel } from './components/DynamicMacrosPanel';
 import { AdvancedPanel } from './components/AdvancedPanel';
 import { FirmwareWorkspace } from './components/FirmwareWorkspace';
 import { SettingsModal } from './components/SettingsModal';
-import { getKeyboardLayout, normalizeModelId } from './data/layouts';
-import type { KeyboardLayoutDef, KeyboardModelId } from './data/layouts/types';
+import { getKeyboardLayout } from './data/layouts';
+import type { KeyboardLayoutDef } from './data/layouts/types';
 import { ControlHidClient } from './services/hid/ControlHidClient';
 import { FirmwareService } from './services/github/FirmwareService';
 import { VialProtocolAdapter } from './services/protocol/VialProtocolAdapter';
@@ -84,7 +84,6 @@ export function App() {
   const [manifest, setManifest] = useState<FirmwareManifest | null>(null);
   const [keyboard, setKeyboard] = useState<ConnectedKeyboard | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('keymap');
-  const [previewModel, setPreviewModel] = useState<KeyboardModelId>('sofle');
   const [detectedBranch, setDetectedBranch] = useState<FirmwareBranchId>('zmk-vial');
   const [liveState, setLiveState] = useState<UnifiedKeymapState | null>(null);
   const [previewState, setPreviewState] = useState<UnifiedKeymapState>(() =>
@@ -115,8 +114,8 @@ export function App() {
   }, [accent, accentHex]);
 
   const activeLayout = useMemo(
-    () => getKeyboardLayout(keyboard ? keyboard.model : previewModel),
-    [keyboard, previewModel],
+    () => getKeyboardLayout(keyboard ? keyboard.model : 'sofle'),
+    [keyboard],
   );
 
   useEffect(() => {
@@ -139,7 +138,6 @@ export function App() {
       const branch = kb.branch === 'unknown' ? 'zmk-studio' : kb.branch;
       setDetectedBranch(branch);
       const layout = getKeyboardLayout(kb.model);
-      setPreviewModel(normalizeModelId(kb.model));
 
       if (branch === 'zmk-vial') {
         const vialDev = await hidClient.findKnownVialDevice();
@@ -611,7 +609,6 @@ export function App() {
             keymapState={currentKeymapState}
             isLiveConnected={Boolean(liveState)}
             isConnectingTransport={isConnectingTransport}
-            onSelectPreviewModel={setPreviewModel}
             onConnectTransport={() => void handleConnectTransport()}
             onUnlock={adapterRef.current?.unlock ? () => void handleUnlock() : undefined}
             onAssignKey={handleAssignKey}
