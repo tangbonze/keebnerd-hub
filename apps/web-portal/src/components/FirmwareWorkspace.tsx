@@ -15,7 +15,7 @@ import {
   RotateCcw,
   Usb,
 } from 'lucide-react';
-import { SOFLE_KEYS } from '../data/layouts/sofle';
+import { getKeyboardLayout } from '../data/layouts';
 import { useI18n } from '../i18n';
 import type {
   ArtifactFormat,
@@ -114,6 +114,15 @@ export function FirmwareWorkspace({
   }, [keyboard, manifest, step, busy]);
 
   const selectedBranch = selectedKb?.branches[selectedBranchId] ?? branchList[0] ?? null;
+  const guideLayout = useMemo(() => getKeyboardLayout(selectedKb?.id ?? selectedKbId), [selectedKb, selectedKbId]);
+  const guideBounds = useMemo(() => {
+    const maxX = Math.max(...guideLayout.keys.map((k) => k.x + (k.w ?? 1)));
+    const maxY = Math.max(...guideLayout.keys.map((k) => k.y + (k.h ?? 1)));
+    return {
+      width: maxX * MINI_UNIT,
+      height: (maxY + 0.3) * MINI_UNIT,
+    };
+  }, [guideLayout]);
 
   // Prefer available format automatically when GitHub Release only has .uf2 (or .zip)
   const effectiveMethod: ArtifactFormat = useMemo(() => {
@@ -745,7 +754,7 @@ export function FirmwareWorkspace({
                   </ol>
                 </div>
 
-                {/* Visual Sofle Key Guide highlighting pos 53 (LWR), pos 56 (RSE), pos 59 (BOOT) */}
+                {/* Visual Key Guide highlighting LWR, RSE, and Right-half BOOT */}
                 <div
                   className="rounded-xl border p-4"
                   style={{ backgroundColor: 'var(--kn-bg)', borderColor: 'var(--kn-border-subtle)' }}
@@ -756,14 +765,21 @@ export function FirmwareWorkspace({
                         className="inline-block h-2.5 w-2.5 rounded-sm"
                         style={{ backgroundColor: 'var(--kn-warning)' }}
                       />
-                      <span>{t.firmware.wizard.visualKeyLegendHold}</span>
+                      <span>
+                        {t.firmware.wizard.visualKeyLegendHold(
+                          guideLayout.guidedBoot.lowerPos,
+                          guideLayout.guidedBoot.raisePos,
+                        )}
+                      </span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span
                         className="inline-block h-2.5 w-2.5 rounded-sm"
                         style={{ backgroundColor: 'var(--kn-accent)' }}
                       />
-                      <span>{t.firmware.wizard.visualKeyLegendTap}</span>
+                      <span>
+                        {t.firmware.wizard.visualKeyLegendTap(guideLayout.guidedBoot.bootPos)}
+                      </span>
                     </span>
                   </div>
 
@@ -771,18 +787,19 @@ export function FirmwareWorkspace({
                     <div
                       className="relative mx-auto"
                       style={{
-                        width: `${15 * MINI_UNIT}px`,
-                        height: `${5.6 * MINI_UNIT}px`,
+                        width: `${guideBounds.width}px`,
+                        height: `${guideBounds.height}px`,
                       }}
                     >
-                      {SOFLE_KEYS.map((k) => {
-                        const isHold = k.pos === 53 || k.pos === 56;
-                        const isBoot = k.pos === 59;
+                      {guideLayout.keys.map((k) => {
+                        const { lowerPos, raisePos, bootPos } = guideLayout.guidedBoot;
+                        const isHold = k.pos === lowerPos || k.pos === raisePos;
+                        const isBoot = k.pos === bootPos;
                         const label = isBoot
                           ? 'BOOT'
-                          : k.pos === 53
+                          : k.pos === lowerPos
                             ? 'LWR'
-                            : k.pos === 56
+                            : k.pos === raisePos
                               ? 'RSE'
                               : k.label;
                         return (

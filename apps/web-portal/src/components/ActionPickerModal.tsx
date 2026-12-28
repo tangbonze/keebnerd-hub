@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { HoldTapBuilder } from './HoldTapBuilder';
 import { useI18n } from '../i18n';
 import {
   formatActionLabels,
@@ -128,13 +129,36 @@ export function ActionPickerModal({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 overflow-y-auto p-5">
+        <div className="flex flex-col gap-3 overflow-y-auto p-5">
+          {((!search.trim() && tab === 'layers') ||
+            'layer-tap lt('.includes(search.trim().toLowerCase())) && (
+            <HoldTapBuilder
+              mode="lt"
+              onAssign={(act) => {
+                onSelect(act);
+                onClose();
+              }}
+            />
+          )}
+          {((!search.trim() && tab === 'mods') ||
+            'mod-tap mt('.includes(search.trim().toLowerCase())) && (
+            <HoldTapBuilder
+              mode="mt"
+              onAssign={(act) => {
+                onSelect(act);
+                onClose();
+              }}
+            />
+          )}
+          <div className="flex flex-wrap gap-2">
           {items.map((act) => {
-            const { supported } = isActionSupported(act, capabilities);
+            const { supported, reason: defaultReason } = isActionSupported(act, capabilities);
             const loc = formatActionLabels(act, locale);
             const reason = act.id.startsWith('MACRO_')
               ? t.keymap.macroUnsupportedReason
-              : t.keymap.tdUnsupportedReason;
+              : act.id.startsWith('TD_')
+                ? t.keymap.tdUnsupportedReason
+                : defaultReason ?? t.common.unsupported;
             return (
               <button
                 key={act.id}
@@ -172,6 +196,7 @@ export function ActionPickerModal({
               </button>
             );
           })}
+          </div>
         </div>
       </div>
     </div>

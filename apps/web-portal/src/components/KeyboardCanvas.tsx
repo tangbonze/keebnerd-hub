@@ -10,7 +10,9 @@ import {
   Unlock,
   Usb,
 } from 'lucide-react';
-import { SOFLE_ENCODERS, SOFLE_KEYS } from '../data/layouts/sofle';
+import { HoldTapBuilder } from './HoldTapBuilder';
+import { KEYBOARD_LAYOUTS, SUPPORTED_MODEL_IDS } from '../data/layouts';
+import type { KeyboardLayoutDef, KeyboardModelId } from '../data/layouts/types';
 import { useI18n } from '../i18n';
 import {
   formatActionLabels,
@@ -22,9 +24,11 @@ import type { ConnectedKeyboard } from '../types/keyboard';
 
 interface KeyboardCanvasProps {
   keyboard: ConnectedKeyboard | null;
+  layout: KeyboardLayoutDef;
   keymapState: UnifiedKeymapState;
   isLiveConnected: boolean;
   isConnectingTransport: boolean;
+  onSelectPreviewModel?: (model: KeyboardModelId) => void;
   onConnectTransport: () => void;
   onUnlock?: () => void;
   onAssignKey: (layerIndex: number, keyPosition: number, action: UnifiedKeyAction) => Promise<void>;
@@ -53,9 +57,11 @@ const PICKER_CATEGORY_IDS: UnifiedKeyAction['category'][] = [
 
 export function KeyboardCanvas({
   keyboard,
+  layout,
   keymapState,
   isLiveConnected,
   isConnectingTransport,
+  onSelectPreviewModel,
   onConnectTransport,
   onUnlock,
   onAssignKey,
@@ -97,13 +103,13 @@ export function KeyboardCanvas({
   }, [pickerTab, search, locale]);
 
   const canvasBounds = useMemo(() => {
-    const maxX = Math.max(...SOFLE_KEYS.map((k) => k.x + (k.w ?? 1)));
-    const maxY = Math.max(...SOFLE_KEYS.map((k) => k.y + (k.h ?? 1)));
+    const maxX = Math.max(...layout.keys.map((k) => k.x + (k.w ?? 1)));
+    const maxY = Math.max(...layout.keys.map((k) => k.y + (k.h ?? 1)));
     return {
       width: maxX * KEY_UNIT_PX + 20,
       height: maxY * KEY_UNIT_PX + 24,
     };
-  }, []);
+  }, [layout]);
 
   async function handlePickAction(action: UnifiedKeyAction) {
     if (selectedEncoder !== null) {
@@ -146,12 +152,42 @@ export function KeyboardCanvas({
               }}
             />
             <span className="shrink-0 font-medium">
-              {keyboard ? `${keyboard.model} · ${keymapState.branch}` : t.keymap.awaitingUsb}
+              {keyboard
+                ? `${keyboard.model} · ${keymapState.branch}`
+                : t.keymap.awaitingUsb(layout.shortName)}
             </span>
             <span className="truncate" style={{ color: 'var(--kn-text-muted)' }}>
               {keyboard ? `· ${keymapState.capabilities.transportLabel}` : `· ${t.keymap.plugToDetect}`}
             </span>
           </span>
+          {!keyboard && onSelectPreviewModel && (
+            <div
+              className="flex items-center rounded-lg border p-0.5 text-[11px]"
+              style={{
+                backgroundColor: 'var(--kn-surface)',
+                borderColor: 'var(--kn-border)',
+              }}
+            >
+              {SUPPORTED_MODEL_IDS.map((modelId) => {
+                const active = layout.id === modelId;
+                return (
+                  <button
+                    key={modelId}
+                    type="button"
+                    onClick={() => onSelectPreviewModel(modelId)}
+                    className="cursor-pointer rounded px-2 py-0.5 transition"
+                    style={{
+                      backgroundColor: active ? 'var(--kn-accent)' : 'transparent',
+                      color: active ? 'var(--kn-accent-fg)' : 'var(--kn-text-muted)',
+                      fontWeight: active ? 600 : 400,
+                    }}
+                  >
+                    {KEYBOARD_LAYOUTS[modelId].shortName}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Center: Entropy-style Layer Stepper */}
@@ -297,7 +333,7 @@ export function KeyboardCanvas({
           }}
         >
           {/* Physical Keys */}
-          {SOFLE_KEYS.map((key) => {
+          {layout.keys.map((key) => {
             const action = activeLayer?.bindings[key.pos];
             const selected = selectedEncoder === null && selectedKeyPos === key.pos;
             const w = (key.w ?? 1) * KEY_UNIT_PX - KEY_GAP_PX;
@@ -376,7 +412,7 @@ export function KeyboardCanvas({
           })}
 
           {/* Rotary Encoders (ENC_L / ENC_R) */}
-          {SOFLE_ENCODERS.map((enc) => {
+          {layout.encoders.map((enc) => {
             const encSupported = keymapState.capabilities.hasEncoders;
             const encState = activeLayer?.encoders[enc.index];
             const cwSelected =
@@ -524,13 +560,45 @@ export function KeyboardCanvas({
             </div>
           </div>
 
-          <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto py-0.5">
+          <div className="flex max-h-40 flex-col gap-2 overflow-y-auto py-0.5">
+            {((!search.trim() && pickerTab === 'layers') ||
+              'layer-tap lt('.includes(search.trim().toLowerCase())) && (
+              <HoldTapBuilder
+                mode="lt"
+                layerCount={keymapState.layers.length}
+                initialAction={
+                  selectedKeyPos !== null ? activeLayer?.bindings[selectedKeyPos] : undefined
+                }
+                onAssign={(act) => {
+                  void handlePickAction(act);
+                }}
+              />
+            )}
+            {((!search.trim() && pickerTab === 'mods') ||
+              'mod-tap mt('.includes(search.trim().toLowerCase())) && (
+              <HoldTapBuilder
+                mode="mt"
+                layerCount={keymapState.layers.length}
+                initialAction={
+                  selectedKeyPos !== null ? activeLayer?.bindings[selectedKeyPos] : undefined
+                }
+                onAssign={(act) => {
+                  void handlePickAction(act);
+                }}
+              />
+            )}
+            <div className="flex flex-wrap gap-1.5">
             {filteredActions.map((act) => {
-              const { supported } = isActionSupported(act, keymapState.capabilities);
+              const { supported, reason: defaultReason } = isActionSupported(
+                act,
+                keymapState.capabilities,
+              );
               const loc = formatActionLabels(act, locale);
               const reason = act.id.startsWith('MACRO_')
                 ? t.keymap.macroUnsupportedReason
-                : t.keymap.tdUnsupportedReason;
+                : act.id.startsWith('TD_')
+                  ? t.keymap.tdUnsupportedReason
+                  : defaultReason ?? t.common.unsupported;
               return (
                 <button
                   key={act.id}
@@ -567,6 +635,7 @@ export function KeyboardCanvas({
                 </button>
               );
             })}
+            </div>
           </div>
         </div>
       </div>

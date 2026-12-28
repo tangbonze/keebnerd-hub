@@ -97,9 +97,30 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
         name === lower ||
         (lower === 'key_press' && (name.includes('key press') || name === 'kp')) ||
         (lower === 'momentary_layer' && (name.includes('momentary') || name === 'mo')) ||
-        (lower === 'toggle_layer' && (name.includes('toggle') || name === 'tog')) ||
-        (lower === 'to_layer' && (name === 'to layer' || name === 'to')) ||
-        (lower === 'layer_tap' && (name.includes('layer-tap') || name === 'lt')) ||
+        (lower === 'toggle_layer' &&
+          (name.includes('toggle layer') || name.includes('toggle_layer') || name === 'tog')) ||
+        (lower === 'to_layer' &&
+          (name === 'to layer' || name.includes('to_layer') || name === 'to')) ||
+        (lower === 'sticky_layer' &&
+          (name.includes('sticky layer') || name.includes('sticky_layer') || name === 'sl')) ||
+        (lower === 'layer_tap' &&
+          (name.includes('layer-tap') ||
+            name.includes('layer tap') ||
+            name.includes('layer_tap') ||
+            name === 'lt')) ||
+        (lower === 'mod_tap' &&
+          (name.includes('mod-tap') ||
+            name.includes('mod tap') ||
+            name.includes('mod_tap') ||
+            name === 'mt')) ||
+        (lower === 'sticky_key' &&
+          (name.includes('sticky key') || name.includes('sticky_key') || name === 'sk')) ||
+        (lower === 'grave_escape' && (name.includes('grave') || name === 'gresc')) ||
+        (lower === 'key_repeat' && (name.includes('repeat') || name === 'key_repeat')) ||
+        (lower === 'studio_unlock' && name.includes('unlock')) ||
+        (lower === 'soft_off' && (name.includes('soft off') || name.includes('soft_off'))) ||
+        (lower === 'extpower' &&
+          (name.includes('extpower') || name.includes('external power') || name.includes('ext_power'))) ||
         (lower === 'transparent' && name.includes('trans')) ||
         (lower === 'none' && name.includes('none')) ||
         (lower === 'bluetooth' && name.includes('bluetooth')) ||
@@ -107,7 +128,9 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
         (lower === 'bootload' && name.includes('boot')) ||
         (lower === 'sysreset' && name.includes('reset')) ||
         (lower === 'caps_word' && name.includes('caps')) ||
-        (lower === 'mouse_key_press' && name.includes('mouse key'))
+        (lower === 'mouse_key_press' && (name.includes('mouse key') || name === 'mkp')) ||
+        (lower === 'mouse_move' && (name.includes('mouse move') || name === 'mmv')) ||
+        (lower === 'mouse_scroll' && (name.includes('mouse scroll') || name === 'msc'))
       ) {
         return b.id;
       }
@@ -148,13 +171,17 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
     const unsavedRsp = await conn.callStandard({ keymap: { checkUnsavedChanges: true } });
     const hasUnsavedChanges = Boolean(unsavedRsp.keymap?.checkUnsavedChanges);
 
+    const layerIdToIndex = new Map<number, number>(
+      rawKeymap.layers.map((layer, index) => [layer.id, index]),
+    );
+
     const layers: UnifiedLayer[] = rawKeymap.layers.map((layer, index) => ({
       index,
       id: layer.id,
       name: layer.name || `Layer ${index}`,
       bindings: layer.bindings.map((b) => {
         const bName = this.behaviors.get(b.behaviorId)?.displayName ?? 'key_press';
-        return zmkBindingToAction(bName, b.param1, b.param2);
+        return zmkBindingToAction(bName, b.param1, b.param2, layerIdToIndex);
       }),
       encoders: [],
     }));
@@ -198,6 +225,16 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
 
     const hint = action.zmk?.behaviorHint ?? 'key_press';
     const behaviorId = this.resolveBehaviorId(hint);
+    let param1 = action.zmk?.param1 ?? 0;
+    const isLayerParam =
+      hint === 'momentary_layer' ||
+      hint === 'toggle_layer' ||
+      hint === 'to_layer' ||
+      hint === 'layer_tap' ||
+      hint === 'sticky_layer';
+    if (isLayerParam) {
+      param1 = kmRsp.keymap?.getKeymap?.layers[param1]?.id ?? param1;
+    }
 
     await conn.callStandard({
       keymap: {
@@ -206,7 +243,7 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
           keyPosition,
           binding: {
             behaviorId,
-            param1: action.zmk?.param1 ?? 0,
+            param1,
             param2: action.zmk?.param2 ?? 0,
           },
         },

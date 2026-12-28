@@ -6,6 +6,13 @@ import {
   SOFLE_POS_TO_MATRIX,
   createSoflePreviewLayers,
 } from '../../data/layouts/sofle';
+import {
+  CORNE_FTV_MATRIX_TO_POS,
+  CORNE_MATRIX_COLS,
+  CORNE_MATRIX_ROWS,
+  CORNE_POS_TO_MATRIX,
+  createCornePreviewLayers,
+} from '../../data/layouts/corne';
 import { findActionById } from './KeycodeCatalog';
 import {
   decodeVialCombo,
@@ -39,6 +46,35 @@ describe('VialProtocolAdapter & Sofle matrix mapping', () => {
     const preview = createSoflePreviewLayers();
     expect(preview).toHaveLength(4);
     expect(preview[0].bindings).toHaveLength(60);
+  });
+
+  it('has complete 1:1 mapping for all 42 Corne key positions and handles -1 matrix slots', () => {
+    expect(CORNE_FTV_MATRIX_TO_POS).toHaveLength(CORNE_MATRIX_ROWS * CORNE_MATRIX_COLS);
+    expect(CORNE_POS_TO_MATRIX.size).toBe(42);
+    const preview = createCornePreviewLayers();
+    expect(preview).toHaveLength(4);
+    expect(preview[0].bindings).toHaveLength(42);
+
+    const perLayer = CORNE_MATRIX_ROWS * CORNE_MATRIX_COLS * 2;
+    const buf = new Uint8Array(perLayer);
+    // Matrix index 0 -> pos 0 ('TAB' = 0x002B)
+    buf[0] = 0x00;
+    buf[1] = 0x2b;
+    // Matrix index 47 (row 7, col 5 -> pos 39 'ENT' = 0x0028)
+    buf[47 * 2] = 0x00;
+    buf[47 * 2 + 1] = 0x28;
+
+    const layers = decodeVialKeymapBuffer(
+      buf,
+      1,
+      CORNE_MATRIX_ROWS,
+      CORNE_MATRIX_COLS,
+      CORNE_FTV_MATRIX_TO_POS,
+      42,
+    );
+    expect(layers[0]).toHaveLength(42);
+    expect(layers[0][0].id).toBe('KC_TAB');
+    expect(layers[0][39].id).toBe('KC_ENT');
   });
 
   it('round-trips Vial combos, tap dances, and macro buffers', () => {

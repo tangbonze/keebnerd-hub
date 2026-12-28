@@ -7,28 +7,9 @@ import type {
   UnifiedTapDance,
 } from '../../services/protocol/types';
 import { findActionById, qmkCodeToAction } from '../../services/protocol/KeycodeCatalog';
+import type { KeyboardLayoutDef, PhysicalEncoderDef, PhysicalKeyDef } from './types';
 
-export interface PhysicalKeyDef {
-  pos: number;
-  label: string;
-  row: number;
-  col: number;
-  x: number;
-  y: number;
-  w?: number;
-  h?: number;
-  r?: number;
-  rx?: number;
-  ry?: number;
-  isEncoderPush?: boolean;
-}
-
-export interface PhysicalEncoderDef {
-  index: number;
-  label: string;
-  x: number;
-  y: number;
-}
+export type { PhysicalEncoderDef, PhysicalKeyDef };
 
 /**
  * Exact 60-key Sofle layout from tangbonze/zmk-config-sofle (config/sofle.json),
@@ -245,3 +226,27 @@ export function createSoflePreviewKeyOverrides(): UnifiedKeyOverride[] {
     enabled: false,
   }));
 }
+
+export const SOFLE_LAYOUT: KeyboardLayoutDef = {
+  id: 'sofle',
+  displayName: 'Sofle Wireless',
+  shortName: 'Sofle',
+  keyCount: 60,
+  matrixRows: SOFLE_MATRIX_ROWS,
+  matrixCols: SOFLE_MATRIX_COLS,
+  ftvMatrixToPos: SOFLE_FTV_MATRIX_TO_POS,
+  posToMatrix: SOFLE_POS_TO_MATRIX,
+  keys: SOFLE_KEYS,
+  encoders: SOFLE_ENCODERS,
+  hasEncoders: true,
+  guidedBoot: {
+    lowerPos: 53,
+    raisePos: 56,
+    bootPos: 59,
+  },
+  createPreviewLayers: createSoflePreviewLayers,
+  createPreviewCombos: createSoflePreviewCombos,
+  createPreviewTapDances: createSoflePreviewTapDances,
+  createPreviewMacros: createSoflePreviewMacros,
+  createPreviewKeyOverrides: createSoflePreviewKeyOverrides,
+};

@@ -121,6 +121,8 @@ export function inferKeyboardHeuristic(
     }
   } else if (lower.includes('sofle')) {
     model = 'sofle';
+  } else if (lower.includes('corne') || lower.includes('crkbd')) {
+    model = 'corne';
   }
 
   let branch: FirmwareBranchId = 'unknown';
@@ -140,7 +142,7 @@ export function inferKeyboardHeuristic(
     variant: 'oled',
     branch,
     version: '0.0.0',
-    splitRole: model === 'sofle' ? 'left_central' : 'single',
+    splitRole: model === 'sofle' || model === 'corne' ? 'left_central' : 'single',
     bootloaderCaps: { serialDfu: true, uf2: true },
     productName,
     vendorId: device.vendorId,

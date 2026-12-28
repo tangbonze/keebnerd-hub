@@ -36,6 +36,41 @@
           "description": "cormoran main+dya 增强栈，支持编码器/宏/组合键/诊断实时调校"
         }
       }
+    },
+    {
+      "id": "corne",
+      "displayName": "Corne (crkbd · nRF52840)",
+      "repo": "tangbonze/zmk-config-corne",
+      "mcu": "nrf52840",
+      "layoutType": "split",
+      "productMatch": ["Corne", "Corne Vial", "Corne by Keebnerd", "crkbd"],
+      "variants": [
+        { "id": "oled", "label": "OLED (SSD1306)" },
+        { "id": "niceview", "label": "nice!view" }
+      ],
+      "branches": {
+        "zmk-vial": {
+          "gitBranch": "zmk-vial",
+          "displayName": "ZMK-Vial",
+          "editor": "vial",
+          "releasePrefix": "vial-",
+          "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）"
+        },
+        "zmk-studio": {
+          "gitBranch": "zmk-studio",
+          "displayName": "ZMK Studio",
+          "editor": "zmk-studio",
+          "releasePrefix": "studio-",
+          "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）"
+        },
+        "dya": {
+          "gitBranch": "DYA",
+          "displayName": "DYA Studio",
+          "editor": "dya",
+          "releasePrefix": "dya-",
+          "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理"
+        }
+      }
     }
   ]
 }

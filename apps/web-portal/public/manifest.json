@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T13:30:41.218Z",
+  "generatedAt": "2026-12-28T13:48:28.216Z",
   "corsProxyBaseUrl": "",
   "keyboards": {
     "sofle": {
@@ -211,6 +211,220 @@
               "url": "./firmware/sofle/dya/sofle_right_oled.uf2",
               "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.0/sofle_right_oled.uf2",
               "sha256": "982d25087d23c96f39f309abfd3ac055eed00353e9056cde684e6fff35e8986f"
+            }
+          ]
+        }
+      }
+    },
+    "corne": {
+      "id": "corne",
+      "displayName": "Corne (crkbd · nRF52840)",
+      "repo": "tangbonze/zmk-config-corne",
+      "mcu": "nrf52840",
+      "layoutType": "split",
+      "productMatch": [
+        "Corne",
+        "Corne Vial",
+        "Corne by Keebnerd",
+        "crkbd"
+      ],
+      "variants": [
+        {
+          "id": "oled",
+          "label": "OLED (SSD1306)"
+        },
+        {
+          "id": "niceview",
+          "label": "nice!view"
+        }
+      ],
+      "branches": {
+        "zmk-vial": {
+          "id": "zmk-vial",
+          "gitBranch": "zmk-vial",
+          "displayName": "ZMK-Vial",
+          "editor": "vial",
+          "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）",
+          "latest": "1.1.0",
+          "tagName": "zmk-vial-v1.1.0",
+          "publishedAt": "2026-12-28T13:43:18Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-vial-v1.1.0",
+          "artifacts": [
+            {
+              "name": "corne_left_niceview.uf2",
+              "role": "left",
+              "variant": "niceview",
+              "format": "uf2",
+              "size": 848384,
+              "url": "./firmware/corne/zmk-vial/corne_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.0/corne_left_niceview.uf2",
+              "sha256": "1f9152d099623dcd7b1cd8de7dedf497f51090e847b13e08043cc713887af3a6"
+            },
+            {
+              "name": "corne_left_oled.uf2",
+              "role": "left",
+              "variant": "oled",
+              "format": "uf2",
+              "size": 792576,
+              "url": "./firmware/corne/zmk-vial/corne_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.0/corne_left_oled.uf2",
+              "sha256": "571394bb6b87e996ac789002ee1290784b7b0a93cc4c1338d9254074a88ff1e6"
+            },
+            {
+              "name": "corne_right_niceview.uf2",
+              "role": "right",
+              "variant": "niceview",
+              "format": "uf2",
+              "size": 646144,
+              "url": "./firmware/corne/zmk-vial/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.0/corne_right_niceview.uf2",
+              "sha256": "ba5dccccf9da1830171aab0aa0629356782ce3ccdf8015ba248c506c5ddf35bb"
+            },
+            {
+              "name": "corne_right_oled.uf2",
+              "role": "right",
+              "variant": "oled",
+              "format": "uf2",
+              "size": 659968,
+              "url": "./firmware/corne/zmk-vial/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.0/corne_right_oled.uf2",
+              "sha256": "33624d533ebe2a5ae40266e6bcff3a0585275c4462fdce2dcedc9b0d4017dec3"
+            },
+            {
+              "name": "settings_reset.uf2",
+              "role": "settings_reset",
+              "variant": "all",
+              "format": "uf2",
+              "size": 105472,
+              "url": "./firmware/corne/zmk-vial/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.0/settings_reset.uf2",
+              "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
+            }
+          ]
+        },
+        "zmk-studio": {
+          "id": "zmk-studio",
+          "gitBranch": "zmk-studio",
+          "displayName": "ZMK Studio",
+          "editor": "zmk-studio",
+          "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
+          "latest": "1.1.0",
+          "tagName": "zmk-studio-v1.1.0",
+          "publishedAt": "2026-12-28T13:43:39Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-studio-v1.1.0",
+          "artifacts": [
+            {
+              "name": "corne_left_niceview.uf2",
+              "role": "left",
+              "variant": "niceview",
+              "format": "uf2",
+              "size": 737280,
+              "url": "./firmware/corne/zmk-studio/corne_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.0/corne_left_niceview.uf2",
+              "sha256": "df122e789b80009c1b9f4d2a01032235c7048f3b6bafbbf817543c35a84c9688"
+            },
+            {
+              "name": "corne_left_oled.uf2",
+              "role": "left",
+              "variant": "oled",
+              "format": "uf2",
+              "size": 680448,
+              "url": "./firmware/corne/zmk-studio/corne_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.0/corne_left_oled.uf2",
+              "sha256": "9df3a13455117ff2168dfba31f7f80c1e7208d707b93cc2887d510a34c4c9613"
+            },
+            {
+              "name": "corne_right_niceview.uf2",
+              "role": "right",
+              "variant": "niceview",
+              "format": "uf2",
+              "size": 539136,
+              "url": "./firmware/corne/zmk-studio/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.0/corne_right_niceview.uf2",
+              "sha256": "c3a85c202d4041f1ad7c68b46390a5f2104eaa4e832282b75f86707f38b0048c"
+            },
+            {
+              "name": "corne_right_oled.uf2",
+              "role": "right",
+              "variant": "oled",
+              "format": "uf2",
+              "size": 550400,
+              "url": "./firmware/corne/zmk-studio/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.0/corne_right_oled.uf2",
+              "sha256": "ea5f208e7f0225e4dbab521b1e97d5400af74c1c6d91265c2b3c39f7a0b7e72e"
+            },
+            {
+              "name": "settings_reset.uf2",
+              "role": "settings_reset",
+              "variant": "all",
+              "format": "uf2",
+              "size": 92672,
+              "url": "./firmware/corne/zmk-studio/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.0/settings_reset.uf2",
+              "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
+            }
+          ]
+        },
+        "dya": {
+          "id": "dya",
+          "gitBranch": "DYA",
+          "displayName": "DYA Studio",
+          "editor": "dya",
+          "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
+          "latest": "1.1.0",
+          "tagName": "DYA-v1.1.0",
+          "publishedAt": "2026-12-28T13:43:30Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/DYA-v1.1.0",
+          "artifacts": [
+            {
+              "name": "corne_left_niceview.uf2",
+              "role": "left",
+              "variant": "niceview",
+              "format": "uf2",
+              "size": 1040896,
+              "url": "./firmware/corne/dya/corne_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.0/corne_left_niceview.uf2",
+              "sha256": "d85b8e32065a9d1cc6109cf7fb935427990ea47d2b6f83671b70b198b8ff1d1f"
+            },
+            {
+              "name": "corne_left_oled.uf2",
+              "role": "left",
+              "variant": "oled",
+              "format": "uf2",
+              "size": 989184,
+              "url": "./firmware/corne/dya/corne_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.0/corne_left_oled.uf2",
+              "sha256": "77fc6782c66e06a37c4260ddc24faa78b2782a16540864f389fa122fbdb1a07c"
+            },
+            {
+              "name": "corne_right_niceview.uf2",
+              "role": "right",
+              "variant": "niceview",
+              "format": "uf2",
+              "size": 692224,
+              "url": "./firmware/corne/dya/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.0/corne_right_niceview.uf2",
+              "sha256": "c7d0db9b446c6be84e9284921794ddad3c16745d618d3e094ae1aa074857f2d2"
+            },
+            {
+              "name": "corne_right_oled.uf2",
+              "role": "right",
+              "variant": "oled",
+              "format": "uf2",
+              "size": 706048,
+              "url": "./firmware/corne/dya/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.0/corne_right_oled.uf2",
+              "sha256": "b1b712ae3c9014f458e42f06bbd2daa0591c69d207f3fc42704bce4df85ca3d4"
+            },
+            {
+              "name": "settings_reset.uf2",
+              "role": "settings_reset",
+              "variant": "all",
+              "format": "uf2",
+              "size": 108032,
+              "url": "./firmware/corne/dya/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.0/settings_reset.uf2",
+              "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
         }

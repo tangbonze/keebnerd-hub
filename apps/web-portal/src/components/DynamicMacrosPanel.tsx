@@ -1,10 +1,6 @@
 import { useState } from 'react';
 import { Check, Clock, Info, Keyboard, Plus, Save, Trash2, Type } from 'lucide-react';
-import {
-  createSoflePreviewKeyOverrides,
-  createSoflePreviewMacros,
-  createSoflePreviewTapDances,
-} from '../data/layouts/sofle';
+import type { KeyboardLayoutDef } from '../data/layouts/types';
 import { useI18n } from '../i18n';
 import { findActionById, formatActionLabels } from '../services/protocol/KeycodeCatalog';
 import type {
@@ -18,6 +14,7 @@ import type {
 import { ActionPickerModal } from './ActionPickerModal';
 
 interface DynamicMacrosPanelProps {
+  layout: KeyboardLayoutDef;
   keymapState: UnifiedKeymapState;
   isLiveConnected: boolean;
   onSaveMacro: (macro: UnifiedMacro) => Promise<void>;
@@ -28,6 +25,7 @@ interface DynamicMacrosPanelProps {
 type SubTab = 'macros' | 'tapdance' | 'overrides';
 
 export function DynamicMacrosPanel({
+  layout,
   keymapState,
   isLiveConnected,
   onSaveMacro,
@@ -54,13 +52,13 @@ export function DynamicMacrosPanel({
 
   const macrosList = keymapState.macros.length
     ? keymapState.macros
-    : createSoflePreviewMacros();
+    : layout.createPreviewMacros();
   const tapDancesList = keymapState.tapDances.length
     ? keymapState.tapDances
-    : createSoflePreviewTapDances();
+    : layout.createPreviewTapDances();
   const keyOverridesList = keymapState.keyOverrides.length
     ? keymapState.keyOverrides
-    : createSoflePreviewKeyOverrides();
+    : layout.createPreviewKeyOverrides();
 
   const activeMacro = macrosList[macroIdx] ?? macrosList[0] ?? null;
   const activeTd = tapDancesList[tdIdx] ?? tapDancesList[0] ?? null;

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Check, Info, Plus, Save, Trash2 } from 'lucide-react';
-import { createSoflePreviewCombos, SOFLE_KEYS } from '../data/layouts/sofle';
+import type { KeyboardLayoutDef } from '../data/layouts/types';
 import { useI18n } from '../i18n';
 import { findActionById, formatActionLabels } from '../services/protocol/KeycodeCatalog';
 import type { UnifiedCombo, UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
 import { ActionPickerModal } from './ActionPickerModal';
 
 interface CombosPanelProps {
+  layout: KeyboardLayoutDef;
   keymapState: UnifiedKeymapState;
   isLiveConnected: boolean;
   onSaveCombo: (combo: UnifiedCombo) => Promise<void>;
@@ -16,6 +17,7 @@ const MINI_UNIT = 30;
 const MINI_GAP = 3;
 
 export function CombosPanel({
+  layout,
   keymapState,
   isLiveConnected,
   onSaveCombo,
@@ -32,7 +34,7 @@ export function CombosPanel({
     keymapState.capabilities.comboTriggerMode === 'position' ? 'position' : 'keycode';
   const combos = keymapState.combos.length
     ? keymapState.combos
-    : createSoflePreviewCombos(fallbackMode);
+    : layout.createPreviewCombos(fallbackMode);
   const activeCombo = combos[selectedIndex] ?? combos[0] ?? null;
 
   async function updateAndSave(next: UnifiedCombo) {
@@ -113,7 +115,7 @@ export function CombosPanel({
             const triggerLabel =
               c.mode === 'position'
                 ? c.keyPositions.length
-                  ? c.keyPositions.map((p) => SOFLE_KEYS[p]?.label ?? `#${p}`).join(' + ')
+                  ? c.keyPositions.map((p) => layout.keys[p]?.label ?? `#${p}`).join(' + ')
                   : t.combos.unsetTrigger
                 : c.triggers.length
                   ? c.triggers.map((tItem) => formatActionLabels(tItem, locale).label).join(' + ')
@@ -183,7 +185,9 @@ export function CombosPanel({
                     {activeCombo.name ? ` · ${activeCombo.name}` : ''}
                   </h2>
                   <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-                    {activeCombo.mode === 'position' ? t.combos.dyaHint : t.combos.vialHint}
+                    {activeCombo.mode === 'position'
+                      ? t.combos.dyaHint(layout.shortName)
+                      : t.combos.vialHint}
                   </p>
                 </div>
 
@@ -321,16 +325,16 @@ export function CombosPanel({
                     </button>
                   </div>
 
-                  {/* Mini Sofle Visual Position Picker */}
+                  {/* Mini Keyboard Visual Position Picker */}
                   <div className="overflow-x-auto py-2">
                     <div
                       className="relative mx-auto"
                       style={{
-                        width: `${15 * MINI_UNIT}px`,
-                        height: `${5.6 * MINI_UNIT}px`,
+                        width: `${Math.max(...layout.keys.map((k) => k.x + (k.w ?? 1))) * MINI_UNIT}px`,
+                        height: `${(Math.max(...layout.keys.map((k) => k.y + (k.h ?? 1))) + 0.3) * MINI_UNIT}px`,
                       }}
                     >
-                      {SOFLE_KEYS.map((k) => {
+                      {layout.keys.map((k) => {
                         const active = activeCombo.keyPositions.includes(k.pos);
                         return (
                           <button

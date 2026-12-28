@@ -1,9 +1,10 @@
 import {
   SOFLE_FTV_MATRIX_TO_POS,
+  SOFLE_LAYOUT,
   SOFLE_MATRIX_COLS,
   SOFLE_MATRIX_ROWS,
-  SOFLE_POS_TO_MATRIX,
 } from '../../data/layouts/sofle';
+import type { KeyboardLayoutDef } from '../../data/layouts/types';
 import { QK_NO, qmkCodeToAction } from './KeycodeCatalog';
 import type {
   KeymapProtocolAdapter,
@@ -51,19 +52,20 @@ export function decodeVialKeymapBuffer(
   rows = SOFLE_MATRIX_ROWS,
   cols = SOFLE_MATRIX_COLS,
   matrixToPos: readonly number[] = SOFLE_FTV_MATRIX_TO_POS,
+  keyCount = 60,
 ): UnifiedKeyAction[][] {
   const perLayerBytes = rows * cols * 2;
   const layers: UnifiedKeyAction[][] = [];
 
   for (let layer = 0; layer < layerCount; layer++) {
-    const keys: UnifiedKeyAction[] = new Array(60).fill(null).map(() => qmkCodeToAction(0x0001));
+    const keys: UnifiedKeyAction[] = new Array(keyCount).fill(null).map(() => qmkCodeToAction(0x0001));
     const base = layer * perLayerBytes;
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const idx = r * cols + c;
         const pos = matrixToPos[idx];
-        if (pos === undefined || pos < 0 || pos >= 60) continue;
+        if (pos === undefined || pos < 0 || pos >= keyCount) continue;
         const off = base + idx * 2;
         if (off + 1 >= buffer.length) continue;
         const kc = (buffer[off] << 8) | buffer[off + 1];
@@ -252,8 +254,10 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
   private device: HIDDevice | null = null;
   private pendingLock = Promise.resolve();
   private macroBufferSize = 1024;
+  private readonly layout: KeyboardLayoutDef;
 
-  constructor(existingDevice?: HIDDevice | null) {
+  constructor(existingDevice?: HIDDevice | null, layout: KeyboardLayoutDef = SOFLE_LAYOUT) {
+    this.layout = layout;
     if (existingDevice && hasVialHidCollection(existingDevice)) {
       this.device = existingDevice;
     }
@@ -361,7 +365,7 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
     const comboCount = dynRsp[1] ?? 0;
     const keyOverrideCount = dynRsp[2] ?? 0;
 
-    const totalBytes = layerCount * SOFLE_MATRIX_ROWS * SOFLE_MATRIX_COLS * 2;
+    const totalBytes = layerCount * this.layout.matrixRows * this.layout.matrixCols * 2;
     const flatBuffer = new Uint8Array(totalBytes);
     for (let offset = 0; offset < totalBytes; offset += 28) {
       const size = Math.min(28, totalBytes - offset);
@@ -374,28 +378,32 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
       flatBuffer.set(rsp.subarray(4, 4 + size), offset);
     }
 
-    const decodedLayers = decodeVialKeymapBuffer(flatBuffer, layerCount);
+    const decodedLayers = decodeVialKeymapBuffer(
+      flatBuffer,
+      layerCount,
+      this.layout.matrixRows,
+      this.layout.matrixCols,
+      this.layout.ftvMatrixToPos,
+      this.layout.keyCount,
+    );
     const layerNames = ['DEFAULT', 'LOWER', 'RAISE', 'ADJUST'];
 
     const layers: UnifiedLayer[] = [];
     for (let l = 0; l < layerCount; l++) {
-      const enc0 = await this.transact([CMD_VIAL_PREFIX, VIAL_GET_ENCODER, l, 0]);
-      const enc1 = await this.transact([CMD_VIAL_PREFIX, VIAL_GET_ENCODER, l, 1]);
+      const encoders = [];
+      for (const enc of this.layout.encoders) {
+        const encRsp = await this.transact([CMD_VIAL_PREFIX, VIAL_GET_ENCODER, l, enc.index]);
+        encoders.push({
+          ccw: qmkCodeToAction((encRsp[0] << 8) | encRsp[1]),
+          cw: qmkCodeToAction((encRsp[2] << 8) | encRsp[3]),
+        });
+      }
       layers.push({
         index: l,
         id: l,
         name: layerNames[l] ?? `Layer ${l}`,
         bindings: decodedLayers[l],
-        encoders: [
-          {
-            ccw: qmkCodeToAction((enc0[0] << 8) | enc0[1]),
-            cw: qmkCodeToAction((enc0[2] << 8) | enc0[3]),
-          },
-          {
-            ccw: qmkCodeToAction((enc1[0] << 8) | enc1[1]),
-            cw: qmkCodeToAction((enc1[2] << 8) | enc1[3]),
-          },
-        ],
+        encoders,
       });
     }
 
@@ -445,11 +453,11 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
 
     return {
       branch: 'zmk-vial',
-      deviceName: this.device?.productName || 'Sofle Vial',
+      deviceName: this.device?.productName || `${this.layout.shortName} Vial`,
       unlocked,
       hasUnsavedChanges: false,
       capabilities: {
-        hasEncoders: true,
+        hasEncoders: this.layout.hasEncoders,
         hasMacros: macroCount > 0,
         hasTapDance: tapDanceCount > 0,
         hasCombos: comboCount > 0,
@@ -474,9 +482,9 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
     keyPosition: number,
     action: UnifiedKeyAction,
   ): Promise<void> {
-    const rc = SOFLE_POS_TO_MATRIX.get(keyPosition);
+    const rc = this.layout.posToMatrix.get(keyPosition);
     if (!rc) {
-      throw new Error(`未知 Sofle 按键位置: ${keyPosition}`);
+      throw new Error(`Unknown ${this.layout.shortName} key position: ${keyPosition}`);
     }
     const kc = action.qmkCode & 0xffff;
     await this.transact([

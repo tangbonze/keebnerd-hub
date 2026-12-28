@@ -1,16 +1,19 @@
 import { Activity, Cpu, Layers, Sliders } from 'lucide-react';
+import type { KeyboardLayoutDef } from '../data/layouts/types';
 import { useI18n } from '../i18n';
 import type { UnifiedKeymapState } from '../services/protocol/types';
 import type { ConnectedKeyboard } from '../types/keyboard';
 
 interface AdvancedPanelProps {
   keyboard: ConnectedKeyboard | null;
+  layout: KeyboardLayoutDef;
   keymapState: UnifiedKeymapState;
   isLiveConnected: boolean;
 }
 
 export function AdvancedPanel({
   keyboard,
+  layout,
   keymapState,
   isLiveConnected,
 }: AdvancedPanelProps) {
@@ -44,7 +47,9 @@ export function AdvancedPanel({
               style={{ backgroundColor: 'var(--kn-surface-2)', borderColor: 'var(--kn-border-subtle)' }}
             >
               <div className="text-[11px]" style={{ color: 'var(--kn-text-quiet)' }}>{t.advanced.model}</div>
-              <div className="mt-1 font-semibold">{keyboard?.model ?? `sofle (${t.common.preview})`}</div>
+              <div className="mt-1 font-semibold">
+                {keyboard?.model ?? `${layout.shortName} (${t.common.preview})`}
+              </div>
             </div>
             <div
               className="rounded-xl border p-3"
@@ -153,7 +158,7 @@ export function AdvancedPanel({
           }}
         >
           <Activity className="h-4 w-4 shrink-0" style={{ color: 'var(--kn-accent)' }} />
-          <span>{t.advanced.encoderTip}</span>
+          <span>{t.advanced.encoderTip(layout.hasEncoders, layout.shortName)}</span>
         </div>
       </div>
     </div>

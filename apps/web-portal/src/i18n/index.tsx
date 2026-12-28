@@ -37,7 +37,7 @@ const EN_MESSAGES = {
       advanced: 'Advanced',
       firmware: 'Firmware',
     },
-    previewMode: 'Sofle Preview',
+    previewMode: 'Preview Mode',
     unsupportedTooltip: 'Not supported by the current firmware branch (click to view disabled state)',
     updateTooltip: 'Firmware update available',
     disconnect: 'Disconnect',
@@ -61,7 +61,7 @@ const EN_MESSAGES = {
     special: 'Macros / TD',
   } satisfies Record<UnifiedKeyAction['category'], string>,
   keymap: {
-    awaitingUsb: 'Sofle · Awaiting USB',
+    awaitingUsb: (model: string) => `${model} · Awaiting USB`,
     plugToDetect: 'Plug in USB to auto-detect branch',
     authorizeChannel: 'Authorize Keymap Channel',
     readingKeymap: 'Reading Keymap...',
@@ -74,7 +74,10 @@ const EN_MESSAGES = {
       `Editing: ${label} (${dir === 'cw' ? 'CW' : 'CCW'})`,
     editingKey: (pos: number) => `Editing: Key #${pos}`,
     selectHint: 'Click a key or encoder above',
-    searchPlaceholder: 'Search keycodes...',
+    searchPlaceholder: 'Search keycodes (e.g. LT, MT, Boot)...',
+    ltHoldLabel: 'Hold →',
+    mtHoldLabel: 'Hold Mod →',
+    holdTapKeyLabel: 'Tap →',
     macroUnsupportedReason: 'Macros M() are not supported on this branch',
     tdUnsupportedReason: 'Tap Dance TD() is not supported on this branch',
   },
@@ -85,8 +88,8 @@ const EN_MESSAGES = {
   combos: {
     title: (count: number) => `Combos (${count})`,
     unsupportedBanner: (branch: string) =>
-      `Current firmware branch (${branch}) does not enable runtime Combos (official ZMK Studio v0.3.0 requires build-time definitions in sofle.keymap). Controls below are grayed out. Switch to ZMK-Vial or DYA Studio in Firmware to edit Combos live.`,
-    dyaHint: 'DYA Mode: Click physical Sofle key positions below as combo triggers',
+      `Current firmware branch (${branch}) does not enable runtime Combos (official ZMK Studio v0.3.0 requires build-time definitions in keymap). Controls below are grayed out. Switch to ZMK-Vial or DYA Studio in Firmware to edit Combos live.`,
+    dyaHint: (model: string) => `DYA Mode: Click physical ${model} key positions below as combo triggers`,
     vialHint: 'Vial Mode: Select up to 4 trigger keycodes and 1 output action',
     emptyTrigger: 'Empty slot',
     unsetTrigger: 'No trigger keys',
@@ -94,7 +97,7 @@ const EN_MESSAGES = {
     triggerSlot: (n: number) => `Trigger ${n}`,
     outputAction: 'Output Action',
     dyaSelectHint: (positions: string) =>
-      `Click Sofle keys to pick trigger positions (selected: ${positions || 'none'})`,
+      `Click keys below to pick trigger positions (selected: ${positions || 'none'})`,
     pickerOutputTitle: 'Select Combo Output Action',
     pickerTriggerTitle: 'Select Combo Trigger Key',
   },
@@ -162,8 +165,10 @@ const EN_MESSAGES = {
     dyaDisabled: 'Not enabled',
     dyaUnavailable:
       'Connect a DYA firmware keyboard to inspect Runtime Sensor Rotate and DYA extension modules.',
-    encoderTip:
-      'Left/Right Sofle rotary encoder bindings (CW / CCW) can be edited directly on the center encoder cards in Keymap.',
+    encoderTip: (hasEncoders: boolean, model: string) =>
+      hasEncoders
+        ? `Left/Right ${model} rotary encoder bindings (CW / CCW) can be edited directly on the center encoder cards in Keymap.`
+        : `${model} does not have rotary encoders; all 42 matrix keys can be edited directly in Keymap.`,
   },
   firmware: {
     heading: 'Firmware Updates & Split Flashing',
@@ -273,8 +278,9 @@ const EN_MESSAGES = {
         'Hold both inner thumb layer keys (LWR + RSE) together, then tap the outermost Right thumb key (BOOT).',
         'When the Right controller LED starts breathing, click Flash Right Half and pick the DFU Serial Port in the browser popup (no UF2 drag needed).',
       ],
-      visualKeyLegendHold: 'Hold together: LWR (#53) + RSE (#56)',
-      visualKeyLegendTap: 'Tap: Right BOOT (#59)',
+      visualKeyLegendHold: (lwr: number, rse: number) =>
+        `Hold together: LWR (#${lwr}) + RSE (#${rse})`,
+      visualKeyLegendTap: (boot: number) => `Tap: Right BOOT (#${boot})`,
       flashRightBtn: 'Flash Right Half',
       skipRightBtn: 'Skip Right',
       resetFallbackToggle: 'Halves disconnected or key didn’t work? Show Reset fallback',
@@ -290,7 +296,7 @@ const EN_MESSAGES = {
       leftDfuReadyNote: 'Left half is in DFU mode — click below to pick its Serial Port and flash.',
       guidedDoneTitle: 'Both Halves Updated Successfully!',
       guidedDoneDesc:
-        'Your Sofle split keyboard is now running the updated firmware on both halves. Reconnect USB to Left to start using or remapping keys.',
+        'Your split keyboard is now running the updated firmware on both halves. Reconnect USB to Left to start using or remapping keys.',
       rightFlashedTag: 'Right Half Flashed',
       leftFlashedTag: 'Left Half Flashed',
       restartWizardBtn: 'Run Another Update',
@@ -331,7 +337,7 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
       advanced: '高级特性',
       firmware: '固件刷机',
     },
-    previewMode: 'Sofle 预览模式',
+    previewMode: '离线预览模式',
     unsupportedTooltip: '当前固件分支不支持此功能（点击可查看置灰状态）',
     updateTooltip: '发现可更新固件',
     disconnect: '断开',
@@ -355,7 +361,7 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     special: '宏 / TapDance',
   },
   keymap: {
-    awaitingUsb: 'Sofle · 等待识别',
+    awaitingUsb: (model: string) => `${model} · 等待识别`,
     plugToDetect: '插线自动匹配分支',
     authorizeChannel: '首次授权改键通道',
     readingKeymap: '读取键位中...',
@@ -368,7 +374,10 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
       `正在编辑：${label} (${dir === 'cw' ? '顺时针' : '逆时针'})`,
     editingKey: (pos: number) => `正在编辑：按键 #${pos}`,
     selectHint: '请点击上方按键或编码器',
-    searchPlaceholder: '搜索键码...',
+    searchPlaceholder: '搜索键码 (如 LT / MT / Boot)...',
+    ltHoldLabel: '长按切层 →',
+    mtHoldLabel: '长按修饰 →',
+    holdTapKeyLabel: '短按 →',
     macroUnsupportedReason: '当前分支不支持宏 M()',
     tdUnsupportedReason: '当前分支不支持 Tap Dance TD()',
   },
@@ -379,8 +388,8 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
   combos: {
     title: (count: number) => `Combos 组合键 (${count})`,
     unsupportedBanner: (branch: string) =>
-      `当前固件分支（${branch}）未启用运行时 Combo 接口（官方 ZMK Studio v0.3.0 需在 sofle.keymap 编译定义），下列控件已置灰禁用。可在「固件刷机」中切换为 ZMK-Vial 或 DYA Studio 分支启用实时配置。`,
-    dyaHint: 'DYA 模式：点击下方 Sofle 物理按键位置作为同时按下的触发组合',
+      `当前固件分支（${branch}）未启用运行时 Combo 接口（官方 ZMK Studio v0.3.0 需在 keymap 中编译定义），下列控件已置灰禁用。可在「固件刷机」中切换为 ZMK-Vial 或 DYA Studio 分支启用实时配置。`,
+    dyaHint: (model: string) => `DYA 模式：点击下方 ${model} 物理按键位置作为同时按下的触发组合`,
     vialHint: 'Vial 模式：选择最多 4 个触发键码与 1 个输出键码',
     emptyTrigger: '空槽位',
     unsetTrigger: '未设置触发键',
@@ -388,7 +397,7 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     triggerSlot: (n: number) => `触发键 ${n}`,
     outputAction: '输出动作',
     dyaSelectHint: (positions: string) =>
-      `点击 Sofle 键位选择物理触发位置（已选：${positions || '无'}）`,
+      `点击键位选择物理触发位置（已选：${positions || '无'}）`,
     pickerOutputTitle: '选择 Combo 输出键',
     pickerTriggerTitle: '选择 Combo 触发键',
   },
@@ -457,8 +466,10 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     dyaDisabled: '未启用',
     dyaUnavailable:
       '接入 DYA 分支固件后，此处将自动探测 Runtime Sensor Rotate 与 DYA 扩展特性状态。',
-    encoderTip:
-      'Sofle 双编码器（左/右）顺逆时针绑定可在「键位布局」页直接点击画布中央的两个旋钮卡片进行修改。',
+    encoderTip: (hasEncoders: boolean, model: string) =>
+      hasEncoders
+        ? `${model} 双编码器（左/右）顺逆时针绑定可在「键位布局」页直接点击画布中央的两个旋钮卡片进行修改。`
+        : `${model} 无编码器硬件，全部 42 枚按键均可在「键位布局」页直接配置。`,
   },
   firmware: {
     heading: '固件更新与分体刷机',
@@ -567,8 +578,9 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
         '用大拇指同时按住左右内侧切层键（LWR + RSE），再点按右手最外侧拇指键（BOOT）。',
         '看到右手指示灯进入呼吸状态后，点击下方「烧录右手固件」并在弹窗中选择 DFU 串口即可直接写入（无需拖 UF2 文件）。',
       ],
-      visualKeyLegendHold: '同时按住切层：LWR (#53) + RSE (#56)',
-      visualKeyLegendTap: '点按：右手 BOOT (#59)',
+      visualKeyLegendHold: (lwr: number, rse: number) =>
+        `同时按住切层：LWR (#${lwr}) + RSE (#${rse})`,
+      visualKeyLegendTap: (boot: number) => `点按：右手 BOOT (#${boot})`,
       flashRightBtn: '烧录右手固件',
       skipRightBtn: '跳过右手',
       resetFallbackToggle: '左右手未配对或按键无效？点此查看 Reset 应急方案',

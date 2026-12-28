@@ -8,13 +8,8 @@ import { DynamicMacrosPanel } from './components/DynamicMacrosPanel';
 import { AdvancedPanel } from './components/AdvancedPanel';
 import { FirmwareWorkspace } from './components/FirmwareWorkspace';
 import { SettingsModal } from './components/SettingsModal';
-import {
-  createSoflePreviewCombos,
-  createSoflePreviewKeyOverrides,
-  createSoflePreviewLayers,
-  createSoflePreviewMacros,
-  createSoflePreviewTapDances,
-} from './data/layouts/sofle';
+import { getKeyboardLayout, normalizeModelId } from './data/layouts';
+import type { KeyboardLayoutDef, KeyboardModelId } from './data/layouts/types';
 import { ControlHidClient } from './services/hid/ControlHidClient';
 import { FirmwareService } from './services/github/FirmwareService';
 import { VialProtocolAdapter } from './services/protocol/VialProtocolAdapter';
@@ -38,15 +33,15 @@ import type {
   WorkspaceTab,
 } from './types/keyboard';
 
-function buildPreviewState(branch: FirmwareBranchId): UnifiedKeymapState {
+function buildPreviewState(branch: FirmwareBranchId, layout: KeyboardLayoutDef): UnifiedKeymapState {
   const b = branch === 'unknown' ? 'zmk-vial' : branch;
   return {
     branch: b,
-    deviceName: 'Sofle (Preview)',
+    deviceName: `${layout.shortName} (Preview)`,
     unlocked: true,
     hasUnsavedChanges: false,
     capabilities: {
-      hasEncoders: b !== 'zmk-studio',
+      hasEncoders: layout.hasEncoders && b !== 'zmk-studio',
       hasMacros: b === 'zmk-vial' || b === 'dya',
       hasTapDance: b === 'zmk-vial',
       hasCombos: b === 'zmk-vial' || b === 'dya',
@@ -62,14 +57,14 @@ function buildPreviewState(branch: FirmwareBranchId): UnifiedKeymapState {
             ? 'WebSerial (DYA RPC)'
             : 'WebSerial (ZMK Studio RPC)',
     },
-    layers: createSoflePreviewLayers(),
-    combos: createSoflePreviewCombos(b === 'dya' ? 'position' : 'keycode'),
-    tapDances: createSoflePreviewTapDances(),
-    macros: createSoflePreviewMacros(),
-    keyOverrides: createSoflePreviewKeyOverrides(),
+    layers: layout.createPreviewLayers(),
+    combos: layout.createPreviewCombos(b === 'dya' ? 'position' : 'keycode'),
+    tapDances: layout.createPreviewTapDances(),
+    macros: layout.createPreviewMacros(),
+    keyOverrides: layout.createPreviewKeyOverrides(),
     dyaDetails:
       b === 'dya'
-        ? { behaviorsCount: 0, hasRuntimeSensorRotate: true, hasPointingBehaviors: true }
+        ? { behaviorsCount: 0, hasRuntimeSensorRotate: layout.hasEncoders, hasPointingBehaviors: true }
         : undefined,
   };
 }
@@ -89,10 +84,11 @@ export function App() {
   const [manifest, setManifest] = useState<FirmwareManifest | null>(null);
   const [keyboard, setKeyboard] = useState<ConnectedKeyboard | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('keymap');
+  const [previewModel, setPreviewModel] = useState<KeyboardModelId>('sofle');
   const [detectedBranch, setDetectedBranch] = useState<FirmwareBranchId>('zmk-vial');
   const [liveState, setLiveState] = useState<UnifiedKeymapState | null>(null);
   const [previewState, setPreviewState] = useState<UnifiedKeymapState>(() =>
-    buildPreviewState('zmk-vial'),
+    buildPreviewState('zmk-vial', getKeyboardLayout('sofle')),
   );
   const [isConnecting, setIsConnecting] = useState(false);
   const [isConnectingTransport, setIsConnectingTransport] = useState(false);
@@ -118,15 +114,21 @@ export function App() {
     localStorage.setItem('keebnerd:accent', accent);
   }, [accent, accentHex]);
 
+  const activeLayout = useMemo(
+    () => getKeyboardLayout(keyboard ? keyboard.model : previewModel),
+    [keyboard, previewModel],
+  );
+
   useEffect(() => {
     if (!liveState) {
       setPreviewState(
         buildPreviewState(
           keyboard?.branch && keyboard.branch !== 'unknown' ? keyboard.branch : detectedBranch,
+          activeLayout,
         ),
       );
     }
-  }, [detectedBranch, keyboard, liveState]);
+  }, [detectedBranch, keyboard, liveState, activeLayout]);
 
   const attachBranchAdapter = useCallback(
     async (kb: ConnectedKeyboard) => {
@@ -136,16 +138,18 @@ export function App() {
 
       const branch = kb.branch === 'unknown' ? 'zmk-studio' : kb.branch;
       setDetectedBranch(branch);
+      const layout = getKeyboardLayout(kb.model);
+      setPreviewModel(normalizeModelId(kb.model));
 
       if (branch === 'zmk-vial') {
         const vialDev = await hidClient.findKnownVialDevice();
         if (vialDev) {
-          const adapter = new VialProtocolAdapter(vialDev);
+          const adapter = new VialProtocolAdapter(vialDev, layout);
           await adapter.connect();
           adapterRef.current = adapter;
           setLiveState(await adapter.loadState());
         } else {
-          adapterRef.current = new VialProtocolAdapter();
+          adapterRef.current = new VialProtocolAdapter(null, layout);
         }
       } else {
         const adapter =
@@ -225,7 +229,7 @@ export function App() {
       if (!adapterRef.current || adapterRef.current.branch !== targetBranch) {
         adapterRef.current =
           targetBranch === 'zmk-vial'
-            ? new VialProtocolAdapter()
+            ? new VialProtocolAdapter(null, activeLayout)
             : targetBranch === 'dya'
               ? new DyaProtocolAdapter()
               : new ZmkStudioProtocolAdapter();
@@ -237,7 +241,7 @@ export function App() {
     } finally {
       setIsConnectingTransport(false);
     }
-  }, [keyboard, detectedBranch]);
+  }, [keyboard, detectedBranch, activeLayout]);
 
   const handleDisconnect = useCallback(async () => {
     await adapterRef.current?.disconnect();
@@ -499,9 +503,11 @@ export function App() {
         {activeTab === 'keymap' && (
           <KeyboardCanvas
             keyboard={keyboard}
+            layout={activeLayout}
             keymapState={currentKeymapState}
             isLiveConnected={Boolean(liveState)}
             isConnectingTransport={isConnectingTransport}
+            onSelectPreviewModel={setPreviewModel}
             onConnectTransport={() => void handleConnectTransport()}
             onUnlock={adapterRef.current?.unlock ? () => void handleUnlock() : undefined}
             onAssignKey={handleAssignKey}
@@ -513,6 +519,7 @@ export function App() {
 
         {activeTab === 'combos' && (
           <CombosPanel
+            layout={activeLayout}
             keymapState={currentKeymapState}
             isLiveConnected={Boolean(liveState)}
             onSaveCombo={handleSaveCombo}
@@ -521,6 +528,7 @@ export function App() {
 
         {activeTab === 'macros' && (
           <DynamicMacrosPanel
+            layout={activeLayout}
             keymapState={currentKeymapState}
             isLiveConnected={Boolean(liveState)}
             onSaveMacro={handleSaveMacro}
@@ -532,6 +540,7 @@ export function App() {
         {activeTab === 'advanced' && (
           <AdvancedPanel
             keyboard={keyboard}
+            layout={activeLayout}
             keymapState={currentKeymapState}
             isLiveConnected={Boolean(liveState)}
           />

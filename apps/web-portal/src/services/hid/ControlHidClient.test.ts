@@ -98,6 +98,19 @@ describe('ControlHidClient', () => {
     expect(res.branch).toBe('zmk-vial');
     expect(res.identifiedBy).toBe('heuristic');
     expect(res.supportsSoftwareDfu).toBe(false);
+
+    const corneDevice = {
+      vendorId: 0x1d50,
+      productId: 0x615e,
+      productName: 'Corne by Keebnerd',
+      opened: false,
+      collections: [],
+    } as unknown as HIDDevice;
+
+    const corne = inferKeyboardHeuristic(corneDevice, null);
+    expect(corne.model).toBe('corne');
+    expect(corne.branch).toBe('zmk-studio');
+    expect(corne.splitRole).toBe('left_central');
   });
 
   it('performs WebHID handshake and triggers software DFU reboot', async () => {
