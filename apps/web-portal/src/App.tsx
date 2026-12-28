@@ -16,7 +16,7 @@ import {
   createSoflePreviewTapDances,
 } from './data/layouts/sofle';
 import { ControlHidClient } from './services/hid/ControlHidClient';
-import { FirmwareService, compareSemver } from './services/github/FirmwareService';
+import { FirmwareService } from './services/github/FirmwareService';
 import { VialProtocolAdapter } from './services/protocol/VialProtocolAdapter';
 import { ZmkStudioProtocolAdapter } from './services/protocol/ZmkStudioProtocolAdapter';
 import { DyaProtocolAdapter } from './services/protocol/DyaProtocolAdapter';
@@ -456,13 +456,10 @@ export function App() {
     }
   }, []);
 
-  const hasUpdate = useMemo(() => {
-    if (!keyboard || !manifest) return false;
-    const entry = firmwareService.findKeyboard(manifest, keyboard.model);
-    const branchEntry = entry?.branches[keyboard.branch];
-    if (!branchEntry || branchEntry.latest === '0.0.0') return false;
-    return compareSemver(branchEntry.latest, keyboard.version) > 0;
-  }, [keyboard, manifest, firmwareService]);
+  const hasUpdate = useMemo(
+    () => firmwareService.checkUpdate(keyboard, manifest).hasUpdate,
+    [keyboard, manifest, firmwareService],
+  );
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">

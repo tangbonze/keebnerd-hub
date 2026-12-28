@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   FirmwareService,
   compareSemver,
+  isValidFirmwareSemver,
   resolveProxiedUrl,
   sha256Hex,
 } from './FirmwareService';
-import type { BranchManifestEntry, FirmwareArtifact } from '../../types/keyboard';
+import type { BranchManifestEntry, ConnectedKeyboard, FirmwareArtifact, FirmwareManifest } from '../../types/keyboard';
 
 describe('FirmwareService', () => {
   it('compares SemVer strings accurately', () => {
@@ -133,5 +134,69 @@ describe('FirmwareService', () => {
     expect(buf.byteLength).toBe(payload.byteLength);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     vi.unstubAllGlobals();
+  });
+
+  it('triggers update indicator only when control-hid SemVer is strictly older than release latest', () => {
+    const svc = new FirmwareService();
+    const manifest: FirmwareManifest = {
+      schemaVersion: 1,
+      generatedAt: '2026-12-28T00:00:00Z',
+      corsProxyBaseUrl: '',
+      keyboards: {
+        sofle: {
+          id: 'sofle',
+          displayName: 'Sofle',
+          repo: 'tangbonze/zmk-config-sofle',
+          mcu: 'nrf52840',
+          layoutType: 'split',
+          productMatch: ['Sofle'],
+          variants: [],
+          branches: {
+            'zmk-vial': {
+              id: 'zmk-vial',
+              gitBranch: 'zmk-vial',
+              displayName: 'ZMK-Vial',
+              editor: 'vial',
+              description: '',
+              latest: '1.1.0',
+              tagName: 'zmk-vial-v1.1.0',
+              publishedAt: null,
+              releaseUrl: '',
+              artifacts: [],
+            },
+          },
+        },
+      },
+    };
+
+    const baseKb: ConnectedKeyboard = {
+      id: 'k1',
+      model: 'sofle',
+      variant: 'oled',
+      branch: 'zmk-vial',
+      version: '1.1.0',
+      splitRole: 'left_central',
+      bootloaderCaps: { serialDfu: true, uf2: true },
+      productName: 'Sofle',
+      vendorId: 0x1d50,
+      productId: 0x615e,
+      identifiedBy: 'control-hid',
+      supportsSoftwareDfu: true,
+    };
+
+    expect(isValidFirmwareSemver('2026.12.28')).toBe(false);
+    expect(isValidFirmwareSemver('1.1.0')).toBe(true);
+
+    // Same version -> no update dot
+    expect(svc.checkUpdate(baseKb, manifest).hasUpdate).toBe(false);
+    // Older firmware -> update dot shown
+    expect(svc.checkUpdate({ ...baseKb, version: '1.0.0' }, manifest).hasUpdate).toBe(true);
+    // Heuristic fallback without 0xFF69 version -> no false update dot
+    expect(
+      svc.checkUpdate({ ...baseKb, version: '0.0.0', identifiedBy: 'heuristic' }, manifest)
+        .hasUpdate,
+    ).toBe(false);
+    // Disconnected -> no update dot
+    expect(svc.checkUpdate(null, manifest).hasUpdate).toBe(false);
   });
 });

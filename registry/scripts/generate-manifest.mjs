@@ -46,7 +46,11 @@ function classifyAsset(name) {
 
 function normalizeSemver(tag) {
   const m = tag.match(/v?(\d+\.\d+\.\d+)/);
-  return m ? m[1] : '0.0.0';
+  if (!m) return '0.0.0';
+  const [maj, min, pat] = m[1].split('.').map((n) => Number.parseInt(n, 10));
+  // Firmware Control HID encodes major/minor/patch as uint8 (0..255); reject calendar dates like 2026.12.28
+  if (maj > 255 || min > 255 || pat > 255) return '0.0.0';
+  return `${maj}.${min}.${pat}`;
 }
 
 async function fetchReleases(repo) {
@@ -104,9 +108,14 @@ async function main() {
 
     for (const [branchId, bCfg] of Object.entries(kb.branches)) {
       const prefix = (bCfg.releasePrefix || '').toLowerCase();
-      const matched =
-        releases.find((r) => !r.draft && r.tag_name.toLowerCase().startsWith(prefix)) ||
-        releases.find((r) => !r.draft && r.tag_name.toLowerCase().includes(branchId.toLowerCase()));
+      const branchCandidates = releases.filter(
+        (r) =>
+          !r.draft &&
+          (r.tag_name.toLowerCase().startsWith(prefix) ||
+            r.tag_name.toLowerCase().includes(branchId.toLowerCase())),
+      );
+      const semverMatch = branchCandidates.find((r) => normalizeSemver(r.tag_name) !== '0.0.0');
+      const matched = semverMatch || branchCandidates[0];
 
       const artifacts = [];
       if (matched) {

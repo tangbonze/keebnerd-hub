@@ -1,9 +1,17 @@
 import type {
   BranchManifestEntry,
+  ConnectedKeyboard,
   FirmwareArtifact,
   FirmwareManifest,
   KeyboardManifestEntry,
 } from '../../types/keyboard';
+
+export function isValidFirmwareSemver(v: string): boolean {
+  const m = v.trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/i);
+  if (!m) return false;
+  const nums = [Number(m[1]), Number(m[2]), Number(m[3])];
+  return nums.every((n) => Number.isInteger(n) && n >= 0 && n <= 255) && nums.some((n) => n > 0);
+}
 
 export function compareSemver(a: string, b: string): number {
   const parse = (v: string) =>
@@ -77,6 +85,34 @@ export class FirmwareService {
           kb.productMatch.some((p) => lower.includes(p.toLowerCase())),
       ) ?? null
     );
+  }
+
+  checkUpdate(
+    keyboard: ConnectedKeyboard | null,
+    manifest: FirmwareManifest | null,
+  ): { hasUpdate: boolean; currentVersion: string; latestVersion: string } {
+    if (!keyboard || !manifest) {
+      return { hasUpdate: false, currentVersion: '0.0.0', latestVersion: '0.0.0' };
+    }
+    const entry = this.findKeyboard(manifest, keyboard.model);
+    const branchEntry = entry?.branches[keyboard.branch];
+    const latest = branchEntry?.latest ?? '0.0.0';
+    if (
+      keyboard.identifiedBy !== 'control-hid' ||
+      !isValidFirmwareSemver(keyboard.version) ||
+      !isValidFirmwareSemver(latest)
+    ) {
+      return {
+        hasUpdate: false,
+        currentVersion: keyboard.version,
+        latestVersion: latest,
+      };
+    }
+    return {
+      hasUpdate: compareSemver(latest, keyboard.version) > 0,
+      currentVersion: keyboard.version,
+      latestVersion: latest,
+    };
   }
 
   selectArtifact(

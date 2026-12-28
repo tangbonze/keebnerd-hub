@@ -26,7 +26,7 @@ import type {
   FlashProgress,
 } from '../types/keyboard';
 import { ControlHidClient } from '../services/hid/ControlHidClient';
-import { FirmwareService, compareSemver } from '../services/github/FirmwareService';
+import { FirmwareService, compareSemver, isValidFirmwareSemver } from '../services/github/FirmwareService';
 import { AdafruitLegacyDfuFlasher } from '../services/flasher/AdafruitLegacyDfuFlasher';
 import { NrfSerialFlasher } from '../services/flasher/NrfSerialFlasher';
 import { isUf2Buffer, Uf2Flasher } from '../services/flasher/Uf2Flasher';
@@ -139,8 +139,23 @@ export function FirmwareWorkspace({
     (flowMode === 'guided' || selectedRole !== 'settings_reset');
 
   const hasNewerVersion =
-    Boolean(keyboard && selectedBranch && selectedBranch.latest !== '0.0.0') &&
-    compareSemver(selectedBranch!.latest, keyboard!.version) > 0;
+    Boolean(
+      keyboard &&
+        keyboard.identifiedBy === 'control-hid' &&
+        isValidFirmwareSemver(keyboard.version) &&
+        selectedBranch &&
+        isValidFirmwareSemver(selectedBranch.latest),
+    ) && compareSemver(selectedBranch!.latest, keyboard!.version) > 0;
+
+  const isUpToDateSameBranch =
+    Boolean(
+      keyboard &&
+        keyboard.identifiedBy === 'control-hid' &&
+        isValidFirmwareSemver(keyboard.version) &&
+        selectedBranch &&
+        selectedBranch.id === keyboard.branch &&
+        isValidFirmwareSemver(selectedBranch.latest),
+    ) && compareSemver(selectedBranch!.latest, keyboard!.version) <= 0;
 
   const canSoftwareDfuForLeft = Boolean(keyboard?.supportsSoftwareDfu && keyboard.hidDevice);
   const canSoftwareDfuSingle = selectedRole === 'left' && canSoftwareDfuForLeft;
@@ -502,7 +517,7 @@ export function FirmwareWorkspace({
                     borderColor: keyboard ? 'var(--kn-success)' : 'var(--kn-border-subtle)',
                   }}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{
@@ -518,6 +533,28 @@ export function FirmwareWorkspace({
                           )
                         : t.firmware.wizard.awaitingLeftDetect}
                     </span>
+                    {hasNewerVersion && selectedBranch && keyboard && (
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--kn-accent)',
+                          color: 'var(--kn-accent-fg)',
+                        }}
+                      >
+                        {t.firmware.wizard.versionUpdateBadge(keyboard.version, selectedBranch.latest)}
+                      </span>
+                    )}
+                    {isUpToDateSameBranch && keyboard && (
+                      <span
+                        className="rounded-full border px-2 py-0.5 text-[10px] font-medium"
+                        style={{
+                          borderColor: 'var(--kn-success)',
+                          color: 'var(--kn-success)',
+                        }}
+                      >
+                        {t.firmware.wizard.versionUpToDate(keyboard.version)}
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
