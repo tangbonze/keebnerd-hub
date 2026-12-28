@@ -111,23 +111,23 @@ export function KeyboardCanvas({
     <div className="flex flex-1 flex-col overflow-hidden">
       {/* Sub-header: Layer Switcher + Live Protocol Controls */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-2.5"
+        className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-2.5 md:grid md:grid-cols-[1fr_auto_1fr]"
         style={{
           backgroundColor: 'var(--kn-bg)',
           borderColor: 'var(--kn-border-subtle)',
         }}
       >
         {/* Auto-detected Branch / Connection Status */}
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex min-w-0 items-center gap-2 text-xs md:justify-self-start">
           <span
-            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1"
+            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1"
             style={{
               backgroundColor: 'var(--kn-surface)',
               borderColor: 'var(--kn-border)',
             }}
           >
             <span
-              className="h-1.5 w-1.5 rounded-full"
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
               style={{
                 backgroundColor: isLiveConnected
                   ? 'var(--kn-success)'
@@ -136,17 +136,17 @@ export function KeyboardCanvas({
                     : 'var(--kn-text-quiet)',
               }}
             />
-            <span className="font-medium">
+            <span className="shrink-0 font-medium">
               {keyboard ? `${keyboard.model} · ${keymapState.branch}` : t.keymap.awaitingUsb}
             </span>
-            <span style={{ color: 'var(--kn-text-muted)' }}>
+            <span className="truncate" style={{ color: 'var(--kn-text-muted)' }}>
               {keyboard ? `· ${keymapState.capabilities.transportLabel}` : `· ${t.keymap.plugToDetect}`}
             </span>
           </span>
         </div>
 
         {/* Center: Entropy-style Layer Stepper */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-2 md:justify-self-center">
           <button
             type="button"
             onClick={() => setLayerIndex((i) => Math.max(0, i - 1))}
@@ -191,7 +191,7 @@ export function KeyboardCanvas({
         </div>
 
         {/* Right: First-time Serial Authorization (only if needed) / Unlock / Save */}
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2 md:justify-self-end">
           {keyboard && !isLiveConnected && (
             <button
               type="button"

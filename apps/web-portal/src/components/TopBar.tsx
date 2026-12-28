@@ -34,14 +34,14 @@ export function TopBar({
     capabilities.hasMacros || capabilities.hasTapDance || capabilities.hasKeyOverrides;
   return (
     <header
-      className="flex h-12 shrink-0 items-center justify-between border-b px-5"
+      className="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-5 lg:grid lg:grid-cols-[1fr_auto_1fr]"
       style={{
         backgroundColor: 'var(--kn-bg)',
         borderColor: 'var(--kn-border-subtle)',
       }}
     >
       {/* Left: Brand + live device chip */}
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3 lg:justify-self-start">
         <span className="text-xs font-semibold tracking-wide" style={{ color: 'var(--kn-text)' }}>
           KeebNERD Hub
         </span>
@@ -73,7 +73,7 @@ export function TopBar({
       </div>
 
       {/* Center: Entropy-style quiet text tabs */}
-      <nav className="flex items-center gap-1" aria-label="Workspace navigation">
+      <nav className="flex items-center justify-center gap-1 lg:justify-self-center" aria-label="Workspace navigation">
         {TAB_IDS.map((tabId, idx) => {
           const active = activeTab === tabId;
           const unsupported =
@@ -131,7 +131,7 @@ export function TopBar({
       </nav>
 
       {/* Right: USB Connect / Language / Settings */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 lg:justify-self-end">
         {keyboard ? (
           <button
             type="button"
