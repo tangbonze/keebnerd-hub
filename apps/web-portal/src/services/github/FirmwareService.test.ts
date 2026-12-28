@@ -1,0 +1,108 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  FirmwareService,
+  compareSemver,
+  resolveProxiedUrl,
+  sha256Hex,
+} from './FirmwareService';
+import type { BranchManifestEntry, FirmwareArtifact } from '../../types/keyboard';
+
+describe('FirmwareService', () => {
+  it('compares SemVer strings accurately', () => {
+    expect(compareSemver('1.2.0', '1.1.9')).toBe(1);
+    expect(compareSemver('v1.0.0', '1.0.0')).toBe(0);
+    expect(compareSemver('1.0.0', '2.0.0')).toBe(-1);
+  });
+
+  it('routes cross-origin GitHub Release URLs through CORS proxy when configured', () => {
+    const url = 'https://github.com/tangbonze/zmk-config-sofle/releases/download/v1.0.0/sofle.zip';
+    expect(resolveProxiedUrl(url, 'https://proxy.example.workers.dev')).toBe(
+      `https://proxy.example.workers.dev?url=${encodeURIComponent(url)}`,
+    );
+
+    const rawUrl = 'https://raw.githubusercontent.com/tangbonze/zmk-config-sofle/main/README.md';
+    expect(resolveProxiedUrl(rawUrl, 'https://proxy.example.workers.dev')).toBe(rawUrl);
+  });
+
+  it('selects matching split role, variant, and preferred format', () => {
+    const svc = new FirmwareService();
+    const branch: BranchManifestEntry = {
+      id: 'dya',
+      gitBranch: 'DYA',
+      displayName: 'DYA Studio',
+      editor: 'dya',
+      description: '',
+      latest: '1.0.0',
+      tagName: 'dya-v1.0.0',
+      publishedAt: null,
+      releaseUrl: '',
+      artifacts: [
+        {
+          name: 'sofle_left_oled.uf2',
+          role: 'left',
+          variant: 'oled',
+          format: 'uf2',
+          size: 100,
+          url: 'https://example.com/left.uf2',
+          sha256: null,
+        },
+        {
+          name: 'sofle_left_oled.zip',
+          role: 'left',
+          variant: 'oled',
+          format: 'nrf52-dfu-zip',
+          size: 80,
+          url: 'https://example.com/left.zip',
+          sha256: null,
+        },
+        {
+          name: 'settings_reset.uf2',
+          role: 'settings_reset',
+          variant: 'all',
+          format: 'uf2',
+          size: 50,
+          url: 'https://example.com/reset.uf2',
+          sha256: null,
+        },
+      ],
+    };
+
+    expect(svc.selectArtifact(branch, 'left', 'oled', 'nrf52-dfu-zip')?.name).toBe(
+      'sofle_left_oled.zip',
+    );
+    expect(svc.selectArtifact(branch, 'left', 'oled', 'uf2')?.name).toBe('sofle_left_oled.uf2');
+    expect(svc.selectArtifact(branch, 'settings_reset', 'niceview', 'nrf52-dfu-zip')?.name).toBe(
+      'settings_reset.uf2',
+    );
+  });
+
+  it('verifies downloaded firmware SHA-256 digest', async () => {
+    const payload = new TextEncoder().encode('sofle-firmware-bytes').buffer;
+    const expectedHash = await sha256Hex(payload);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(payload, { status: 200 })),
+    );
+
+    const svc = new FirmwareService();
+    const okArtifact: FirmwareArtifact = {
+      name: 'sofle.zip',
+      role: 'left',
+      variant: 'oled',
+      format: 'nrf52-dfu-zip',
+      size: payload.byteLength,
+      url: 'https://github.com/tangbonze/zmk-config-sofle/releases/download/v1/sofle.zip',
+      sha256: expectedHash,
+    };
+
+    const buf = await svc.downloadAndVerify(okArtifact);
+    expect(buf.byteLength).toBe(payload.byteLength);
+
+    await expect(
+      svc.downloadAndVerify({ ...okArtifact, sha256: '0000deadbeef' }),
+    ).rejects.toThrow(/SHA-256/);
+
+    vi.unstubAllGlobals();
+  });
+});

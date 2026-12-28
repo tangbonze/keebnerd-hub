@@ -1,0 +1,7 @@
+node_modules/
+dist/
+apps/web-portal/dist/
+apps/web-portal/public/editors/
+.tmp/
+.DS_Store
+*.log

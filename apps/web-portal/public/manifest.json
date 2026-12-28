@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-28T09:03:22.603Z",
+  "corsProxyBaseUrl": "",
+  "keyboards": {
+    "sofle": {
+      "id": "sofle",
+      "displayName": "Sofle Wireless (nRF52840)",
+      "repo": "tangbonze/zmk-config-sofle",
+      "mcu": "nrf52840",
+      "layoutType": "split",
+      "productMatch": [
+        "Sofle",
+        "Sofle Vial",
+        "Sofle by Keebnerd"
+      ],
+      "variants": [
+        {
+          "id": "oled",
+          "label": "OLED (SSD1306)"
+        },
+        {
+          "id": "niceview",
+          "label": "nice!view"
+        }
+      ],
+      "branches": {
+        "zmk-vial": {
+          "id": "zmk-vial",
+          "gitBranch": "zmk-vial",
+          "displayName": "ZMK-Vial",
+          "editor": "vial",
+          "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）",
+          "latest": "0.0.0",
+          "tagName": null,
+          "publishedAt": null,
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/tree/zmk-vial",
+          "artifacts": []
+        },
+        "zmk-studio": {
+          "id": "zmk-studio",
+          "gitBranch": "zmk-studio",
+          "displayName": "ZMK Studio",
+          "editor": "zmk-studio",
+          "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
+          "latest": "0.0.0",
+          "tagName": null,
+          "publishedAt": null,
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/tree/zmk-studio",
+          "artifacts": []
+        },
+        "dya": {
+          "id": "dya",
+          "gitBranch": "DYA",
+          "displayName": "DYA Studio",
+          "editor": "dya",
+          "description": "cormoran main+dya 增强栈，支持编码器/宏/组合键/诊断实时调校",
+          "latest": "0.0.0",
+          "tagName": null,
+          "publishedAt": null,
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/tree/DYA",
+          "artifacts": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+/* Injected into ZMK Studio & DYA Studio static builds for visual consistency with KeebForge Hub */
+:root,
+html[data-theme="dark"] {
+  --background: #0b0e14 !important;
+  --foreground: #eef2ff !important;
+  --card: #131823 !important;
+  --card-foreground: #eef2ff !important;
+  --popover: #131823 !important;
+  --popover-foreground: #eef2ff !important;
+  --primary: #4f8cff !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: #19202e !important;
+  --secondary-foreground: #eef2ff !important;
+  --muted: #19202e !important;
+  --muted-foreground: #8b98b5 !important;
+  --border: #252e42 !important;
+  --ring: #4f8cff !important;
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --background: #f3f6fb !important;
+  --foreground: #0f172a !important;
+  --card: #ffffff !important;
+  --card-foreground: #0f172a !important;
+  --popover: #ffffff !important;
+  --popover-foreground: #0f172a !important;
+  --primary: #2563eb !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: #eef2f8 !important;
+  --secondary-foreground: #0f172a !important;
+  --muted: #eef2f8 !important;
+  --muted-foreground: #52607a !important;
+  --border: #d7dfec !important;
+  --ring: #2563eb !important;
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}

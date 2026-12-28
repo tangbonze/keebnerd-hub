@@ -1,0 +1,68 @@
+name: Deploy KeebForge Hub to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      bundle_editors:
+        description: "Bundle upstream Vial / ZMK Studio / DYA Studio static assets"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web-portal/package-lock.json
+
+      - name: Install web-portal dependencies
+        run: npm --prefix apps/web-portal ci
+
+      - name: Refresh firmware manifest from GitHub Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CORS_PROXY_URL: ${{ vars.CORS_PROXY_URL }}
+        run: npm run manifest:generate
+
+      - name: Bundle unified-theme sub-editors
+        if: ${{ inputs.bundle_editors != false }}
+        run: bash scripts/build-editors.sh
+
+      - name: Build web-portal for GitHub Pages
+        env:
+          VITE_BASE_PATH: "./"
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web-portal/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,284 @@
+import type {
+  BootloaderCaps,
+  ConnectedKeyboard,
+  FirmwareBranchId,
+  FirmwareManifest,
+  SplitRole,
+} from '../../types/keyboard';
+
+export const CONTROL_HID_USAGE_PAGE = 0xff69;
+export const CONTROL_HID_USAGE = 0x01;
+export const VIAL_HID_USAGE_PAGE = 0xff60;
+export const VIAL_HID_USAGE = 0x61;
+export const CONTROL_REPORT_SIZE = 32;
+
+export const CMD_GET_INFO = 0x01;
+export const CMD_ENTER_DFU = 0x02;
+export const CMD_PING = 0x03;
+
+export const RSP_INFO = 0x81;
+export const RSP_DFU_ACK = 0x82;
+export const RSP_PONG = 0x83;
+
+export type DfuBootMode = 'auto' | 'uf2' | 'serial-only';
+
+const BRANCH_FROM_CODE: Record<number, FirmwareBranchId> = {
+  1: 'zmk-vial',
+  2: 'zmk-studio',
+  3: 'dya',
+};
+
+const ROLE_FROM_CODE: Record<number, SplitRole> = {
+  0: 'single',
+  1: 'left_central',
+  2: 'right_peripheral',
+  3: 'dongle',
+};
+
+export function encodeCommandPacket(cmd: number, argBytes: number[] = []): Uint8Array<ArrayBuffer> {
+  const buf = new ArrayBuffer(CONTROL_REPORT_SIZE);
+  const view = new Uint8Array(buf);
+  view[0] = cmd & 0xff;
+  for (let i = 0; i < argBytes.length && i + 1 < CONTROL_REPORT_SIZE; i++) {
+    view[i + 1] = argBytes[i] & 0xff;
+  }
+  return view;
+}
+
+function decodeNullPaddedAscii(bytes: Uint8Array): string {
+  const end = bytes.indexOf(0);
+  const slice = end === -1 ? bytes : bytes.subarray(0, end);
+  return new TextDecoder().decode(slice).trim();
+}
+
+export interface ParsedControlInfo {
+  protocolVersion: number;
+  branch: FirmwareBranchId;
+  splitRole: SplitRole;
+  bootloaderCaps: BootloaderCaps;
+  version: string;
+  model: string;
+  variant: string;
+}
+
+export function parseControlInfoPacket(data: Uint8Array): ParsedControlInfo {
+  if (data.length < 28 || data[0] !== RSP_INFO) {
+    throw new Error(`Invalid RSP_INFO packet (opcode=0x${(data[0] ?? 0).toString(16)})`);
+  }
+
+  const protocolVersion = data[1];
+  const branch = BRANCH_FROM_CODE[data[2]] ?? 'unknown';
+  const splitRole = ROLE_FROM_CODE[data[3]] ?? 'single';
+  const capsByte = data[4];
+  const bootloaderCaps: BootloaderCaps = {
+    serialDfu: (capsByte & 0x01) !== 0,
+    uf2: (capsByte & 0x02) !== 0,
+  };
+  const version = `${data[5]}.${data[6]}.${data[7]}`;
+  const model = decodeNullPaddedAscii(data.subarray(8, 20)) || 'unknown';
+  const variant = decodeNullPaddedAscii(data.subarray(20, 28)) || 'oled';
+
+  return {
+    protocolVersion,
+    branch,
+    splitRole,
+    bootloaderCaps,
+    version,
+    model,
+    variant,
+  };
+}
+
+export function hasControlHidCollection(device: HIDDevice): boolean {
+  return device.collections.some(
+    (c) => c.usagePage === CONTROL_HID_USAGE_PAGE && c.usage === CONTROL_HID_USAGE,
+  );
+}
+
+export function hasVialHidCollection(device: HIDDevice): boolean {
+  return device.collections.some(
+    (c) => c.usagePage === VIAL_HID_USAGE_PAGE && c.usage === VIAL_HID_USAGE,
+  );
+}
+
+export function inferKeyboardHeuristic(
+  device: HIDDevice,
+  manifest?: FirmwareManifest | null,
+): ConnectedKeyboard {
+  const productName = device.productName || 'Unknown USB Keyboard';
+  const lower = productName.toLowerCase();
+
+  let model = 'unknown';
+  if (manifest) {
+    for (const entry of Object.values(manifest.keyboards)) {
+      const matched = entry.productMatch.some((pattern) =>
+        lower.includes(pattern.toLowerCase()),
+      );
+      if (matched || lower.includes(entry.id.toLowerCase())) {
+        model = entry.id;
+        break;
+      }
+    }
+  } else if (lower.includes('sofle')) {
+    model = 'sofle';
+  }
+
+  let branch: FirmwareBranchId = 'unknown';
+  if (lower.includes('vial') || hasVialHidCollection(device)) {
+    branch = lower.includes('vial') ? 'zmk-vial' : branch;
+  }
+  if (branch === 'unknown' && lower.includes('dya')) {
+    branch = 'dya';
+  }
+  if (branch === 'unknown' && (model !== 'unknown' || lower.includes('keebnerd'))) {
+    branch = 'zmk-studio';
+  }
+
+  return {
+    id: `${device.vendorId.toString(16)}:${device.productId.toString(16)}:${productName}`,
+    model,
+    variant: 'oled',
+    branch,
+    version: '0.0.0',
+    splitRole: model === 'sofle' ? 'left_central' : 'single',
+    bootloaderCaps: { serialDfu: true, uf2: true },
+    productName,
+    vendorId: device.vendorId,
+    productId: device.productId,
+    identifiedBy: 'heuristic',
+    supportsSoftwareDfu: false,
+    hidDevice: device,
+  };
+}
+
+async function sendAndAwaitResponse(
+  device: HIDDevice,
+  packet: Uint8Array<ArrayBuffer>,
+  expectedOpcode: number,
+  timeoutMs = 1500,
+): Promise<Uint8Array> {
+  if (!device.opened) {
+    await device.open();
+  }
+
+  return new Promise<Uint8Array>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      device.removeEventListener('inputreport', onReport);
+      reject(new Error(`WebHID response timeout (expected 0x${expectedOpcode.toString(16)})`));
+    }, timeoutMs);
+
+    const onReport = (event: HIDInputReportEvent) => {
+      const bytes = new Uint8Array(
+        event.data.buffer,
+        event.data.byteOffset,
+        event.data.byteLength,
+      );
+      if (bytes[0] === expectedOpcode) {
+        window.clearTimeout(timer);
+        device.removeEventListener('inputreport', onReport);
+        resolve(bytes);
+      }
+    };
+
+    device.addEventListener('inputreport', onReport);
+    device.sendReport(0, packet).catch((err) => {
+      window.clearTimeout(timer);
+      device.removeEventListener('inputreport', onReport);
+      reject(err);
+    });
+  });
+}
+
+export class ControlHidClient {
+  private getHid(): HID {
+    if (typeof navigator === 'undefined' || !navigator.hid) {
+      throw new Error('当前浏览器不支持 WebHID API，请使用桌面版 Chrome 或 Edge。');
+    }
+    return navigator.hid;
+  }
+
+  async requestAndIdentify(manifest?: FirmwareManifest | null): Promise<ConnectedKeyboard | null> {
+    const hid = this.getHid();
+    const devices = await hid.requestDevice({ filters: [] });
+    if (!devices.length) return null;
+
+    // Prefer the sub-device exposing our unified 0xFF69 control interface
+    const controlDev = devices.find(hasControlHidCollection);
+    const chosen = controlDev ?? devices[0];
+    return this.identifyDevice(chosen, manifest);
+  }
+
+  async reconnectKnown(manifest?: FirmwareManifest | null): Promise<ConnectedKeyboard | null> {
+    if (typeof navigator === 'undefined' || !navigator.hid) {
+      return null;
+    }
+    const devices = await navigator.hid.getDevices();
+    if (!devices.length) return null;
+
+    const controlDev = devices.find(hasControlHidCollection);
+    const chosen = controlDev ?? devices[0];
+    return this.identifyDevice(chosen, manifest);
+  }
+
+  async identifyDevice(
+    device: HIDDevice,
+    manifest?: FirmwareManifest | null,
+  ): Promise<ConnectedKeyboard> {
+    if (hasControlHidCollection(device)) {
+      const rsp = await sendAndAwaitResponse(
+        device,
+        encodeCommandPacket(CMD_GET_INFO),
+        RSP_INFO,
+      );
+      const info = parseControlInfoPacket(rsp);
+      return {
+        id: `${device.vendorId.toString(16)}:${device.productId.toString(16)}:${info.model}:${info.branch}`,
+        model: info.model,
+        variant: info.variant,
+        branch: info.branch,
+        version: info.version,
+        splitRole: info.splitRole,
+        bootloaderCaps: info.bootloaderCaps,
+        productName: device.productName || info.model,
+        vendorId: device.vendorId,
+        productId: device.productId,
+        identifiedBy: 'control-hid',
+        supportsSoftwareDfu: true,
+        hidDevice: device,
+      };
+    }
+
+    return inferKeyboardHeuristic(device, manifest);
+  }
+
+  async enterBootloader(keyboard: ConnectedKeyboard, mode: DfuBootMode = 'auto'): Promise<void> {
+    const device = keyboard.hidDevice;
+    if (!device || !keyboard.supportsSoftwareDfu) {
+      throw new Error('当前固件未集成 zmk-control-hid，请手动双击键盘 Reset 键进入 Bootloader。');
+    }
+
+    const modeArg = mode === 'serial-only' ? 0x02 : mode === 'uf2' ? 0x01 : 0x00;
+    await sendAndAwaitResponse(
+      device,
+      encodeCommandPacket(CMD_ENTER_DFU, [modeArg]),
+      RSP_DFU_ACK,
+      1500,
+    );
+
+    try {
+      await device.close();
+    } catch {
+      // Device will disconnect immediately as it resets into bootloader.
+    }
+  }
+
+  async releaseDevice(keyboard: ConnectedKeyboard | null): Promise<void> {
+    if (keyboard?.hidDevice?.opened) {
+      try {
+        await keyboard.hidDevice.close();
+      } catch {
+        // Ignore close errors if device already disconnected.
+      }
+    }
+  }
+}

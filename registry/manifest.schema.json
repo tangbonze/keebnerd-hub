@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KeebForgeFirmwareManifest",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "keyboards"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "corsProxyBaseUrl": { "type": "string" },
+    "keyboards": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "displayName", "repo", "mcu", "layoutType", "variants", "branches"],
+        "properties": {
+          "id": { "type": "string" },
+          "displayName": { "type": "string" },
+          "repo": { "type": "string" },
+          "mcu": { "type": "string", "enum": ["nrf52840", "rp2040"] },
+          "layoutType": { "type": "string", "enum": ["single", "split"] },
+          "productMatch": { "type": "array", "items": { "type": "string" } },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label"],
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" }
+              }
+            }
+          },
+          "branches": { "type": "object" }
+        }
+      }
+    }
+  }
+}

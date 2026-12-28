@@ -1,0 +1,132 @@
+import type {
+  BranchManifestEntry,
+  FirmwareArtifact,
+  FirmwareManifest,
+  KeyboardManifestEntry,
+} from '../../types/keyboard';
+
+export function compareSemver(a: string, b: string): number {
+  const parse = (v: string) =>
+    v
+      .replace(/^v/i, '')
+      .split('.')
+      .slice(0, 3)
+      .map((n) => Number.parseInt(n, 10) || 0);
+  const pa = parse(a);
+  const pb = parse(b);
+  for (let i = 0; i < 3; i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+export function resolveProxiedUrl(rawUrl: string, corsProxyBaseUrl?: string): string {
+  if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
+    return rawUrl;
+  }
+
+  if (typeof window !== 'undefined' && rawUrl.startsWith(window.location.origin)) {
+    return rawUrl;
+  }
+
+  if (rawUrl.startsWith('https://raw.githubusercontent.com/')) {
+    return rawUrl;
+  }
+
+  const proxy = (corsProxyBaseUrl || '').trim();
+  if (!proxy) {
+    return rawUrl;
+  }
+
+  const sep = proxy.includes('?') ? '&' : '?';
+  return `${proxy}${sep}url=${encodeURIComponent(rawUrl)}`;
+}
+
+export async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export class FirmwareService {
+  private manifestUrl: string;
+
+  constructor(manifestUrl = './manifest.json') {
+    this.manifestUrl = manifestUrl;
+  }
+
+  async loadManifest(): Promise<FirmwareManifest> {
+    const res = await fetch(this.manifestUrl, { cache: 'no-cache' });
+    if (!res.ok) {
+      throw new Error(`无法加载固件清单 (${res.status})`);
+    }
+    return (await res.json()) as FirmwareManifest;
+  }
+
+  findKeyboard(manifest: FirmwareManifest, model: string): KeyboardManifestEntry | null {
+    if (manifest.keyboards[model]) {
+      return manifest.keyboards[model];
+    }
+    const lower = model.toLowerCase();
+    return (
+      Object.values(manifest.keyboards).find(
+        (kb) =>
+          kb.id.toLowerCase() === lower ||
+          kb.productMatch.some((p) => lower.includes(p.toLowerCase())),
+      ) ?? null
+    );
+  }
+
+  selectArtifact(
+    branch: BranchManifestEntry,
+    role: FirmwareArtifact['role'],
+    variant: string,
+    preferredFormat: FirmwareArtifact['format'] = 'nrf52-dfu-zip',
+  ): FirmwareArtifact | null {
+    const candidates = branch.artifacts.filter(
+      (a) => a.role === role && (a.variant === 'all' || a.variant === variant),
+    );
+    if (!candidates.length) return null;
+
+    return (
+      candidates.find((a) => a.format === preferredFormat) ??
+      candidates.find((a) => a.format === 'uf2') ??
+      candidates[0]
+    );
+  }
+
+  async downloadAndVerify(
+    artifact: FirmwareArtifact,
+    corsProxyBaseUrl?: string,
+  ): Promise<ArrayBuffer> {
+    const url = resolveProxiedUrl(artifact.url, corsProxyBaseUrl);
+    let res: Response;
+    try {
+      res = await fetch(url);
+    } catch (err) {
+      throw new Error(
+        `拉取固件失败（若直接请求 GitHub Releases，请配置 Cloudflare Worker CORS 代理）：${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
+    }
+
+    if (!res.ok) {
+      throw new Error(`固件下载失败: HTTP ${res.status}`);
+    }
+
+    const buffer = await res.arrayBuffer();
+    if (artifact.sha256) {
+      const actual = await sha256Hex(buffer);
+      if (actual.toLowerCase() !== artifact.sha256.toLowerCase()) {
+        throw new Error(
+          `SHA-256 校验失败：期望 ${artifact.sha256.slice(0, 12)}...，实际 ${actual.slice(0, 12)}...`,
+        );
+      }
+    }
+
+    return buffer;
+  }
+}

@@ -1,0 +1,164 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  CMD_ENTER_DFU,
+  CMD_GET_INFO,
+  CONTROL_HID_USAGE,
+  CONTROL_HID_USAGE_PAGE,
+  ControlHidClient,
+  RSP_DFU_ACK,
+  RSP_INFO,
+  VIAL_HID_USAGE,
+  VIAL_HID_USAGE_PAGE,
+  encodeCommandPacket,
+  inferKeyboardHeuristic,
+  parseControlInfoPacket,
+} from './ControlHidClient';
+
+function buildInfoPacket(opts: {
+  branch: number;
+  role: number;
+  caps: number;
+  major: number;
+  minor: number;
+  patch: number;
+  model: string;
+  variant: string;
+}): Uint8Array {
+  const buf = new Uint8Array(32);
+  buf[0] = RSP_INFO;
+  buf[1] = 0x01;
+  buf[2] = opts.branch;
+  buf[3] = opts.role;
+  buf[4] = opts.caps;
+  buf[5] = opts.major;
+  buf[6] = opts.minor;
+  buf[7] = opts.patch;
+  const enc = new TextEncoder();
+  buf.set(enc.encode(opts.model).subarray(0, 12), 8);
+  buf.set(enc.encode(opts.variant).subarray(0, 8), 20);
+  return buf;
+}
+
+describe('ControlHidClient', () => {
+  it('parses RSP_INFO packets across all three branches', () => {
+    const vial = parseControlInfoPacket(
+      buildInfoPacket({
+        branch: 1,
+        role: 1,
+        caps: 0x03,
+        major: 1,
+        minor: 2,
+        patch: 3,
+        model: 'sofle',
+        variant: 'oled',
+      }),
+    );
+    expect(vial).toEqual({
+      protocolVersion: 1,
+      branch: 'zmk-vial',
+      splitRole: 'left_central',
+      bootloaderCaps: { serialDfu: true, uf2: true },
+      version: '1.2.3',
+      model: 'sofle',
+      variant: 'oled',
+    });
+
+    const dya = parseControlInfoPacket(
+      buildInfoPacket({
+        branch: 3,
+        role: 1,
+        caps: 0x02,
+        major: 2,
+        minor: 0,
+        patch: 1,
+        model: 'sofle',
+        variant: 'niceview',
+      }),
+    );
+    expect(dya.branch).toBe('dya');
+    expect(dya.variant).toBe('niceview');
+    expect(dya.bootloaderCaps).toEqual({ serialDfu: false, uf2: true });
+  });
+
+  it('throws on invalid RSP_INFO opcode', () => {
+    expect(() => parseControlInfoPacket(new Uint8Array(32))).toThrow();
+  });
+
+  it('infers branch heuristically when 0xFF69 is absent', () => {
+    const vialDevice = {
+      vendorId: 0x1d50,
+      productId: 0x615e,
+      productName: 'Sofle Vial',
+      opened: false,
+      collections: [{ usagePage: VIAL_HID_USAGE_PAGE, usage: VIAL_HID_USAGE }],
+    } as unknown as HIDDevice;
+
+    const res = inferKeyboardHeuristic(vialDevice, null);
+    expect(res.model).toBe('sofle');
+    expect(res.branch).toBe('zmk-vial');
+    expect(res.identifiedBy).toBe('heuristic');
+    expect(res.supportsSoftwareDfu).toBe(false);
+  });
+
+  it('performs WebHID handshake and triggers software DFU reboot', async () => {
+    const listeners = new Map<string, Set<(ev: Event) => void>>();
+    const sentCommands: number[] = [];
+
+    let isOpened = false;
+    const mockDevice = {
+      vendorId: 0x1209,
+      productId: 0x0001,
+      productName: 'Sofle by Keebnerd',
+      get opened() {
+        return isOpened;
+      },
+      collections: [{ usagePage: CONTROL_HID_USAGE_PAGE, usage: CONTROL_HID_USAGE }],
+      open: vi.fn(async () => {
+        isOpened = true;
+      }),
+      close: vi.fn(async () => {
+        isOpened = false;
+      }),
+      addEventListener: vi.fn((type: string, cb: (ev: Event) => void) => {
+        if (!listeners.has(type)) listeners.set(type, new Set());
+        listeners.get(type)!.add(cb);
+      }),
+      removeEventListener: vi.fn((type: string, cb: (ev: Event) => void) => {
+        listeners.get(type)?.delete(cb);
+      }),
+      sendReport: vi.fn(async (_reportId: number, data: BufferSource) => {
+        const bytes = new Uint8Array(data as ArrayBuffer);
+        sentCommands.push(bytes[0]);
+        const rsp =
+          bytes[0] === CMD_GET_INFO
+            ? buildInfoPacket({
+                branch: 2,
+                role: 1,
+                caps: 0x03,
+                major: 1,
+                minor: 0,
+                patch: 4,
+                model: 'sofle',
+                variant: 'oled',
+              })
+            : new Uint8Array([RSP_DFU_ACK, 0x00, bytes[1]]);
+
+        queueMicrotask(() => {
+          const ev = { data: new DataView(rsp.buffer) } as unknown as Event;
+          listeners.get('inputreport')?.forEach((cb) => cb(ev));
+        });
+      }),
+    } as unknown as HIDDevice;
+
+    const client = new ControlHidClient();
+    const kb = await client.identifyDevice(mockDevice);
+    expect(kb.identifiedBy).toBe('control-hid');
+    expect(kb.branch).toBe('zmk-studio');
+    expect(kb.version).toBe('1.0.4');
+    expect(kb.supportsSoftwareDfu).toBe(true);
+
+    await client.enterBootloader(kb, 'serial-only');
+    expect(sentCommands).toEqual([CMD_GET_INFO, CMD_ENTER_DFU]);
+    expect(encodeCommandPacket(CMD_ENTER_DFU, [0x02])[1]).toBe(0x02);
+  });
+});

@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --kf-bg: #0b0e14;
+  --kf-surface: #131823;
+  --kf-surface-2: #19202e;
+  --kf-border: #252e42;
+  --kf-text: #eef2ff;
+  --kf-text-muted: #8b98b5;
+  --kf-accent: #4f8cff;
+  --kf-accent-hover: #3b7bff;
+  --kf-success: #22c55e;
+  --kf-warning: #f59e0b;
+  --kf-danger: #ef4444;
+  --kf-badge-vial: #8b5cf6;
+  --kf-badge-studio: #0ea5e9;
+  --kf-badge-dya: #10b981;
+}
+
+[data-theme="light"] {
+  --kf-bg: #f3f6fb;
+  --kf-surface: #ffffff;
+  --kf-surface-2: #eef2f8;
+  --kf-border: #d7dfec;
+  --kf-text: #0f172a;
+  --kf-text-muted: #52607a;
+  --kf-accent: #2563eb;
+  --kf-accent-hover: #1d4ed8;
+  --kf-success: #16a34a;
+  --kf-warning: #d97706;
+  --kf-danger: #dc2626;
+  --kf-badge-vial: #7c3aed;
+  --kf-badge-studio: #0284c7;
+  --kf-badge-dya: #059669;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--kf-bg);
+  color: var(--kf-text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

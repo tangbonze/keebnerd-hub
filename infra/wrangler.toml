@@ -1,0 +1,6 @@
+name = "keebforge-cors-proxy"
+main = "cf-worker-cors-proxy.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_OWNERS = "tangbonze"

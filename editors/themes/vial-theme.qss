@@ -1,0 +1,53 @@
+/* Qt QSS theme harmonized with KeebForge Hub Dark Mode for tangbonze/vial-web */
+QMainWindow, QWidget, QDialog {
+    background-color: #0b0e14;
+    color: #eef2ff;
+}
+
+QTabWidget::pane {
+    border: 1px solid #252e42;
+    background-color: #131823;
+    border-radius: 6px;
+}
+
+QTabBar::tab {
+    background-color: #131823;
+    color: #8b98b5;
+    padding: 7px 14px;
+    border: 1px solid #252e42;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+}
+
+QTabBar::tab:selected {
+    background-color: #19202e;
+    color: #eef2ff;
+    border-bottom: 2px solid #4f8cff;
+}
+
+QPushButton {
+    background-color: #19202e;
+    color: #eef2ff;
+    border: 1px solid #252e42;
+    border-radius: 6px;
+    padding: 5px 12px;
+}
+
+QPushButton:hover {
+    border-color: #4f8cff;
+    background-color: #1f283a;
+}
+
+QPushButton:pressed {
+    background-color: #4f8cff;
+    color: #ffffff;
+}
+
+QComboBox, QLineEdit, QSpinBox {
+    background-color: #131823;
+    color: #eef2ff;
+    border: 1px solid #252e42;
+    border-radius: 5px;
+    padding: 4px 8px;
+}

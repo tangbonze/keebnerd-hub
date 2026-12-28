@@ -1,0 +1,43 @@
+# 可合入 tangbonze/zmk-config-sofle 各分支的 CI 增强片段：
+# 在产出 .uf2 的同时生成 Adafruit nRF52 WebSerial DFU 所需的 .zip 包，并支持发布 GitHub Release。
+
+name: Generate nRF52 DFU ZIP & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag, e.g. v1.0.0"
+        required: true
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Install adafruit-nrfutil
+        run: python3 -m pip install --user adafruit-nrfutil
+
+      # 在每个 build matrix 目录（含 zephyr/zephyr.hex 与 zephyr/zmk.uf2）中执行：
+      - name: Convert zephyr.hex to DFU .zip
+        run: |
+          mkdir -p release-assets
+          for dir in build/*; do
+            name=$(basename "$dir")
+            if [ -f "$dir/zephyr/zmk.uf2" ]; then
+              cp "$dir/zephyr/zmk.uf2" "release-assets/${name}.uf2"
+            fi
+            if [ -f "$dir/zephyr/zephyr.hex" ] && [ "$name" != "settings_reset" ]; then
+              ~/.local/bin/adafruit-nrfutil dfu genpkg \
+                --dev-type 0x0052 \
+                --application "$dir/zephyr/zephyr.hex" \
+                "release-assets/${name}.zip"
+            fi
+          done
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          files: release-assets/*
