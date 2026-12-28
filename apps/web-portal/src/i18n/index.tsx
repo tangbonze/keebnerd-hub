@@ -224,10 +224,18 @@ const EN_MESSAGES = {
     enteringDfu: 'Sending 0xFF69 Raw HID bootloader command to enter DFU...',
     fallbackDownload: (name: string, detail: string) =>
       `Downloaded ${name} (${detail}). Drag and drop the file into the NICENANO / RPI-RP2 drive.`,
+    branchBadges: {
+      'zmk-vial': 'Vial Client Ready',
+      'zmk-studio': 'Official ZMK',
+      dya: 'Feature-Rich',
+    } as Record<string, string>,
     branchDescriptions: {
-      'zmk-vial': 'Live keymap, Macros, Tap Dance & Combos via Vial (WebHID + BLE)',
-      'zmk-studio': 'Official ZMK v0.3.0 with unlocked ZMK Studio (WebSerial)',
-      dya: 'cormoran main+dya stack with runtime encoders, macros & combos',
+      'zmk-vial':
+        'Compatible with Vial desktop/web client and KeebNERD Hub. Supports live Macros, Tap Dance, Combos, and Key Overrides.',
+      'zmk-studio':
+        'Official ZMK runtime keymap solution — clean, stable, and lightweight for standard keymap and layer editing.',
+      dya:
+        'Feature-rich enhanced DYA Studio firmware: adds browser-side Macros, Combos, Tap Dance, encoder mapping, BLE profiles, and OS auto-layer detection.',
     } as Record<string, string>,
     wizard: {
       steps: [
@@ -541,10 +549,18 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     enteringDfu: '正在通过 0xFF69 Raw HID 指令触发键盘进入 DFU Bootloader...',
     fallbackDownload: (name: string, detail: string) =>
       `已下载 ${name}（${detail}）。请将该文件拖入 NICENANO / RPI-RP2 盘符。`,
+    branchBadges: {
+      'zmk-vial': '支持 Vial 客户端',
+      'zmk-studio': 'ZMK 官方方案',
+      dya: '功能更丰富',
+    },
     branchDescriptions: {
-      'zmk-vial': '支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）',
-      'zmk-studio': '官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）',
-      dya: 'cormoran main+dya 增强栈，支持编码器/宏/组合键/诊断实时调校',
+      'zmk-vial':
+        '可使用 Vial 桌面/网页客户端改键，也可在本工具内直接编辑；支持宏（Macros）、Tap Dance 连击、组合键（Combos）与 Key Overrides。',
+      'zmk-studio':
+        'ZMK 官方在线改键解决方案，基于官方稳定主线构建，架构精简可靠，适合仅需标准按键与层级配置的用户。',
+      dya:
+        'DYA Studio 增强分支，功能更丰富：除基础改键外，还支持网页端实时宏、组合键、Tap Dance 连击、编码器映射、蓝牙档案管理与主机系统识别。',
     },
     wizard: {
       steps: [

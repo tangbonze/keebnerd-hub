@@ -185,6 +185,56 @@ export function FirmwareWorkspace({
     dongle: 'Dongle',
   };
 
+  function renderBranchGrid() {
+    return (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {branchList.map((b) => {
+          const active = selectedBranch?.id === b.id;
+          const badge = t.firmware.branchBadges[b.id];
+          const desc = t.firmware.branchDescriptions[b.id] ?? b.description;
+          return (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => setSelectedBranchId(b.id)}
+              className="flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left transition"
+              style={{
+                backgroundColor: active ? 'var(--kn-surface-2)' : 'transparent',
+                borderColor: active ? 'var(--kn-accent)' : 'var(--kn-border)',
+              }}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold">{b.displayName}</span>
+                  <span className="font-mono text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
+                    {b.tagName ?? b.gitBranch}
+                  </span>
+                </div>
+                {badge && (
+                  <span
+                    className="mt-1.5 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-medium"
+                    style={{
+                      backgroundColor: active ? 'var(--kn-accent)' : 'var(--kn-surface-2)',
+                      color: active ? 'var(--kn-accent-fg)' : 'var(--kn-accent)',
+                    }}
+                  >
+                    {badge}
+                  </span>
+                )}
+                <p
+                  className="mt-2 text-[11px] leading-relaxed"
+                  style={{ color: 'var(--kn-text-muted)' }}
+                >
+                  {desc}
+                </p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   async function deliverBuffer(
     buffer: ArrayBuffer,
     filename: string,
@@ -610,37 +660,7 @@ export function FirmwareWorkspace({
                 </div>
 
                 {/* Branch Picker */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {branchList.map((b) => {
-                    const active = selectedBranch?.id === b.id;
-                    const desc = t.firmware.branchDescriptions[b.id] ?? b.description;
-                    return (
-                      <button
-                        key={b.id}
-                        type="button"
-                        onClick={() => setSelectedBranchId(b.id)}
-                        className="cursor-pointer rounded-xl border p-3.5 text-left transition"
-                        style={{
-                          backgroundColor: active ? 'var(--kn-surface-2)' : 'transparent',
-                          borderColor: active ? 'var(--kn-accent)' : 'var(--kn-border)',
-                        }}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold">{b.displayName}</span>
-                          <span className="font-mono text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
-                            {b.tagName ?? b.gitBranch}
-                          </span>
-                        </div>
-                        <p
-                          className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed"
-                          style={{ color: 'var(--kn-text-muted)' }}
-                        >
-                          {desc}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+                {renderBranchGrid()}
 
                 {isCrossBranch && (
                   <div
@@ -1335,37 +1355,7 @@ export function FirmwareWorkspace({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {branchList.map((b) => {
-                    const active = selectedBranch?.id === b.id;
-                    const desc = t.firmware.branchDescriptions[b.id] ?? b.description;
-                    return (
-                      <button
-                        key={b.id}
-                        type="button"
-                        onClick={() => setSelectedBranchId(b.id)}
-                        className="cursor-pointer rounded-xl border p-3.5 text-left transition"
-                        style={{
-                          backgroundColor: active ? 'var(--kn-surface-2)' : 'transparent',
-                          borderColor: active ? 'var(--kn-accent)' : 'var(--kn-border)',
-                        }}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold">{b.displayName}</span>
-                          <span className="font-mono text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
-                            {b.tagName ?? b.gitBranch}
-                          </span>
-                        </div>
-                        <p
-                          className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed"
-                          style={{ color: 'var(--kn-text-muted)' }}
-                        >
-                          {desc}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+                {renderBranchGrid()}
 
                 <div
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs"
