@@ -30,7 +30,10 @@ if (
   [ -d "$TMP_DIR/zmk-studio" ] || git clone --depth 1 https://github.com/zmkfirmware/zmk-studio.git "$TMP_DIR/zmk-studio"
   cd "$TMP_DIR/zmk-studio"
   npm ci
-  npm run generate-data || true
+  if ! npm run generate-data; then
+    mkdir -p src/data
+    echo '{"assets":[]}' > src/data/release-data.json
+  fi
   npx vite build --base=./
   rm -rf "$PUBLIC_EDITORS/zmk-studio"
   cp -R dist "$PUBLIC_EDITORS/zmk-studio"

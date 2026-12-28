@@ -44,6 +44,8 @@ jobs:
 
       - name: Bundle unified-theme sub-editors
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.bundle_editors != false }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/build-editors.sh
 
       - name: Build web-portal for GitHub Pages
