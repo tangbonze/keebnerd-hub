@@ -251,6 +251,48 @@ const EN_MESSAGES = {
       flashSuccessDesc:
         'Wait ~2s or reconnect USB for KeebNERD Hub to automatically identify the updated firmware. For split keyboards, repeat for the other half if needed.',
       flashAnother: 'Flash Another Half',
+      modeGuided: 'Guided Split Update (Right → Left · No Reset)',
+      modeSingle: 'Single Half / Reset Recovery',
+      guidedSteps: [
+        '1. Target Branch',
+        '2. Right Half (Key)',
+        '3. Left Half (Auto DFU)',
+        '4. Complete',
+      ],
+      guidedStep1Desc:
+        'Connect your Left half first so KeebNERD Hub can auto-detect your model & current branch, then choose the target firmware below.',
+      detectedHardware: (model: string, branch: string, version: string) =>
+        `Detected: ${model} · ${branch} · v${version}`,
+      awaitingLeftDetect: 'Plug in Left half USB (optional) or choose your model & variant manually.',
+      pairedArtifactsLabel: 'Matched Firmware Pair',
+      guidedStep2Title: 'Step 2 · Flash Right Peripheral First (Zero Reset Button Needed)',
+      guidedStep2WhyOrder:
+        'Why Right first? Because your halves are currently paired wirelessly—we use the Right Bootloader key before updating Left.',
+      guidedStep2Checklist: [
+        'Keep the Left half powered ON (battery switch on), unplug USB from Left and plug the USB cable into the Right half.',
+        'Hold both inner thumb layer keys (LWR + RSE) together, then tap the outermost Right thumb key (BOOT).',
+        'Wait for the breathing LED / NICENANO drive, then click Flash Right Half below.',
+      ],
+      visualKeyLegendHold: 'Hold together: LWR (#53) + RSE (#56)',
+      visualKeyLegendTap: 'Tap: Right BOOT (#59)',
+      flashRightBtn: 'Flash Right Half',
+      skipRightBtn: 'Skip Right',
+      resetFallbackToggle: 'Halves disconnected or key didn’t work? Show Reset fallback',
+      resetFallbackHint:
+        'Quickly double-tap the physical Reset button on the Right PCB (or short RST + GND twice within 0.5s) while USB is plugged into the Right half.',
+      guidedStep3Title: 'Step 3 · Move USB Back to Left Central (Auto 0xFF69 DFU)',
+      guidedStep3Desc:
+        'Unplug USB from Right and plug it back into the Left half. KeebNERD Hub will detect 0xFF69 automatically and enter DFU for you.',
+      leftReadyBadge: 'Left Central Connected (0xFF69 Auto DFU Ready)',
+      leftWaitingBadge: 'Waiting for Left Central USB reconnection (or click Flash if already in DFU)...',
+      flashLeftAutoBtn: 'Auto Enter DFU & Flash Left Half',
+      flashLeftDirectBtn: 'Flash Left Half',
+      guidedDoneTitle: 'Both Halves Updated Successfully!',
+      guidedDoneDesc:
+        'Your Sofle split keyboard is now running the updated firmware on both halves. Reconnect USB to Left to start using or remapping keys.',
+      rightFlashedTag: 'Right Half Flashed',
+      leftFlashedTag: 'Left Half Flashed',
+      restartWizardBtn: 'Run Another Update',
     },
   },
   settings: {
@@ -497,6 +539,48 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
       flashSuccessDesc:
         '等待约 2 秒或重新插拔 USB，KeebNERD Hub 将自动重新识别新固件；分体键盘如尚未刷另一半，可点击下方继续刷下一半。',
       flashAnother: '继续刷另一半',
+      modeGuided: '双边引导升级（先右手后左手 · 免按 Reset）',
+      modeSingle: '单刷半边 / settings_reset 恢复',
+      guidedSteps: [
+        '1. 选择目标分支',
+        '2. 先刷右手（按键进 DFU）',
+        '3. 再刷左手（自动进 DFU）',
+        '4. 升级完成',
+      ],
+      guidedStep1Desc:
+        '建议先插左手 USB 让网页自动识别型号与当前分支，然后在下方确认要升级的目标分支与硬件配置。',
+      detectedHardware: (model: string, branch: string, version: string) =>
+        `已识别设备：${model} · ${branch} · v${version}`,
+      awaitingLeftDetect: '可先插左手 USB 自动识别，或直接在下方手动选择型号与屏幕配置。',
+      pairedArtifactsLabel: '已匹配双边固件',
+      guidedStep2Title: '第 2 步 · 先刷右手副手（无需按物理 Reset）',
+      guidedStep2WhyOrder:
+        '为什么要先刷右手？因为此时左右手仍无线联通，可直接通过右手按键触发仅右手进 DFU，无需拆底壳。',
+      guidedStep2Checklist: [
+        '保持左手电池开机不断电，拔下左手 USB 线并插到右手上。',
+        '用大拇指同时按住左右内侧切层键（LWR + RSE），再点按右手最外侧拇指键（BOOT）。',
+        '看到呼吸灯亮起或出现 NICENANO 盘符后，点击下方「烧录右手固件」。',
+      ],
+      visualKeyLegendHold: '同时按住切层：LWR (#53) + RSE (#56)',
+      visualKeyLegendTap: '点按：右手 BOOT (#59)',
+      flashRightBtn: '烧录右手固件',
+      skipRightBtn: '跳过右手',
+      resetFallbackToggle: '左右手未配对或按键无效？点此查看 Reset 应急方案',
+      resetFallbackHint:
+        '确保 USB 线插在右手上后，快速连续双击右手 PCB 上的物理 Reset 按钮（或 0.5 秒内短接两次 RST 与 GND）。',
+      guidedStep3Title: '第 3 步 · 改插左手主机（0xFF69 自动进 DFU）',
+      guidedStep3Desc:
+        '将 USB 数据线从右手拔下并插回左手。KeebNERD Hub 会自动识别 0xFF69 通道并帮你自动进入 DFU，全程不用碰键盘按键。',
+      leftReadyBadge: '已识别到左手主机（0xFF69 自动进 DFU 就绪）',
+      leftWaitingBadge: '等待左手 USB 插回识别（若左手已手动进 DFU 也可直接点烧录）...',
+      flashLeftAutoBtn: '自动进 DFU 并烧录左手',
+      flashLeftDirectBtn: '烧录左手固件',
+      guidedDoneTitle: '左右双边固件全部更新完成！',
+      guidedDoneDesc:
+        '左右手现已同步升级为目标固件。保持左手插线或开启无线即可立即使用，并可在「键位布局」继续改键。',
+      rightFlashedTag: '右手副手已完成',
+      leftFlashedTag: '左手主机已完成',
+      restartWizardBtn: '再刷一次 / 切换其他分支',
     },
   },
   settings: {
