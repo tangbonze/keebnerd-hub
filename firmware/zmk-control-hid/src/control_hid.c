@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 KeebForge Hub Contributors
+ * Copyright (c) 2026 KeebNERD Hub Contributors
  * SPDX-License-Identifier: MIT
  *
  * Unified USB Raw HID identity + software DFU control module for ZMK.
@@ -15,13 +15,10 @@
 #include <zephyr/sys/reboot.h>
 #include <zephyr/usb/usb_device.h>
 #include <zephyr/usb/class/usb_hid.h>
+#include <dt-bindings/zmk/reset.h>
 
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 #include <zephyr/retention/bootmode.h>
-#endif
-
-#if IS_ENABLED(CONFIG_SOC_SERIES_NRF52X)
-#include <hal/nrf_power.h>
 #endif
 
 #include <zmk/usb.h>
@@ -39,10 +36,6 @@ BUILD_ASSERT(CONFIG_ZMK_CONTROL_HID_REPORT_SIZE <= CONFIG_HID_INTERRUPT_EP_MPS,
 #define HID_REPORT_TYPE_OUTPUT 0x0200
 
 #define CONTROL_PROTO_VERSION 0x01
-
-/* Adafruit nRF52 Bootloader GPREGRET magic constants */
-#define DFU_MAGIC_SERIAL_ONLY_RESET 0x4E
-#define DFU_MAGIC_UF2_RESET 0x57
 
 enum control_cmd {
     CMD_GET_INFO = 0x01,
@@ -116,29 +109,14 @@ static K_WORK_DEFINE(tx_work, tx_work_handler);
 
 static void dfu_reboot_handler(struct k_work *work) {
     ARG_UNUSED(work);
-
-#if IS_ENABLED(CONFIG_SOC_SERIES_NRF52X)
-    uint8_t magic = (pending_dfu_mode == DFU_MODE_SERIAL_ONLY)
-                        ? DFU_MAGIC_SERIAL_ONLY_RESET
-                        : DFU_MAGIC_UF2_RESET;
+    ARG_UNUSED(pending_dfu_mode);
 
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-    if (pending_dfu_mode == DFU_MODE_SERIAL_ONLY) {
-        nrf_power_gpregret_set(NRF_POWER, 0, magic);
-    } else {
-        bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
-    }
-    sys_reboot(SYS_REBOOT_WARM);
-#else
-    nrf_power_gpregret_set(NRF_POWER, 0, magic);
-    sys_reboot(magic);
-#endif
-
-#elif IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
     bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
     sys_reboot(SYS_REBOOT_WARM);
 #else
-    sys_reboot(DFU_MAGIC_UF2_RESET);
+    /* RST_UF2 (0x57) enables both UF2 MSC and CDC Serial DFU on Adafruit nRF52 Bootloader */
+    sys_reboot(RST_UF2);
 #endif
 }
 
@@ -157,7 +135,7 @@ static void copy_padded(uint8_t *dst, size_t dst_len, const char *src) {
 }
 
 static uint8_t detect_bootloader_caps(void) {
-#if IS_ENABLED(CONFIG_SOC_SERIES_NRF52X)
+#if IS_ENABLED(CONFIG_SOC_SERIES_NRF52X) || IS_ENABLED(CONFIG_SOC_NRF52840)
     /* Bit 0: nRF52 Serial DFU, Bit 1: UF2 MSC */
     return 0x03;
 #else

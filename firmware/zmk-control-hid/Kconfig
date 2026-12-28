@@ -1,3 +1,7 @@
+config ZMK_CONTROL_HID_VARIANT
+    string "Hardware variant slug (max 8 chars, e.g. oled / niceview)"
+    default "oled"
+
 menuconfig ZMK_CONTROL_HID
     bool "USB Raw HID Device Identity & Bootloader Control"
     depends on ZMK_USB && (!ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL)
@@ -14,7 +18,7 @@ config ZMK_CONTROL_HID_DEVICE
     default "HID_1"
     help
       Must match the next free Zephyr HID_n instance. Remember to raise
-      CONFIG_USB_HID_DEVICE_COUNT accordingly (e.g. 2 for Studio/DYA, 3 for zmk-vial).
+      CONFIG_USB_HID_DEVICE_COUNT accordingly (e.g. 2 for Studio, 3 for zmk-vial/DYA).
 
 config ZMK_CONTROL_HID_USAGE_PAGE
     hex "Vendor HID Usage Page"
@@ -32,10 +36,6 @@ config ZMK_CONTROL_HID_REPORT_SIZE
 config ZMK_CONTROL_HID_MODEL
     string "Keyboard model slug (max 12 chars)"
     default "sofle"
-
-config ZMK_CONTROL_HID_VARIANT
-    string "Hardware variant slug (max 8 chars, e.g. oled / niceview)"
-    default "oled"
 
 config ZMK_CONTROL_HID_BRANCH_ID
     int "Firmware branch enum (1=zmk-vial, 2=zmk-studio, 3=dya)"

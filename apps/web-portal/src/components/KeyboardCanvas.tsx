@@ -13,15 +13,13 @@ import {
 import { SOFLE_ENCODERS, SOFLE_KEYS } from '../data/layouts/sofle';
 import { KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
 import type { UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
-import type { ConnectedKeyboard, FirmwareBranchId } from '../types/keyboard';
+import type { ConnectedKeyboard } from '../types/keyboard';
 
 interface KeyboardCanvasProps {
   keyboard: ConnectedKeyboard | null;
   keymapState: UnifiedKeymapState;
   isLiveConnected: boolean;
   isConnectingTransport: boolean;
-  previewBranch: FirmwareBranchId;
-  onSelectPreviewBranch: (branch: FirmwareBranchId) => void;
   onConnectTransport: () => void;
   onUnlock?: () => void;
   onAssignKey: (layerIndex: number, keyPosition: number, action: UnifiedKeyAction) => Promise<void>;
@@ -53,8 +51,6 @@ export function KeyboardCanvas({
   keymapState,
   isLiveConnected,
   isConnectingTransport,
-  previewBranch,
-  onSelectPreviewBranch,
   onConnectTransport,
   onUnlock,
   onAssignKey,
@@ -119,51 +115,32 @@ export function KeyboardCanvas({
           borderColor: 'var(--kn-border-subtle)',
         }}
       >
-        {/* Branch / Live Status */}
+        {/* Auto-detected Branch / Connection Status */}
         <div className="flex items-center gap-2 text-xs">
-          {keyboard ? (
+          <span
+            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1"
+            style={{
+              backgroundColor: 'var(--kn-surface)',
+              borderColor: 'var(--kn-border)',
+            }}
+          >
             <span
-              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1"
+              className="h-1.5 w-1.5 rounded-full"
               style={{
-                backgroundColor: 'var(--kn-surface)',
-                borderColor: 'var(--kn-border)',
+                backgroundColor: isLiveConnected
+                  ? 'var(--kn-success)'
+                  : keyboard
+                    ? 'var(--kn-warning)'
+                    : 'var(--kn-text-quiet)',
               }}
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  backgroundColor: isLiveConnected ? 'var(--kn-success)' : 'var(--kn-warning)',
-                }}
-              />
-              <span className="font-medium">
-                {keymapState.branch === 'unknown' ? 'Sofle' : keymapState.branch}
-              </span>
-              <span style={{ color: 'var(--kn-text-muted)' }}>
-                · {keymapState.capabilities.transportLabel}
-              </span>
+            />
+            <span className="font-medium">
+              {keyboard ? `${keyboard.model} · ${keymapState.branch}` : 'Sofle · 等待识别'}
             </span>
-          ) : (
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px]" style={{ color: 'var(--kn-text-quiet)' }}>
-                Sofle 预览分支:
-              </span>
-              {(['zmk-vial', 'zmk-studio', 'dya'] as FirmwareBranchId[]).map((b) => (
-                <button
-                  key={b}
-                  type="button"
-                  onClick={() => onSelectPreviewBranch(b)}
-                  className="cursor-pointer rounded-md border px-2 py-0.5 text-[11px] transition"
-                  style={{
-                    backgroundColor: previewBranch === b ? 'var(--kn-surface-2)' : 'transparent',
-                    borderColor: previewBranch === b ? 'var(--kn-accent)' : 'var(--kn-border)',
-                    color: previewBranch === b ? 'var(--kn-text)' : 'var(--kn-text-muted)',
-                  }}
-                >
-                  {b}
-                </button>
-              ))}
-            </div>
-          )}
+            <span style={{ color: 'var(--kn-text-muted)' }}>
+              {keyboard ? `· ${keymapState.capabilities.transportLabel}` : '· 插线自动匹配分支'}
+            </span>
+          </span>
         </div>
 
         {/* Center: Entropy-style Layer Stepper */}

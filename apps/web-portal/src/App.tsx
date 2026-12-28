@@ -387,8 +387,6 @@ export function App() {
             keymapState={currentKeymapState}
             isLiveConnected={Boolean(liveState)}
             isConnectingTransport={isConnectingTransport}
-            previewBranch={previewBranch}
-            onSelectPreviewBranch={setPreviewBranch}
             onConnectTransport={() => void handleConnectTransport()}
             onUnlock={adapterRef.current?.unlock ? () => void handleUnlock() : undefined}
             onAssignKey={handleAssignKey}
