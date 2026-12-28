@@ -293,6 +293,9 @@ const EN_MESSAGES = {
       rightFlashedTag: 'Right Half Flashed',
       leftFlashedTag: 'Left Half Flashed',
       restartWizardBtn: 'Run Another Update',
+      uf2DownloadedGuide: (name: string) =>
+        `${name} verified (SHA-256) and saved to Downloads — drag this file into the NICENANO drive in Finder (Chrome blocks direct folder write to UF2 system drives).`,
+      uf2ConfirmDraggedNext: 'Dragged into NICENANO — Next Step',
     },
   },
   settings: {
@@ -581,6 +584,9 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
       rightFlashedTag: '右手副手已完成',
       leftFlashedTag: '左手主机已完成',
       restartWizardBtn: '再刷一次 / 切换其他分支',
+      uf2DownloadedGuide: (name: string) =>
+        `已校验 SHA-256 并下载 ${name} 到“下载”文件夹 —— 请在访达中将该文件拖入 NICENANO 盘符（Chrome 安全策略限制网页直接写入包含系统文件的 U 盘目录）。`,
+      uf2ConfirmDraggedNext: '已拖入 NICENANO — 继续下一步',
     },
   },
   settings: {

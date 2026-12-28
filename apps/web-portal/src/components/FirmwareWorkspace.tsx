@@ -28,7 +28,7 @@ import type {
 import { ControlHidClient } from '../services/hid/ControlHidClient';
 import { FirmwareService, compareSemver } from '../services/github/FirmwareService';
 import { NrfSerialFlasher } from '../services/flasher/NrfSerialFlasher';
-import { Uf2Flasher } from '../services/flasher/Uf2Flasher';
+import { isUf2Buffer, Uf2Flasher } from '../services/flasher/Uf2Flasher';
 
 interface FirmwareWorkspaceProps {
   keyboard: ConnectedKeyboard | null;
@@ -155,7 +155,7 @@ export function FirmwareWorkspace({
     buffer: ArrayBuffer,
     filename: string,
     format: ArtifactFormat,
-  ): Promise<boolean> {
+  ): Promise<'direct' | 'downloaded'> {
     if (format === 'nrf52-dfu-zip') {
       setProgress({
         phase: 'awaiting-port',
@@ -164,30 +164,28 @@ export function FirmwareWorkspace({
       });
       const port = await serialFlasher.requestBootloaderPort();
       await serialFlasher.flashZip(port, buffer, setProgress);
-      return true;
+      return 'direct';
     }
 
-    try {
-      await uf2Flasher.flashToMountedDrive(buffer, filename, setProgress);
-      return true;
-    } catch (err) {
-      uf2Flasher.triggerDownloadFallback(buffer, filename);
-      setProgress({
-        phase: 'fallback-download',
-        percent: 100,
-        message: t.firmware.fallbackDownload(
-          filename,
-          err instanceof Error ? err.message : 'fallback',
-        ),
-      });
-      return false;
+    if (!isUf2Buffer(buffer)) {
+      throw new Error('Invalid UF2 firmware file / 无效的 UF2 固件文件');
     }
+
+    // Chromium blocks showDirectoryPicker() on UF2 bootloader root drives ("contains system files").
+    // Verify SHA-256 + UF2 magic header, save cleanly to Downloads, and guide drag-and-drop to NICENANO.
+    uf2Flasher.triggerDownloadFallback(buffer, filename);
+    setProgress({
+      phase: 'fallback-download',
+      percent: 100,
+      message: t.firmware.wizard.uf2DownloadedGuide(filename),
+    });
+    return 'downloaded';
   }
 
   async function flashSpecificArtifact(
     artifact: FirmwareArtifact | null,
     useSoftwareDfu: boolean,
-  ): Promise<boolean> {
+  ): Promise<'direct' | 'downloaded' | 'failed'> {
     setErrorMsg(null);
     setBusy(true);
     try {
@@ -236,34 +234,38 @@ export function FirmwareWorkspace({
         setDfuTriggeredBySoftware(true);
       }
 
-      const directOk = await deliverBuffer(buffer, filename, format);
-      if (directOk) {
+      const outcome = await deliverBuffer(buffer, filename, format);
+      if (outcome === 'direct') {
         onFlashCompleted();
       }
-      return true;
+      return outcome;
     } catch (err) {
       setProgress(null);
       setErrorMsg(err instanceof Error ? err.message : String(err));
-      return false;
+      return 'failed';
     } finally {
       setBusy(false);
     }
   }
 
   async function handleGuidedFlashRight() {
-    const ok = await flashSpecificArtifact(rightArtifact, false);
-    if (ok) {
+    const outcome = await flashSpecificArtifact(rightArtifact, false);
+    if (outcome === 'direct') {
       setRightDone(true);
       setProgress(null);
       setStep(3);
+    } else if (outcome === 'downloaded') {
+      setRightDone(true);
     }
   }
 
   async function handleGuidedFlashLeft() {
-    const ok = await flashSpecificArtifact(leftArtifact, canSoftwareDfuForLeft);
-    if (ok) {
+    const outcome = await flashSpecificArtifact(leftArtifact, canSoftwareDfuForLeft);
+    if (outcome === 'direct') {
       setLeftDone(true);
       setStep(4);
+    } else if (outcome === 'downloaded') {
+      setLeftDone(true);
     }
   }
 
@@ -815,16 +817,31 @@ export function FirmwareWorkspace({
                       {t.firmware.wizard.skipRightBtn}
                     </button>
 
-                    <button
-                      type="button"
-                      disabled={busy || !rightArtifact}
-                      onClick={() => void handleGuidedFlashRight()}
-                      className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium disabled:opacity-45"
-                      style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
-                    >
-                      <Rocket className="h-3.5 w-3.5" />
-                      <span>{busy ? t.firmware.flashing : t.firmware.wizard.flashRightBtn}</span>
-                    </button>
+                    {rightDone && progress?.phase === 'fallback-download' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProgress(null);
+                          setStep(3);
+                        }}
+                        className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium"
+                        style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
+                      >
+                        <span>{t.firmware.wizard.uf2ConfirmDraggedNext}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busy || !rightArtifact}
+                        onClick={() => void handleGuidedFlashRight()}
+                        className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium disabled:opacity-45"
+                        style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
+                      >
+                        <Rocket className="h-3.5 w-3.5" />
+                        <span>{busy ? t.firmware.flashing : t.firmware.wizard.flashRightBtn}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -917,22 +934,38 @@ export function FirmwareWorkspace({
                     <span>{t.firmware.wizard.prevStep}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    disabled={busy || !leftArtifact}
-                    onClick={() => void handleGuidedFlashLeft()}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium disabled:opacity-45"
-                    style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
-                  >
-                    <Rocket className="h-3.5 w-3.5" />
-                    <span>
-                      {busy
-                        ? t.firmware.flashing
-                        : canSoftwareDfuForLeft
-                          ? t.firmware.wizard.flashLeftAutoBtn
-                          : t.firmware.wizard.flashLeftDirectBtn}
-                    </span>
-                  </button>
+                  {leftDone && progress?.phase === 'fallback-download' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProgress(null);
+                        setStep(4);
+                        onFlashCompleted();
+                      }}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium"
+                      style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
+                    >
+                      <span>{t.firmware.wizard.uf2ConfirmDraggedNext}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy || !leftArtifact}
+                      onClick={() => void handleGuidedFlashLeft()}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium disabled:opacity-45"
+                      style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
+                    >
+                      <Rocket className="h-3.5 w-3.5" />
+                      <span>
+                        {busy
+                          ? t.firmware.flashing
+                          : canSoftwareDfuForLeft
+                            ? t.firmware.wizard.flashLeftAutoBtn
+                            : t.firmware.wizard.flashLeftDirectBtn}
+                      </span>
+                    </button>
+                  )}
                 </div>
               </div>
             )}
