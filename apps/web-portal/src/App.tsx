@@ -43,7 +43,7 @@ function buildPreviewState(branch: FirmwareBranchId, layout: KeyboardLayoutDef):
     capabilities: {
       hasEncoders: layout.hasEncoders && b !== 'zmk-studio',
       hasMacros: b === 'zmk-vial' || b === 'dya',
-      hasTapDance: b === 'zmk-vial',
+      hasTapDance: b === 'zmk-vial' || b === 'dya',
       hasCombos: b === 'zmk-vial' || b === 'dya',
       hasKeyOverrides: b === 'zmk-vial',
       hasDyaExtensions: b === 'dya',
@@ -404,7 +404,13 @@ export function App() {
             prev
               ? {
                   ...prev,
-                  tapDances: prev.tapDances.map((t) => (t.index === td.index ? td : t)),
+                  tapDances: prev.tapDances.map((t) =>
+                    t.index === td.index
+                      ? td
+                      : prev.branch === 'dya'
+                        ? { ...t, tappingTerm: td.tappingTerm }
+                        : t,
+                  ),
                 }
               : prev,
           );
@@ -415,7 +421,67 @@ export function App() {
       }
       setPreviewState((prev) => ({
         ...prev,
-        tapDances: prev.tapDances.map((t) => (t.index === td.index ? td : t)),
+        tapDances: prev.tapDances.map((t) =>
+          t.index === td.index
+            ? td
+            : prev.branch === 'dya'
+              ? { ...t, tappingTerm: td.tappingTerm }
+              : t,
+        ),
+      }));
+    },
+    [liveState],
+  );
+
+  const handleCreateTapDance = useCallback(
+    async (name: string): Promise<UnifiedTapDance | null> => {
+      setErrorBanner(null);
+      if (liveState && adapterRef.current?.createTapDance && adapterRef.current.isConnected()) {
+        try {
+          const created = await adapterRef.current.createTapDance(name);
+          setLiveState((prev) =>
+            prev ? { ...prev, tapDances: [...prev.tapDances, created] } : prev,
+          );
+          return created;
+        } catch (err) {
+          setErrorBanner(err instanceof Error ? err.message : String(err));
+          return null;
+        }
+      }
+      const nextIdx =
+        previewState.tapDances.reduce((m, t) => Math.max(m, t.index), -1) + 1;
+      const base = previewState.tapDances[0] ?? activeLayout.createPreviewTapDances()[0];
+      const created: UnifiedTapDance = {
+        ...base,
+        index: nextIdx,
+        name,
+      };
+      setPreviewState((prev) => ({
+        ...prev,
+        tapDances: [...prev.tapDances, created],
+      }));
+      return created;
+    },
+    [liveState, previewState.tapDances, activeLayout],
+  );
+
+  const handleDeleteTapDance = useCallback(
+    async (index: number) => {
+      setErrorBanner(null);
+      if (liveState && adapterRef.current?.deleteTapDance && adapterRef.current.isConnected()) {
+        try {
+          await adapterRef.current.deleteTapDance(index);
+          setLiveState((prev) =>
+            prev ? { ...prev, tapDances: prev.tapDances.filter((t) => t.index !== index) } : prev,
+          );
+        } catch (err) {
+          setErrorBanner(err instanceof Error ? err.message : String(err));
+        }
+        return;
+      }
+      setPreviewState((prev) => ({
+        ...prev,
+        tapDances: prev.tapDances.filter((t) => t.index !== index),
       }));
     },
     [liveState],
@@ -571,6 +637,8 @@ export function App() {
             isLiveConnected={Boolean(liveState)}
             onSaveMacro={handleSaveMacro}
             onSaveTapDance={handleSaveTapDance}
+            onCreateTapDance={handleCreateTapDance}
+            onDeleteTapDance={handleDeleteTapDance}
             onSaveKeyOverride={handleSaveKeyOverride}
           />
         )}

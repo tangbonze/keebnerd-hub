@@ -416,6 +416,18 @@ export function zmkBindingToAction(
   const lower = behaviorName.toLowerCase();
   const resolveLayerIdx = (idOrIdx: number) => layerIdToIndex?.get(idOrIdx) ?? idOrIdx;
 
+  if (/^(runtime[ _-]?tap[ _-]?dance|rtd)$/i.test(lower)) {
+    return (
+      BY_ID.get(`TD_${param1}`) ?? {
+        id: `TD_${param1}`,
+        label: `TD(${param1})`,
+        sublabel: `TapDns ${param1}`,
+        category: 'special',
+        qmkCode: 0x5700 | (param1 & 0xff),
+        zmk: { behaviorHint: 'runtime_tapdance', param1, param2: 0 },
+      }
+    );
+  }
   if (lower.includes('trans')) return BY_ID.get('KC_TRNS')!;
   if (lower.includes('none')) return BY_ID.get('KC_NO')!;
   if (lower.includes('boot')) return BY_ID.get('QK_BOOT')!;

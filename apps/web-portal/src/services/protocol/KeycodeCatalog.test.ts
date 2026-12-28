@@ -99,5 +99,7 @@ describe('KeycodeCatalog', () => {
     expect(formatActionLabels(none, 'zh')).toEqual({ label: '空 (None)', sublabel: '无动作' });
     expect(formatActionLabels(mo1, 'en').sublabel).toBe('Momentary');
     expect(formatActionLabels(mo1, 'zh').sublabel).toBe('按住切层');
+    expect(zmkBindingToAction('runtime_tapdance', 0, 0).id).toBe('TD_0');
+    expect(zmkBindingToAction('rtd', 2, 0).id).toBe('TD_2');
   });
 });

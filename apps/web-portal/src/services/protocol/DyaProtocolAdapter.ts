@@ -2,6 +2,7 @@ import {
   decodeDyaGetMacroResponse,
   decodeDyaListCombosResponse,
   decodeDyaListMacrosResponse,
+  decodeDyaTapDanceResponse,
   encodeDyaAppendMacroStepRequest,
   encodeDyaCreateMacroRequest,
   encodeDyaGetMacroRequest,
@@ -10,14 +11,25 @@ import {
   encodeDyaSaveMacrosRequest,
   encodeDyaSetComboRequest,
   encodeDyaSetMacroStepCountRequest,
+  encodeDyaTapDanceCreateRequest,
+  encodeDyaTapDanceDeleteRequest,
+  encodeDyaTapDanceGetGlobalRequest,
+  encodeDyaTapDanceGetRequest,
+  encodeDyaTapDanceListRequest,
+  encodeDyaTapDanceSaveRequest,
+  encodeDyaTapDanceSetIntervalRequest,
+  encodeDyaTapDanceSetRequest,
+  type DyaTapDanceBindingWire,
 } from './DyaCustomRpc';
-import { qmkCodeToAction, zmkBindingToAction } from './KeycodeCatalog';
+import { findActionById, qmkCodeToAction, zmkBindingToAction } from './KeycodeCatalog';
 import { ZmkStudioProtocolAdapter } from './ZmkStudioProtocolAdapter';
 import type {
   UnifiedCombo,
+  UnifiedKeyAction,
   UnifiedKeymapState,
   UnifiedMacro,
   UnifiedMacroStep,
+  UnifiedTapDance,
 } from './types';
 
 export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
@@ -43,6 +55,8 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
 
     const comboIdx = this.subsystemIds.get('cormoran__runtime_combo');
     const macroIdx = this.subsystemIds.get('cormoran__runtime_macro');
+    const tdIdx = this.subsystemIds.get('cormoran__runtime_tapdance');
+    const layerIdToIndex = new Map(base.layers.map((l) => [l.id, l.index]));
 
     let combos: UnifiedCombo[] = [];
     if (comboIdx !== undefined) {
@@ -108,6 +122,62 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
       (n) => n.includes('sensor') || n.includes('rotate') || n.includes('rsr'),
     );
     const hasPointing = behaviorNames.some((n) => n.includes('mouse') || n.includes('scroll'));
+    const hasTdBehavior = Array.from(this.behaviors.values()).some((b) =>
+      /^(runtime[ _-]?tap[ _-]?dance|rtd)$/i.test(b.displayName),
+    );
+
+    const noAction = findActionById('KC_NO')!;
+    const tapDanceBindingToAction = (binding: DyaTapDanceBindingWire): UnifiedKeyAction => {
+      if (!binding.behaviorId) return noAction;
+      const bName = this.behaviors.get(binding.behaviorId)?.displayName ?? 'key_press';
+      return zmkBindingToAction(bName, binding.param1, binding.param2, layerIdToIndex);
+    };
+
+    let tapDances: UnifiedTapDance[] = [];
+    if (tdIdx !== undefined) {
+      try {
+        const gDecoded = decodeDyaTapDanceResponse(
+          await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceGetGlobalRequest()),
+        );
+        const globalIntervalMs = gDecoded.kind === 'global' ? gDecoded.global.intervalMs : 200;
+        const maxEntries = gDecoded.kind === 'global' ? gDecoded.global.maxEntries : 16;
+
+        let afterId = 0;
+        let hasAfterId = false;
+        const seen = new Set<number>();
+        while (tapDances.length < maxEntries) {
+          const listDecoded = decodeDyaTapDanceResponse(
+            await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceListRequest(afterId, hasAfterId)),
+          );
+          if (listDecoded.kind !== 'list') break;
+          for (const sum of listDecoded.entries) {
+            if (seen.has(sum.index)) continue;
+            seen.add(sum.index);
+            const stateDecoded = decodeDyaTapDanceResponse(
+              await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceGetRequest(sum.index)),
+            );
+            if (stateDecoded.kind !== 'state') continue;
+            const st = stateDecoded.state;
+            tapDances.push({
+              index: st.index,
+              name: st.name || `TD ${st.index}`,
+              onTap: tapDanceBindingToAction(st.single),
+              onHold: noAction,
+              onDoubleTap: tapDanceBindingToAction(st.double),
+              onTapHold: noAction,
+              onTripleTap: tapDanceBindingToAction(st.triple),
+              tappingTerm: st.intervalMs || globalIntervalMs,
+            });
+          }
+          if (!listDecoded.hasMore || !listDecoded.entries.length) break;
+          afterId = listDecoded.nextAfterId;
+          hasAfterId = true;
+        }
+        tapDances.sort((a, b) => a.index - b.index);
+      } catch {
+        tapDances = [];
+      }
+    }
 
     return {
       ...base,
@@ -116,12 +186,14 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
         ...base.capabilities,
         hasEncoders: hasRsr,
         hasMacros: macroIdx !== undefined,
+        hasTapDance: tdIdx !== undefined && hasTdBehavior,
         hasCombos: comboIdx !== undefined,
         hasDyaExtensions: true,
         comboTriggerMode: comboIdx !== undefined ? 'position' : 'none',
         transportLabel: 'WebSerial (DYA / ZMK Studio RPC)',
       },
       combos,
+      tapDances,
       macros,
       dyaDetails: {
         behaviorsCount: this.behaviors.size,
@@ -214,5 +286,119 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
     }
 
     await conn.callCustomSubsystem(macroIdx, encodeDyaSaveMacrosRequest());
+  }
+
+  private actionToTapDanceWire(action?: UnifiedKeyAction): DyaTapDanceBindingWire {
+    if (!action || action.id === 'KC_NO') {
+      return { behaviorId: 0, param1: 0, param2: 0 };
+    }
+    if (action.id.startsWith('TD_')) {
+      throw new Error('Tap Dance 不能嵌套调用自身 (TD)');
+    }
+    return {
+      behaviorId: this.resolveBehaviorId(action.zmk?.behaviorHint ?? 'key_press'),
+      param1: action.zmk?.param1 ?? 0,
+      param2: action.zmk?.param2 ?? 0,
+    };
+  }
+
+  async createTapDance(name: string): Promise<UnifiedTapDance> {
+    const conn = this.requireConn();
+    const tdIdx = this.subsystemIds.get('cormoran__runtime_tapdance');
+    if (tdIdx === undefined) {
+      throw new Error('当前固件未启用 cormoran__runtime_tapdance 子系统');
+    }
+    const cleanName = (name.trim() || 'TapDance').slice(0, 24);
+    const decoded = decodeDyaTapDanceResponse(
+      await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceCreateRequest(cleanName, true)),
+    );
+    if (decoded.kind !== 'state') {
+      throw new Error('创建 Tap Dance 失败：固件未返回状态');
+    }
+    const noAction = findActionById('KC_NO')!;
+    return {
+      index: decoded.state.index,
+      name: decoded.state.name || cleanName,
+      onTap: noAction,
+      onHold: noAction,
+      onDoubleTap: noAction,
+      onTapHold: noAction,
+      onTripleTap: noAction,
+      tappingTerm: decoded.state.intervalMs || 200,
+    };
+  }
+
+  async deleteTapDance(index: number): Promise<void> {
+    const conn = this.requireConn();
+    const tdIdx = this.subsystemIds.get('cormoran__runtime_tapdance');
+    if (tdIdx === undefined) {
+      throw new Error('当前固件未启用 cormoran__runtime_tapdance 子系统');
+    }
+    decodeDyaTapDanceResponse(
+      await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceDeleteRequest(index)),
+    );
+  }
+
+  async saveTapDance(td: UnifiedTapDance): Promise<void> {
+    const conn = this.requireConn();
+    const tdIdx = this.subsystemIds.get('cormoran__runtime_tapdance');
+    if (tdIdx === undefined) {
+      throw new Error('当前固件未启用 cormoran__runtime_tapdance 子系统');
+    }
+
+    const single = this.actionToTapDanceWire(td.onTap);
+    const double = this.actionToTapDanceWire(td.onDoubleTap);
+    const triple = this.actionToTapDanceWire(td.onTripleTap);
+
+    if (!single.behaviorId) {
+      throw new Error('请先设置「单击 (Single Tap)」按键后再保存 Tap Dance');
+    }
+    if (triple.behaviorId && !double.behaviorId) {
+      throw new Error('设置「三击 (Triple Tap)」前必须先设置「双击 (Double Tap)」');
+    }
+
+    // Ensure slot exists
+    try {
+      decodeDyaTapDanceResponse(
+        await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceGetRequest(td.index)),
+      );
+    } catch {
+      decodeDyaTapDanceResponse(
+        await conn.callCustomSubsystem(
+          tdIdx,
+          encodeDyaTapDanceCreateRequest((td.name ?? `TD ${td.index}`).slice(0, 24), false),
+        ),
+      );
+    }
+
+    // Clear unset counts descending (3 -> 2 -> 1), then apply set counts ascending (1 -> 2 -> 3)
+    const ops: Array<{ tapCount: 1 | 2 | 3; wire: DyaTapDanceBindingWire }> = [
+      { tapCount: 1, wire: single },
+      { tapCount: 2, wire: double },
+      { tapCount: 3, wire: triple },
+    ];
+    ops.sort((a, b) => {
+      const aSet = a.wire.behaviorId !== 0;
+      const bSet = b.wire.behaviorId !== 0;
+      if (aSet === bSet) return aSet ? a.tapCount - b.tapCount : b.tapCount - a.tapCount;
+      return aSet ? 1 : -1;
+    });
+
+    for (const op of ops) {
+      decodeDyaTapDanceResponse(
+        await conn.callCustomSubsystem(
+          tdIdx,
+          encodeDyaTapDanceSetRequest(td.index, op.tapCount, op.wire, false),
+        ),
+      );
+    }
+
+    const intervalMs = Math.min(2000, Math.max(1, Math.round(td.tappingTerm || 200)));
+    decodeDyaTapDanceResponse(
+      await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceSetIntervalRequest(intervalMs, false)),
+    );
+    decodeDyaTapDanceResponse(
+      await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceSaveRequest()),
+    );
   }
 }

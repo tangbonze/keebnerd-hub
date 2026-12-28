@@ -19,6 +19,8 @@ interface DynamicMacrosPanelProps {
   isLiveConnected: boolean;
   onSaveMacro: (macro: UnifiedMacro) => Promise<void>;
   onSaveTapDance: (td: UnifiedTapDance) => Promise<void>;
+  onCreateTapDance?: (name: string) => Promise<UnifiedTapDance | null>;
+  onDeleteTapDance?: (index: number) => Promise<void>;
   onSaveKeyOverride: (ko: UnifiedKeyOverride) => Promise<void>;
 }
 
@@ -30,6 +32,8 @@ export function DynamicMacrosPanel({
   isLiveConnected,
   onSaveMacro,
   onSaveTapDance,
+  onCreateTapDance,
+  onDeleteTapDance,
   onSaveKeyOverride,
 }: DynamicMacrosPanelProps) {
   const { locale, t } = useI18n();
@@ -41,11 +45,15 @@ export function DynamicMacrosPanel({
 
   const [pickerState, setPickerState] = useState<
     | { kind: 'macro-step'; stepKind: 'tap' | 'down' | 'up' }
-    | { kind: 'td-field'; field: 'onTap' | 'onHold' | 'onDoubleTap' | 'onTapHold' }
+    | {
+        kind: 'td-field';
+        field: 'onTap' | 'onHold' | 'onDoubleTap' | 'onTapHold' | 'onTripleTap';
+      }
     | { kind: 'ko-field'; field: 'trigger' | 'replacement' }
     | null
   >(null);
 
+  const isDya = keymapState.branch === 'dya';
   const macrosSupported = keymapState.capabilities.hasMacros;
   const tapDanceSupported = keymapState.capabilities.hasTapDance;
   const overridesSupported = keymapState.capabilities.hasKeyOverrides;
@@ -53,9 +61,12 @@ export function DynamicMacrosPanel({
   const macrosList = keymapState.macros.length
     ? keymapState.macros
     : layout.createPreviewMacros();
-  const tapDancesList = keymapState.tapDances.length
-    ? keymapState.tapDances
-    : layout.createPreviewTapDances();
+  const tapDancesList =
+    isDya && isLiveConnected
+      ? keymapState.tapDances
+      : keymapState.tapDances.length
+        ? keymapState.tapDances
+        : layout.createPreviewTapDances();
   const keyOverridesList = keymapState.keyOverrides.length
     ? keymapState.keyOverrides
     : layout.createPreviewKeyOverrides();
@@ -103,10 +114,27 @@ export function DynamicMacrosPanel({
         steps: [...activeMacro.steps, nextStep],
       });
     } else if (pickerState.kind === 'td-field' && activeTd && tapDanceSupported) {
-      void saveCurrentTd({
+      if (isDya && action.id.startsWith('TD_')) return;
+      const next: UnifiedTapDance = {
         ...activeTd,
         [pickerState.field]: action,
-      });
+      };
+      if (isDya) {
+        if (pickerState.field === 'onDoubleTap' && action.id === 'KC_NO') {
+          next.onTripleTap = action;
+        }
+        if (
+          pickerState.field === 'onTripleTap' &&
+          action.id !== 'KC_NO' &&
+          next.onDoubleTap.id === 'KC_NO'
+        ) {
+          next.onDoubleTap = action;
+        }
+        if (next.onTap.id === 'KC_NO') {
+          return;
+        }
+      }
+      void saveCurrentTd(next);
     } else if (pickerState.kind === 'ko-field' && activeKo && overridesSupported) {
       void saveCurrentKo({
         ...activeKo,
@@ -433,7 +461,7 @@ export function DynamicMacrosPanel({
       )}
 
       {/* Tap Dance Tab */}
-      {subTab === 'tapdance' && activeTd && (
+      {subTab === 'tapdance' && (
         <div
           className={`flex flex-1 overflow-hidden transition ${
             tapDanceSupported ? '' : 'pointer-events-none select-none opacity-45 grayscale'
@@ -445,100 +473,233 @@ export function DynamicMacrosPanel({
             style={{ backgroundColor: 'var(--kn-bg)', borderColor: 'var(--kn-border-subtle)' }}
           >
             <div className="space-y-1.5">
+              {isDya && onCreateTapDance && tapDancesList.length < 16 && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => {
+                    void (async () => {
+                      setSaving(true);
+                      try {
+                        const created = await onCreateTapDance(`TapDance ${tapDancesList.length}`);
+                        if (created) setTdIdx(tapDancesList.length);
+                      } finally {
+                        setSaving(false);
+                      }
+                    })();
+                  }}
+                  className="mb-2 flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border border-dashed px-3 py-2 text-xs font-medium"
+                  style={{
+                    backgroundColor: 'var(--kn-surface)',
+                    borderColor: 'var(--kn-accent)',
+                    color: 'var(--kn-accent)',
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{t.dynamic.tdAdd}</span>
+                </button>
+              )}
               {tapDancesList.map((td, i) => (
-                    <button
-                      key={td.index}
-                      type="button"
-                      onClick={() => setTdIdx(i)}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-left text-xs"
-                      style={{
-                        backgroundColor: i === tdIdx ? 'var(--kn-surface-2)' : 'var(--kn-surface)',
-                        borderColor: i === tdIdx ? 'var(--kn-accent)' : 'var(--kn-border)',
-                      }}
-                    >
-                      <span className="font-medium">TD({td.index})</span>
-                      <span className="truncate text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
-                        {formatActionLabels(td.onTap, locale).label} /{' '}
-                        {formatActionLabels(td.onHold, locale).label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </aside>
+                <button
+                  key={td.index}
+                  type="button"
+                  onClick={() => setTdIdx(i)}
+                  className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs"
+                  style={{
+                    backgroundColor: i === tdIdx ? 'var(--kn-surface-2)' : 'var(--kn-surface)',
+                    borderColor: i === tdIdx ? 'var(--kn-accent)' : 'var(--kn-border)',
+                  }}
+                >
+                  <span className="shrink-0 font-medium">
+                    TD({td.index}){td.name ? ` · ${td.name}` : ''}
+                  </span>
+                  <span className="truncate text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
+                    {isDya
+                      ? `${formatActionLabels(td.onTap, locale).label} / ${formatActionLabels(td.onDoubleTap, locale).label}`
+                      : `${formatActionLabels(td.onTap, locale).label} / ${formatActionLabels(td.onHold, locale).label}`}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </aside>
 
-              <div className="flex-1 overflow-y-auto p-6">
-                <div className="mx-auto max-w-3xl space-y-5">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-base font-semibold">Tap Dance TD({activeTd.index})</h2>
-                      <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-                        {t.dynamic.tdHint(activeTd.index)}
-                      </p>
-                    </div>
+          <div className="flex-1 overflow-y-auto p-6">
+            {activeTd ? (
+              <div className="mx-auto max-w-3xl space-y-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-semibold">
+                      Tap Dance TD({activeTd.index})
+                      {activeTd.name ? ` · ${activeTd.name}` : ''}
+                    </h2>
+                    <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
+                      {t.dynamic.tdHint(activeTd.index)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {isDya && onDeleteTapDance && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => {
+                          void (async () => {
+                            setSaving(true);
+                            try {
+                              await onDeleteTapDance(activeTd.index);
+                              setTdIdx(Math.max(0, tdIdx - 1));
+                            } finally {
+                              setSaving(false);
+                            }
+                          })();
+                        }}
+                        className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs"
+                        style={{
+                          backgroundColor: 'var(--kn-surface)',
+                          borderColor: 'var(--kn-border)',
+                          color: 'var(--kn-text-muted)',
+                        }}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                     <button
                       type="button"
-                      disabled={saving}
+                      disabled={saving || (isDya && activeTd.onTap.id === 'KC_NO')}
+                      title={
+                        isDya && activeTd.onTap.id === 'KC_NO' ? t.dynamic.tdSingleRequired : undefined
+                      }
                       onClick={() => void saveCurrentTd(activeTd)}
-                      className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium"
+                      className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium disabled:opacity-45"
                       style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
                     >
                       <Check className="h-3.5 w-3.5" />
                       <span>{t.dynamic.saveTd}</span>
                     </button>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {(
-                      [
-                        { field: 'onTap', label: t.dynamic.tdFields.onTap },
-                        { field: 'onHold', label: t.dynamic.tdFields.onHold },
-                        { field: 'onDoubleTap', label: t.dynamic.tdFields.onDoubleTap },
-                        { field: 'onTapHold', label: t.dynamic.tdFields.onTapHold },
-                      ] as const
-                    ).map((item) => (
-                      <button
-                        key={item.field}
-                        type="button"
-                        onClick={() => setPickerState({ kind: 'td-field', field: item.field })}
-                        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border p-4 text-xs transition hover:border-[var(--kn-accent)]"
-                        style={{
-                          backgroundColor: 'var(--kn-surface)',
-                          borderColor: 'var(--kn-border)',
-                          boxShadow: 'var(--kn-key-shadow)',
-                        }}
-                      >
-                        <span className="text-sm font-semibold">
-                          {formatActionLabels(activeTd[item.field], locale).label}
-                        </span>
-                        <span className="mt-1 text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
-                          {item.label}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  <label
-                    className="flex items-center justify-between rounded-xl border px-4 py-3 text-xs"
-                    style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
-                  >
-                    <span>{t.dynamic.tappingTerm}</span>
-                    <input
-                      type="number"
-                      min={50}
-                      max={1000}
-                      value={activeTd.tappingTerm}
-                      onChange={(e) =>
-                        void saveCurrentTd({
-                          ...activeTd,
-                          tappingTerm: Number.parseInt(e.target.value, 10) || 200,
-                        })
-                      }
-                      className="w-24 rounded-lg border px-2.5 py-1 font-mono text-xs"
-                      style={{ backgroundColor: 'var(--kn-surface-2)', borderColor: 'var(--kn-border)' }}
-                    />
-                  </label>
                 </div>
+
+                {isDya && activeTd.onTap.id === 'KC_NO' && (
+                  <div
+                    className="rounded-lg border px-3 py-2 text-xs"
+                    style={{
+                      backgroundColor: 'rgba(210,156,92,0.08)',
+                      borderColor: 'rgba(210,156,92,0.35)',
+                      color: 'var(--kn-warning)',
+                    }}
+                  >
+                    {t.dynamic.tdSingleRequired}
+                  </div>
+                )}
+
+                <div className={`grid grid-cols-2 gap-3 ${isDya ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
+                  {(isDya
+                    ? [
+                        {
+                          field: 'onTap' as const,
+                          label: t.dynamic.tdFields.onSingleTap,
+                          action: activeTd.onTap,
+                        },
+                        {
+                          field: 'onDoubleTap' as const,
+                          label: t.dynamic.tdFields.onDoubleTap,
+                          action: activeTd.onDoubleTap,
+                        },
+                        {
+                          field: 'onTripleTap' as const,
+                          label: t.dynamic.tdFields.onTripleTap,
+                          action: activeTd.onTripleTap ?? findActionById('KC_NO')!,
+                        },
+                      ]
+                    : [
+                        {
+                          field: 'onTap' as const,
+                          label: t.dynamic.tdFields.onTap,
+                          action: activeTd.onTap,
+                        },
+                        {
+                          field: 'onHold' as const,
+                          label: t.dynamic.tdFields.onHold,
+                          action: activeTd.onHold,
+                        },
+                        {
+                          field: 'onDoubleTap' as const,
+                          label: t.dynamic.tdFields.onDoubleTap,
+                          action: activeTd.onDoubleTap,
+                        },
+                        {
+                          field: 'onTapHold' as const,
+                          label: t.dynamic.tdFields.onTapHold,
+                          action: activeTd.onTapHold,
+                        },
+                      ]
+                  ).map((item) => (
+                    <button
+                      key={item.field}
+                      type="button"
+                      onClick={() => setPickerState({ kind: 'td-field', field: item.field })}
+                      className="flex cursor-pointer flex-col items-center justify-center rounded-xl border p-4 text-xs transition hover:border-[var(--kn-accent)]"
+                      style={{
+                        backgroundColor: 'var(--kn-surface)',
+                        borderColor: 'var(--kn-border)',
+                        boxShadow: 'var(--kn-key-shadow)',
+                      }}
+                    >
+                      <span className="text-sm font-semibold">
+                        {formatActionLabels(item.action, locale).label}
+                      </span>
+                      <span className="mt-1 text-[10px]" style={{ color: 'var(--kn-text-muted)' }}>
+                        {item.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <label
+                  className="flex items-center justify-between rounded-xl border px-4 py-3 text-xs"
+                  style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
+                >
+                  <span>{isDya ? t.dynamic.tdIntervalGlobal : t.dynamic.tappingTerm}</span>
+                  <input
+                    type="number"
+                    min={isDya ? 1 : 50}
+                    max={isDya ? 2000 : 1000}
+                    value={activeTd.tappingTerm}
+                    onChange={(e) =>
+                      void saveCurrentTd({
+                        ...activeTd,
+                        tappingTerm: Number.parseInt(e.target.value, 10) || 200,
+                      })
+                    }
+                    className="w-24 rounded-lg border px-2.5 py-1 font-mono text-xs"
+                    style={{ backgroundColor: 'var(--kn-surface-2)', borderColor: 'var(--kn-border)' }}
+                  />
+                </label>
               </div>
+            ) : (
+              <div
+                className="mx-auto flex max-w-md flex-col items-center justify-center gap-3 rounded-2xl border p-8 text-center text-xs"
+                style={{
+                  backgroundColor: 'var(--kn-surface)',
+                  borderColor: 'var(--kn-border)',
+                  color: 'var(--kn-text-muted)',
+                }}
+              >
+                <p>{t.dynamic.tdEmpty}</p>
+                {onCreateTapDance && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void onCreateTapDance('TapDance 0')}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium"
+                    style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>{t.dynamic.tdAdd}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

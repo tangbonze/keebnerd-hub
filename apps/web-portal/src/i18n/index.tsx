@@ -123,7 +123,7 @@ const EN_MESSAGES = {
     unsupportedMacros: (branch: string) =>
       `Current firmware branch (${branch}) does not enable runtime Macros. Controls below are disabled; switch to ZMK-Vial or DYA Studio.`,
     unsupportedTapDance: (branch: string) =>
-      `Current firmware branch (${branch}) does not support runtime Tap Dance. Controls below are disabled; please switch to ZMK-Vial.`,
+      `Current firmware branch (${branch}) does not enable runtime Tap Dance. Controls below are disabled; switch to ZMK-Vial or DYA Studio (v1.1.2+).`,
     unsupportedOverrides: (branch: string) =>
       `Current firmware branch (${branch}) does not support runtime Key Overrides. Controls below are disabled; please switch to ZMK-Vial.`,
     stepsCount: (n: number) => `${n} steps`,
@@ -138,14 +138,20 @@ const EN_MESSAGES = {
     textPlaceholder: 'Enter ASCII text...',
     delayLabel: 'Delay (ms):',
     tdHint: (idx: number) => `Assign TD(${idx}) in Keymap to activate`,
+    tdAdd: '+ New TD',
+    tdEmpty: 'No DYA Tap Dance entries yet. Create TD(0) to start configuring.',
+    tdSingleRequired: 'Set Single Tap before saving to DYA firmware',
     saveTd: 'Save Tap Dance',
     tdFields: {
       onTap: 'On Tap',
       onHold: 'On Hold',
       onDoubleTap: 'Double Tap',
       onTapHold: 'Tap + Hold',
+      onSingleTap: 'Single Tap (1x)',
+      onTripleTap: 'Triple Tap (3x)',
     },
     tappingTerm: 'Tapping Term (ms)',
+    tdIntervalGlobal: 'Global Tap Interval (ms)',
     koTrigger: 'Trigger Key',
     koOutput: 'Replacement',
   },
@@ -434,7 +440,7 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     unsupportedMacros: (branch: string) =>
       `当前固件分支（${branch}）未启用运行时 Macros 接口，下列控件已置灰禁用；可切换至 ZMK-Vial 或 DYA Studio 分支使用。`,
     unsupportedTapDance: (branch: string) =>
-      `当前固件分支（${branch}）不支持 Tap Dance 运行时编辑，下列控件已置灰禁用；请切换至 ZMK-Vial 分支。`,
+      `当前固件分支（${branch}）未启用 Tap Dance 运行时编辑，下列控件已置灰禁用；请切换至 ZMK-Vial 或 DYA Studio（v1.1.2+）分支。`,
     unsupportedOverrides: (branch: string) =>
       `当前固件分支（${branch}）不支持 Key Overrides 运行时编辑，下列控件已置灰禁用；请切换至 ZMK-Vial 分支。`,
     stepsCount: (n: number) => `${n} 步`,
@@ -450,14 +456,20 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     textPlaceholder: '输入 ASCII 文本...',
     delayLabel: '延时 (ms):',
     tdHint: (idx: number) => `在「键位布局」绑定 TD(${idx}) 后生效`,
+    tdAdd: '+ 新建连击',
+    tdEmpty: '当前 DYA 固件尚无 Tap Dance 条目，点击下方按钮创建 TD(0)。',
+    tdSingleRequired: '保存到 DYA 固件前需先设置「单击 (1x)」按键',
     saveTd: '保存 Tap Dance',
     tdFields: {
       onTap: '单击 On Tap',
       onHold: '长按 On Hold',
       onDoubleTap: '双击 Double Tap',
       onTapHold: '单击后长按 Tap+Hold',
+      onSingleTap: '单击 Single Tap (1x)',
+      onTripleTap: '三击 Triple Tap (3x)',
     },
     tappingTerm: '判定阈值 Tapping Term (ms)',
+    tdIntervalGlobal: '全局连击间隔 Interval (ms)',
     koTrigger: '触发键',
     koOutput: '替换输出',
   },

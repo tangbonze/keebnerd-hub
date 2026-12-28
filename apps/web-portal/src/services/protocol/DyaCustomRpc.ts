@@ -510,3 +510,247 @@ export function decodeDyaGetMacroResponse(payload: Uint8Array): DyaMacroDetailWi
   }
   return detail;
 }
+
+// ---------- cormoran.runtime_tapdance codecs (api_version = 2) ----------
+
+export interface DyaTapDanceBindingWire {
+  behaviorId: number;
+  param1: number;
+  param2: number;
+}
+
+export interface DyaTapDanceGlobalWire {
+  intervalMs: number;
+  maxEntries: number;
+  usedEntries: number;
+  maxNameLength: number;
+  poolBytesTotal: number;
+  poolBytesUsed: number;
+  hasUnsavedChanges: boolean;
+  apiVersion: number;
+}
+
+export interface DyaTapDanceSummaryWire {
+  index: number;
+  name: string;
+  hasUnsavedChanges: boolean;
+}
+
+export interface DyaTapDanceStateWire {
+  index: number;
+  name: string;
+  single: DyaTapDanceBindingWire;
+  double: DyaTapDanceBindingWire;
+  triple: DyaTapDanceBindingWire;
+  intervalMs: number;
+  maxCount: number;
+  hasUnsavedChanges: boolean;
+}
+
+export type DyaTapDanceDecodedResponse =
+  | { kind: 'global'; global: DyaTapDanceGlobalWire }
+  | { kind: 'list'; entries: DyaTapDanceSummaryWire[]; hasMore: boolean; nextAfterId: number }
+  | { kind: 'state'; state: DyaTapDanceStateWire }
+  | { kind: 'status'; affectedCount: number };
+
+function encodeTdBinding(b: DyaTapDanceBindingWire): Uint8Array {
+  const bw = _m0.Writer.create();
+  if (b.behaviorId !== 0) bw.uint32((1 << 3) | 0).uint32(b.behaviorId);
+  if (b.param1 !== 0) bw.uint32((2 << 3) | 0).uint32(b.param1);
+  if (b.param2 !== 0) bw.uint32((3 << 3) | 0).uint32(b.param2);
+  return bw.finish();
+}
+
+function decodeTdBinding(buf: Uint8Array): DyaTapDanceBindingWire {
+  const res: DyaTapDanceBindingWire = { behaviorId: 0, param1: 0, param2: 0 };
+  const r = _m0.Reader.create(buf);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    const f = t >>> 3;
+    if (f === 1) res.behaviorId = r.uint32();
+    else if (f === 2) res.param1 = r.uint32();
+    else if (f === 3) res.param2 = r.uint32();
+    else r.skipType(t & 7);
+  }
+  return res;
+}
+
+export function encodeDyaTapDanceGetGlobalRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((9 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+export function encodeDyaTapDanceListRequest(afterId = 0, hasAfterId = false): Uint8Array {
+  const inner = _m0.Writer.create();
+  if (hasAfterId) {
+    inner.uint32((1 << 3) | 0).uint32(afterId);
+    inner.uint32((2 << 3) | 0).bool(true);
+  }
+  return _m0.Writer.create().uint32((5 << 3) | 2).bytes(inner.finish()).finish();
+}
+
+export function encodeDyaTapDanceGetRequest(index: number): Uint8Array {
+  const inner = _m0.Writer.create().uint32((1 << 3) | 0).uint32(index).finish();
+  return _m0.Writer.create().uint32((1 << 3) | 2).bytes(inner).finish();
+}
+
+export function encodeDyaTapDanceCreateRequest(name: string, persist = false): Uint8Array {
+  const inner = _m0.Writer.create();
+  if (name) inner.uint32((1 << 3) | 2).string(name);
+  if (persist) inner.uint32((2 << 3) | 0).bool(true);
+  return _m0.Writer.create().uint32((6 << 3) | 2).bytes(inner.finish()).finish();
+}
+
+export function encodeDyaTapDanceSetRequest(
+  index: number,
+  tapCount: 1 | 2 | 3,
+  binding: DyaTapDanceBindingWire,
+  persist = false,
+): Uint8Array {
+  const inner = _m0.Writer.create();
+  inner.uint32((1 << 3) | 0).uint32(index);
+  inner.uint32((2 << 3) | 0).uint32(tapCount);
+  // Field 3 (Binding) must always be emitted as bytes so nanopb sets has_binding=true
+  inner.uint32((3 << 3) | 2).bytes(encodeTdBinding(binding));
+  if (persist) inner.uint32((4 << 3) | 0).bool(true);
+  return _m0.Writer.create().uint32((2 << 3) | 2).bytes(inner.finish()).finish();
+}
+
+export function encodeDyaTapDanceSetIntervalRequest(intervalMs: number, persist = false): Uint8Array {
+  const inner = _m0.Writer.create();
+  inner.uint32((1 << 3) | 0).uint32(intervalMs);
+  if (persist) inner.uint32((2 << 3) | 0).bool(true);
+  return _m0.Writer.create().uint32((4 << 3) | 2).bytes(inner.finish()).finish();
+}
+
+export function encodeDyaTapDanceDeleteRequest(index: number): Uint8Array {
+  const inner = _m0.Writer.create().uint32((1 << 3) | 0).uint32(index).finish();
+  return _m0.Writer.create().uint32((8 << 3) | 2).bytes(inner).finish();
+}
+
+export function encodeDyaTapDanceSaveRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((10 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+export function decodeDyaTapDanceResponse(payload: Uint8Array): DyaTapDanceDecodedResponse {
+  const errBytes = extractFieldBytes(payload, 1);
+  if (errBytes) {
+    const r = _m0.Reader.create(errBytes);
+    let code = 0;
+    let msg = 'TapDance RPC error';
+    while (r.pos < r.len) {
+      const t = r.uint32();
+      const f = t >>> 3;
+      if (f === 1) code = r.int32();
+      else if (f === 2) msg = r.string();
+      else r.skipType(t & 7);
+    }
+    throw new Error(code ? `${msg} (${code})` : msg);
+  }
+
+  const stateBytes = extractFieldBytes(payload, 2);
+  if (stateBytes) {
+    const r = _m0.Reader.create(stateBytes);
+    const state: DyaTapDanceStateWire = {
+      index: 0,
+      name: '',
+      single: { behaviorId: 0, param1: 0, param2: 0 },
+      double: { behaviorId: 0, param1: 0, param2: 0 },
+      triple: { behaviorId: 0, param1: 0, param2: 0 },
+      intervalMs: 200,
+      maxCount: 16,
+      hasUnsavedChanges: false,
+    };
+    while (r.pos < r.len) {
+      const t = r.uint32();
+      const f = t >>> 3;
+      if (f === 1) state.index = r.uint32();
+      else if (f === 2 && (t & 7) === 2) {
+        const cr = _m0.Reader.create(r.bytes());
+        while (cr.pos < cr.len) {
+          const ct = cr.uint32();
+          const cf = ct >>> 3;
+          if (cf === 2 && (ct & 7) === 2) state.single = decodeTdBinding(cr.bytes());
+          else if (cf === 4 && (ct & 7) === 2) state.double = decodeTdBinding(cr.bytes());
+          else if (cf === 5 && (ct & 7) === 2) state.triple = decodeTdBinding(cr.bytes());
+          else cr.skipType(ct & 7);
+        }
+      } else if (f === 3) state.intervalMs = r.uint32();
+      else if (f === 4) state.maxCount = r.uint32();
+      else if (f === 5) state.name = r.string();
+      else if (f === 6) state.hasUnsavedChanges = r.bool();
+      else r.skipType(t & 7);
+    }
+    return { kind: 'state', state };
+  }
+
+  const listBytes = extractFieldBytes(payload, 3);
+  if (listBytes) {
+    const entries: DyaTapDanceSummaryWire[] = [];
+    let hasMore = false;
+    let nextAfterId = 0;
+    const r = _m0.Reader.create(listBytes);
+    while (r.pos < r.len) {
+      const t = r.uint32();
+      const f = t >>> 3;
+      if (f === 1 && (t & 7) === 2) {
+        const er = _m0.Reader.create(r.bytes());
+        const item: DyaTapDanceSummaryWire = { index: 0, name: '', hasUnsavedChanges: false };
+        while (er.pos < er.len) {
+          const et = er.uint32();
+          const ef = et >>> 3;
+          if (ef === 1) item.index = er.uint32();
+          else if (ef === 2) item.name = er.string();
+          else if (ef === 3) item.hasUnsavedChanges = er.bool();
+          else er.skipType(et & 7);
+        }
+        entries.push(item);
+      } else if (f === 2) hasMore = r.bool();
+      else if (f === 3) nextAfterId = r.uint32();
+      else r.skipType(t & 7);
+    }
+    return { kind: 'list', entries, hasMore, nextAfterId };
+  }
+
+  const globalBytes = extractFieldBytes(payload, 4);
+  if (globalBytes) {
+    const r = _m0.Reader.create(globalBytes);
+    const global: DyaTapDanceGlobalWire = {
+      intervalMs: 200,
+      maxEntries: 16,
+      usedEntries: 0,
+      maxNameLength: 24,
+      poolBytesTotal: 1024,
+      poolBytesUsed: 0,
+      hasUnsavedChanges: false,
+      apiVersion: 0,
+    };
+    while (r.pos < r.len) {
+      const t = r.uint32();
+      const f = t >>> 3;
+      if (f === 1) global.intervalMs = r.uint32();
+      else if (f === 2) global.maxEntries = r.uint32();
+      else if (f === 3) global.usedEntries = r.uint32();
+      else if (f === 4) global.maxNameLength = r.uint32();
+      else if (f === 5) global.poolBytesTotal = r.uint32();
+      else if (f === 6) global.poolBytesUsed = r.uint32();
+      else if (f === 7) global.hasUnsavedChanges = r.bool();
+      else if (f === 8) global.apiVersion = r.uint32();
+      else r.skipType(t & 7);
+    }
+    return { kind: 'global', global };
+  }
+
+  const statusBytes = extractFieldBytes(payload, 5);
+  if (statusBytes) {
+    let affectedCount = 0;
+    const r = _m0.Reader.create(statusBytes);
+    while (r.pos < r.len) {
+      const t = r.uint32();
+      if ((t >>> 3) === 1) affectedCount = r.uint32();
+      else r.skipType(t & 7);
+    }
+    return { kind: 'status', affectedCount };
+  }
+
+  throw new Error('Firmware returned empty TapDance response');
+}

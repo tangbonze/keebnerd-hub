@@ -54,10 +54,12 @@ export interface UnifiedCombo {
 
 export interface UnifiedTapDance {
   index: number;
+  name?: string;
   onTap: UnifiedKeyAction;
   onHold: UnifiedKeyAction;
   onDoubleTap: UnifiedKeyAction;
   onTapHold: UnifiedKeyAction;
+  onTripleTap?: UnifiedKeyAction;
   tappingTerm: number;
 }
 
@@ -117,6 +119,8 @@ export interface KeymapProtocolAdapter {
   ): Promise<void>;
   saveCombo?(combo: UnifiedCombo): Promise<void>;
   saveTapDance?(td: UnifiedTapDance): Promise<void>;
+  createTapDance?(name: string): Promise<UnifiedTapDance>;
+  deleteTapDance?(index: number): Promise<void>;
   saveMacro?(macro: UnifiedMacro, allMacros: UnifiedMacro[]): Promise<void>;
   saveKeyOverride?(ko: UnifiedKeyOverride): Promise<void>;
   saveChanges(): Promise<void>;

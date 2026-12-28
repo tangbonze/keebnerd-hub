@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T14:38:38.450Z",
+  "generatedAt": "2026-12-28T15:15:13.752Z",
   "corsProxyBaseUrl": "",
   "keyboards": {
     "sofle": {
@@ -157,10 +157,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持编码器/宏/组合键/诊断实时调校",
-          "latest": "1.1.1",
-          "tagName": "DYA-v1.1.1",
-          "publishedAt": "2026-12-28T14:01:13Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/DYA-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "DYA-v1.1.2",
+          "publishedAt": "2026-12-28T15:13:24Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/DYA-v1.1.2",
           "artifacts": [
             {
               "name": "settings_reset.uf2",
@@ -169,7 +169,7 @@
               "format": "uf2",
               "size": 108032,
               "url": "./firmware/sofle/dya/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.1/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             },
             {
@@ -177,20 +177,20 @@
               "role": "left",
               "variant": "niceview",
               "format": "uf2",
-              "size": 1070592,
+              "size": 1085952,
               "url": "./firmware/sofle/dya/sofle_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.1/sofle_left_niceview.uf2",
-              "sha256": "3fea7cbc6a78fe9db2eb2d713263253463349df5f47e07cef2c469589c3061ed"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/sofle_left_niceview.uf2",
+              "sha256": "6a51dc2d650847031f455b40ff4f92fa80284624e7424fe4f7e4b96bbefa5b06"
             },
             {
               "name": "sofle_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 1018368,
+              "size": 1034240,
               "url": "./firmware/sofle/dya/sofle_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.1/sofle_left_oled.uf2",
-              "sha256": "e027207e68afb4230c26af97d991f3eac1f2bddade37ad34c049722f9369ac17"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/sofle_left_oled.uf2",
+              "sha256": "740869be8656233cfebe73aea7a23b164d81cf46fce633e336c268fb5d7c23d0"
             },
             {
               "name": "sofle_right_niceview.uf2",
@@ -199,7 +199,7 @@
               "format": "uf2",
               "size": 694272,
               "url": "./firmware/sofle/dya/sofle_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.1/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/sofle_right_niceview.uf2",
               "sha256": "c8852f95af4e61a3a3bd2182240889207ff3d299c0be5216ba33ad520273ec1d"
             },
             {
@@ -209,7 +209,7 @@
               "format": "uf2",
               "size": 708096,
               "url": "./firmware/sofle/dya/sofle_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.1/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/sofle_right_oled.uf2",
               "sha256": "982d25087d23c96f39f309abfd3ac055eed00353e9056cde684e6fff35e8986f"
             }
           ]
@@ -371,30 +371,30 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.1",
-          "tagName": "DYA-v1.1.1",
-          "publishedAt": "2026-12-28T14:02:24Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/DYA-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "DYA-v1.1.2",
+          "publishedAt": "2026-12-28T15:13:37Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/DYA-v1.1.2",
           "artifacts": [
             {
               "name": "corne_left_niceview.uf2",
               "role": "left",
               "variant": "niceview",
               "format": "uf2",
-              "size": 1054208,
+              "size": 1070080,
               "url": "./firmware/corne/dya/corne_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.1/corne_left_niceview.uf2",
-              "sha256": "5398e1c5ab2e3dfc94b81c1d85ebcb8cf1e448acae4eaa6c3f9f6f89ae00059c"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/corne_left_niceview.uf2",
+              "sha256": "ce8ea3890465d479619b6a7c6dbb3347668c36fb5b14e4df8ffd1f8311c51425"
             },
             {
               "name": "corne_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 1002496,
+              "size": 1017856,
               "url": "./firmware/corne/dya/corne_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.1/corne_left_oled.uf2",
-              "sha256": "789bed8dd9387cf4ffbbdc5582fe292a73226963ea80e0e198d38cee9ebbe185"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/corne_left_oled.uf2",
+              "sha256": "a76fc9bcccd480d79300368e7e0e5214948539263982a0a62e6e5b7b9cf42608"
             },
             {
               "name": "corne_right_niceview.uf2",
@@ -403,7 +403,7 @@
               "format": "uf2",
               "size": 692736,
               "url": "./firmware/corne/dya/corne_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.1/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/corne_right_niceview.uf2",
               "sha256": "aa221cd5231b9630558d709e2949231a1d4b60c5fb2ad90db0d76563f820ec2f"
             },
             {
@@ -413,7 +413,7 @@
               "format": "uf2",
               "size": 706560,
               "url": "./firmware/corne/dya/corne_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.1/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/corne_right_oled.uf2",
               "sha256": "0c560555c3de6278fc35f5822aec0d5aec73b70e22a8b566e1a8f5a4ca138697"
             },
             {
@@ -423,7 +423,7 @@
               "format": "uf2",
               "size": 108032,
               "url": "./firmware/corne/dya/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.1/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
@@ -541,20 +541,20 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.1",
-          "tagName": "DYA-v1.1.1",
-          "publishedAt": "2026-12-28T14:36:39Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/tag/DYA-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "DYA-v1.1.2",
+          "publishedAt": "2026-12-28T15:13:47Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/tag/DYA-v1.1.2",
           "artifacts": [
             {
               "name": "silakka54-b-left-central-facedown-mcu-F-dya.uf2",
               "role": "left",
               "variant": "all",
               "format": "uf2",
-              "size": 726528,
+              "size": 742400,
               "url": "./firmware/silakka54/dya/silakka54-b-left-central-facedown-mcu-F-dya.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.1/silakka54-b-left-central-facedown-mcu-F-dya.uf2",
-              "sha256": "2f2b831d536ccb3c1af2331c0e1a56fc679074a3aa59f42cf621aa04fa314293"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.2/silakka54-b-left-central-facedown-mcu-F-dya.uf2",
+              "sha256": "84075be30896e2a273acecb1f6fb13667ec7d7f1465ccd2a701e4fa6cf6e07de"
             },
             {
               "name": "silakka54-b-right-peripheral-facedown-mcu-B-dya.uf2",
@@ -563,7 +563,7 @@
               "format": "uf2",
               "size": 430592,
               "url": "./firmware/silakka54/dya/silakka54-b-right-peripheral-facedown-mcu-B-dya.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.1/silakka54-b-right-peripheral-facedown-mcu-B-dya.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.2/silakka54-b-right-peripheral-facedown-mcu-B-dya.uf2",
               "sha256": "bb96aec15ee4fd6323365c511d416edb75500dac340709042b28a84261d9f9bc"
             },
             {
@@ -573,7 +573,7 @@
               "format": "uf2",
               "size": 108032,
               "url": "./firmware/silakka54/dya/silakka54-b-settings-reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.1/silakka54-b-settings-reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.2/silakka54-b-settings-reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
@@ -734,30 +734,30 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.1",
-          "tagName": "DYA-v1.1.1",
-          "publishedAt": "2026-12-28T14:37:17Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/DYA-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "DYA-v1.1.2",
+          "publishedAt": "2026-12-28T15:14:03Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/DYA-v1.1.2",
           "artifacts": [
             {
               "name": "lily58_left_niceview.uf2",
               "role": "left",
               "variant": "niceview",
               "format": "uf2",
-              "size": 1063936,
+              "size": 1079296,
               "url": "./firmware/lily58/dya/lily58_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.1/lily58_left_niceview.uf2",
-              "sha256": "551c99c08fb68af93d5a15bd54a0714b6130e17bb032bcc57ab2abe832b47884"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/lily58_left_niceview.uf2",
+              "sha256": "8a8998058cb427171d70290e065197e9d21834a3e73d45dda72bb9dc77766bcd"
             },
             {
               "name": "lily58_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 1011712,
+              "size": 1027584,
               "url": "./firmware/lily58/dya/lily58_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.1/lily58_left_oled.uf2",
-              "sha256": "269b255bde9c67380998027fe36455ee43b597604cbbfcaa29d0abc221bfcdd3"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/lily58_left_oled.uf2",
+              "sha256": "78412db0b94f42cae8b3c1750dc82e6b842d3177a1fead4f99a681a84f3c75d2"
             },
             {
               "name": "lily58_right_niceview.uf2",
@@ -766,7 +766,7 @@
               "format": "uf2",
               "size": 694272,
               "url": "./firmware/lily58/dya/lily58_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.1/lily58_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/lily58_right_niceview.uf2",
               "sha256": "b79d4c9d1c3fe50ea1d69eb67a5365d48ba60b2a909c64444c34f512f8b2b0f2"
             },
             {
@@ -776,7 +776,7 @@
               "format": "uf2",
               "size": 708608,
               "url": "./firmware/lily58/dya/lily58_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.1/lily58_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/lily58_right_oled.uf2",
               "sha256": "a2edfbb37914d859a63be5cf19e2404e348da58c5be933e263a2ff804029f8eb"
             },
             {
@@ -786,7 +786,7 @@
               "format": "uf2",
               "size": 108032,
               "url": "./firmware/lily58/dya/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.1/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.2/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]

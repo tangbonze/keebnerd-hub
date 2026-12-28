@@ -130,7 +130,10 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
         (lower === 'caps_word' && name.includes('caps')) ||
         (lower === 'mouse_key_press' && (name.includes('mouse key') || name === 'mkp')) ||
         (lower === 'mouse_move' && (name.includes('mouse move') || name === 'mmv')) ||
-        (lower === 'mouse_scroll' && (name.includes('mouse scroll') || name === 'msc'))
+        (lower === 'mouse_scroll' && (name.includes('mouse scroll') || name === 'msc')) ||
+        ((lower === 'ft_vial_tap_dance' || lower === 'runtime_tapdance' || lower === 'rtd') &&
+          (/^(runtime[ _-]?tap[ _-]?dance|rtd)$/i.test(b.displayName) ||
+            (name.includes('runtime') && name.includes('tap'))))
       ) {
         return b.id;
       }

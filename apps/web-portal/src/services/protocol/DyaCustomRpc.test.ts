@@ -3,9 +3,16 @@ import { describe, expect, it } from 'vitest';
 import {
   decodeCustomListResponse,
   decodeDyaListCombosResponse,
+  decodeDyaTapDanceResponse,
   encodeDyaAppendMacroStepRequest,
   encodeDyaListCombosRequest,
   encodeDyaSetComboRequest,
+  encodeDyaTapDanceCreateRequest,
+  encodeDyaTapDanceGetGlobalRequest,
+  encodeDyaTapDanceGetRequest,
+  encodeDyaTapDanceListRequest,
+  encodeDyaTapDanceSetIntervalRequest,
+  encodeDyaTapDanceSetRequest,
   parseTopResponseFrame,
 } from './DyaCustomRpc';
 
@@ -87,5 +94,60 @@ describe('DyaCustomRpc protobuf codecs', () => {
     const reqRspExplicit = _m0.Writer.create().uint32((1 << 3) | 0).uint32(7).finish();
     const rspExplicit = _m0.Writer.create().uint32((1 << 3) | 2).bytes(reqRspExplicit).finish();
     expect(parseTopResponseFrame(rspExplicit)).toEqual({ isNotification: false, requestId: 7 });
+  });
+
+  it('encodes and decodes cormoran.runtime_tapdance protobuf messages', () => {
+    expect(encodeDyaTapDanceGetGlobalRequest().length).toBeGreaterThan(0);
+    expect(encodeDyaTapDanceListRequest(0, false).length).toBeGreaterThan(0);
+    expect(encodeDyaTapDanceGetRequest(0).length).toBeGreaterThan(0);
+    expect(encodeDyaTapDanceCreateRequest('Nav', false).length).toBeGreaterThan(0);
+    expect(encodeDyaTapDanceSetIntervalRequest(220, true).length).toBeGreaterThan(2);
+
+    // Clear binding still emits field 3 (Binding) so nanopb sets has_binding=true
+    const clearBytes = encodeDyaTapDanceSetRequest(
+      0,
+      2,
+      { behaviorId: 0, param1: 0, param2: 0 },
+      false,
+    );
+    expect(clearBytes.length).toBeGreaterThanOrEqual(6);
+
+    // Mock GlobalResponse (field 4)
+    const gMsg = _m0.Writer.create()
+      .uint32((1 << 3) | 0).uint32(200)
+      .uint32((2 << 3) | 0).uint32(16)
+      .uint32((3 << 3) | 0).uint32(1)
+      .uint32((8 << 3) | 0).uint32(2)
+      .finish();
+    const gPayload = _m0.Writer.create().uint32((4 << 3) | 2).bytes(gMsg).finish();
+    expect(decodeDyaTapDanceResponse(gPayload)).toMatchObject({
+      kind: 'global',
+      global: { intervalMs: 200, maxEntries: 16, usedEntries: 1, apiVersion: 2 },
+    });
+
+    // Mock State response (field 2) with single (2), double (4), triple (5)
+    const mkBinding = (bid: number, p1: number) =>
+      _m0.Writer.create().uint32((1 << 3) | 0).uint32(bid).uint32((2 << 3) | 0).uint32(p1).finish();
+    const cfg = _m0.Writer.create()
+      .uint32((2 << 3) | 2).bytes(mkBinding(1, 0x070004))
+      .uint32((4 << 3) | 2).bytes(mkBinding(1, 0x070005))
+      .finish();
+    const stateMsg = _m0.Writer.create()
+      .uint32((1 << 3) | 0).uint32(0)
+      .uint32((2 << 3) | 2).bytes(cfg)
+      .uint32((3 << 3) | 0).uint32(200)
+      .uint32((5 << 3) | 2).string('TD0')
+      .finish();
+    const sPayload = _m0.Writer.create().uint32((2 << 3) | 2).bytes(stateMsg).finish();
+    expect(decodeDyaTapDanceResponse(sPayload)).toMatchObject({
+      kind: 'state',
+      state: {
+        index: 0,
+        name: 'TD0',
+        single: { behaviorId: 1, param1: 0x070004 },
+        double: { behaviorId: 1, param1: 0x070005 },
+        triple: { behaviorId: 0, param1: 0 },
+      },
+    });
   });
 });
