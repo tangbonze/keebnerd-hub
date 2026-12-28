@@ -2,6 +2,7 @@ node_modules/
 dist/
 apps/web-portal/dist/
 apps/web-portal/public/editors/
+apps/web-portal/public/firmware/
 .tmp/
 .DS_Store
 *.log

@@ -97,24 +97,50 @@ export class FirmwareService {
     );
   }
 
+  private async fetchWithTimeout(url: string, timeoutMs = 25000): Promise<Response> {
+    const controller = new AbortController();
+    const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { signal: controller.signal });
+    } finally {
+      globalThis.clearTimeout(timer);
+    }
+  }
+
   async downloadAndVerify(
     artifact: FirmwareArtifact,
     corsProxyBaseUrl?: string,
   ): Promise<ArrayBuffer> {
-    const url = resolveProxiedUrl(artifact.url, corsProxyBaseUrl);
-    let res: Response;
-    try {
-      res = await fetch(url);
-    } catch (err) {
-      throw new Error(
-        `拉取固件失败（若直接请求 GitHub Releases，请配置 Cloudflare Worker CORS 代理）：${
-          err instanceof Error ? err.message : String(err)
-        }`,
-      );
+    const candidates = [artifact.url, artifact.fallbackUrl].filter(
+      (u): u is string => Boolean(u),
+    );
+
+    let lastError: unknown;
+    let res: Response | null = null;
+    for (const raw of candidates) {
+      const resolved = resolveProxiedUrl(raw, corsProxyBaseUrl);
+      try {
+        const attempt = await this.fetchWithTimeout(resolved);
+        if (attempt.ok) {
+          res = attempt;
+          break;
+        }
+        lastError = new Error(`HTTP ${attempt.status}`);
+      } catch (err) {
+        lastError = err;
+      }
     }
 
-    if (!res.ok) {
-      throw new Error(`固件下载失败: HTTP ${res.status}`);
+    if (!res) {
+      const detail =
+        lastError instanceof DOMException && lastError.name === 'AbortError'
+          ? 'Request timed out (25s)'
+          : lastError instanceof Error
+            ? lastError.message
+            : String(lastError ?? 'Network/CORS blocked');
+      throw new Error(
+        `Firmware download failed / 固件拉取失败 (${detail}). If fetching GitHub Releases directly, configure a CORS proxy in Settings or use a local .uf2/.zip file.`,
+      );
     }
 
     const buffer = await res.arrayBuffer();
@@ -122,7 +148,7 @@ export class FirmwareService {
       const actual = await sha256Hex(buffer);
       if (actual.toLowerCase() !== artifact.sha256.toLowerCase()) {
         throw new Error(
-          `SHA-256 校验失败：期望 ${artifact.sha256.slice(0, 12)}...，实际 ${actual.slice(0, 12)}...`,
+          `SHA-256 mismatch / 校验失败: expected ${artifact.sha256.slice(0, 12)}..., got ${actual.slice(0, 12)}...`,
         );
       }
     }

@@ -8,6 +8,7 @@
     "build": "npm --prefix apps/web-portal run build",
     "test": "npm --prefix apps/web-portal run test",
     "typecheck": "npm --prefix apps/web-portal run typecheck",
-    "manifest:generate": "node registry/scripts/generate-manifest.mjs"
+    "manifest:generate": "node registry/scripts/generate-manifest.mjs",
+    "manifest:mirror": "node registry/scripts/generate-manifest.mjs --mirror"
   }
 }

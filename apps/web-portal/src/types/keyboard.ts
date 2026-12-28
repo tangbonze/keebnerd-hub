@@ -37,6 +37,7 @@ export interface FirmwareArtifact {
   format: ArtifactFormat;
   size: number;
   url: string;
+  fallbackUrl?: string;
   sha256: string | null;
 }
 

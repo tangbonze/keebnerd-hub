@@ -34,11 +34,11 @@ jobs:
       - name: Run typecheck and unit tests
         run: npm run typecheck && npm run test
 
-      - name: Refresh firmware manifest from GitHub Releases
+      - name: Refresh firmware manifest & mirror binaries from GitHub Releases
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CORS_PROXY_URL: ${{ vars.CORS_PROXY_URL }}
-        run: npm run manifest:generate
+        run: npm run manifest:mirror
 
       - name: Build web-portal for GitHub Pages
         env:

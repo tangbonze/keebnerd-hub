@@ -242,6 +242,7 @@ export function FirmwareWorkspace({
       }
       return true;
     } catch (err) {
+      setProgress(null);
       setErrorMsg(err instanceof Error ? err.message : String(err));
       return false;
     } finally {
@@ -409,6 +410,19 @@ export function FirmwareWorkspace({
             );
           })}
         </div>
+
+        {errorMsg && (
+          <div
+            className="rounded-xl border p-3.5 text-xs"
+            style={{
+              backgroundColor: 'rgba(212,106,106,0.1)',
+              borderColor: 'rgba(212,106,106,0.35)',
+              color: 'var(--kn-danger)',
+            }}
+          >
+            {errorMsg}
+          </div>
+        )}
 
         {/* ============================================================
             MODE 1: GUIDED SPLIT UPDATE (RIGHT -> LEFT, ZERO RESET)
@@ -1482,18 +1496,6 @@ export function FirmwareWorkspace({
           </>
         )}
 
-        {errorMsg && (
-          <div
-            className="rounded-xl border p-3.5 text-xs"
-            style={{
-              backgroundColor: 'rgba(212,106,106,0.1)',
-              borderColor: 'rgba(212,106,106,0.35)',
-              color: 'var(--kn-danger)',
-            }}
-          >
-            {errorMsg}
-          </div>
-        )}
       </div>
     </div>
   );

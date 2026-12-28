@@ -105,4 +105,33 @@ describe('FirmwareService', () => {
 
     vi.unstubAllGlobals();
   });
+
+  it('falls back to fallbackUrl when primary same-origin url is unavailable', async () => {
+    const payload = new TextEncoder().encode('mirrored-or-fallback').buffer;
+    const expectedHash = await sha256Hex(payload);
+
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.startsWith('./firmware/')) {
+        return new Response('Not Found', { status: 404 });
+      }
+      return new Response(payload, { status: 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const svc = new FirmwareService();
+    const buf = await svc.downloadAndVerify({
+      name: 'sofle.uf2',
+      role: 'right',
+      variant: 'oled',
+      format: 'uf2',
+      size: payload.byteLength,
+      url: './firmware/sofle/zmk-vial/sofle.uf2',
+      fallbackUrl: 'https://raw.githubusercontent.com/tangbonze/zmk-config-sofle/main/sofle.uf2',
+      sha256: expectedHash,
+    });
+
+    expect(buf.byteLength).toBe(payload.byteLength);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
 });

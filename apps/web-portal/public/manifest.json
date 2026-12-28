@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T11:29:10.539Z",
+  "generatedAt": "2026-12-28T11:33:00.422Z",
   "corsProxyBaseUrl": "",
   "keyboards": {
     "sofle": {
@@ -42,7 +42,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 105472,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/settings_reset.uf2",
+              "url": "./firmware/sofle/zmk-vial/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             },
             {
@@ -51,7 +52,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 858624,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/sofle_left_niceview.uf2",
+              "url": "./firmware/sofle/zmk-vial/sofle_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/sofle_left_niceview.uf2",
               "sha256": "b1bf67dc512255f7ad7117431790903e3ea4fefe8894df6808659b65ac629628"
             },
             {
@@ -60,7 +62,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 802816,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/sofle_left_oled.uf2",
+              "url": "./firmware/sofle/zmk-vial/sofle_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/sofle_left_oled.uf2",
               "sha256": "18833d0d61ec0df4d6deff7122ab0775ccbed3b72a91d38b2c253e83eac554ab"
             },
             {
@@ -69,7 +72,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 647680,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/sofle_right_niceview.uf2",
+              "url": "./firmware/sofle/zmk-vial/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/sofle_right_niceview.uf2",
               "sha256": "9f3144daea5f9ae721eb76ccd75f8cb927443330c70a8143ea46e626ec96d9f4"
             },
             {
@@ -78,7 +82,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 661504,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/sofle_right_oled.uf2",
+              "url": "./firmware/sofle/zmk-vial/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-2026.12.28/sofle_right_oled.uf2",
               "sha256": "91bf1dee96237c5ec56a7cdd594dd54ba17d9b86aa921ada13f29d2504d1874e"
             }
           ]
@@ -100,7 +105,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/settings_reset.uf2",
+              "url": "./firmware/sofle/zmk-studio/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             },
             {
@@ -109,7 +115,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 743424,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/sofle_left_niceview.uf2",
+              "url": "./firmware/sofle/zmk-studio/sofle_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/sofle_left_niceview.uf2",
               "sha256": "7de935229e791d6fba6e3b280797d7379d19da7f6df767e6d5988a213978e7e2"
             },
             {
@@ -118,7 +125,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 686592,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/sofle_left_oled.uf2",
+              "url": "./firmware/sofle/zmk-studio/sofle_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/sofle_left_oled.uf2",
               "sha256": "927d7ffdd21d385979d89c160308e84d4fa609232fb4e5a5d88475683b56faa8"
             },
             {
@@ -127,7 +135,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 540672,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/sofle_right_niceview.uf2",
+              "url": "./firmware/sofle/zmk-studio/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/sofle_right_niceview.uf2",
               "sha256": "5d2449c90c262cf3b66a2c57b3516391abf882f5f900c9819bc85038b7ce4ad7"
             },
             {
@@ -136,7 +145,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 551936,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/sofle_right_oled.uf2",
+              "url": "./firmware/sofle/zmk-studio/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-2026.12.28/sofle_right_oled.uf2",
               "sha256": "3ff2f36c8a2e43fa4a885a19108e4ddf5851abe3f84bf24e67567a5d781efd9a"
             }
           ]
@@ -158,7 +168,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 108032,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/settings_reset.uf2",
+              "url": "./firmware/sofle/dya/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             },
             {
@@ -167,7 +178,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 1070592,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/sofle_left_niceview.uf2",
+              "url": "./firmware/sofle/dya/sofle_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/sofle_left_niceview.uf2",
               "sha256": "9ab6fa008ecbbc3d731d525094ce97e730640db09f6b9020c9e5c222f96b76c9"
             },
             {
@@ -176,7 +188,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 1018368,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/sofle_left_oled.uf2",
+              "url": "./firmware/sofle/dya/sofle_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/sofle_left_oled.uf2",
               "sha256": "d6592fad48c30718ac984cddc44ed5e3b9a5f1cd126a49069a1f5d52ba525bd8"
             },
             {
@@ -185,7 +198,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 694272,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/sofle_right_niceview.uf2",
+              "url": "./firmware/sofle/dya/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/sofle_right_niceview.uf2",
               "sha256": "c8852f95af4e61a3a3bd2182240889207ff3d299c0be5216ba33ad520273ec1d"
             },
             {
@@ -194,7 +208,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 708096,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/sofle_right_oled.uf2",
+              "url": "./firmware/sofle/dya/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-2026.12.28/sofle_right_oled.uf2",
               "sha256": "982d25087d23c96f39f309abfd3ac055eed00353e9056cde684e6fff35e8986f"
             }
           ]
