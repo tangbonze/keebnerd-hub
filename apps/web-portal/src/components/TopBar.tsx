@@ -13,9 +13,8 @@ interface TopBarProps {
 }
 
 const TABS: Array<{ id: WorkspaceTab; label: string }> = [
-  { id: 'vial', label: 'ZMK-Vial' },
-  { id: 'zmk-studio', label: 'ZMK Studio' },
-  { id: 'dya', label: 'DYA Studio' },
+  { id: 'keymap', label: '键位布局' },
+  { id: 'advanced', label: '高级特性' },
   { id: 'firmware', label: '固件刷机' },
 ];
 
@@ -37,7 +36,7 @@ export function TopBar({
         borderColor: 'var(--kn-border-subtle)',
       }}
     >
-      {/* Left: Quiet brand + live device chip */}
+      {/* Left: Brand + live device chip */}
       <div className="flex min-w-0 items-center gap-3">
         <span className="text-xs font-semibold tracking-wide" style={{ color: 'var(--kn-text)' }}>
           KeebNERD Hub
@@ -59,17 +58,17 @@ export function TopBar({
             <span className="font-medium" style={{ color: 'var(--kn-text)' }}>
               {keyboard.productName}
             </span>
-            <span>· {keyboard.variant}</span>
+            <span>· {keyboard.branch}</span>
             {keyboard.version !== '0.0.0' && <span className="font-mono">v{keyboard.version}</span>}
           </span>
         ) : (
           <span className="hidden text-[11px] sm:inline" style={{ color: 'var(--kn-text-quiet)' }}>
-            未连接设备
+            Sofle 预览模式
           </span>
         )}
       </div>
 
-      {/* Center: Entropy-style quiet text tabs with hairline dividers */}
+      {/* Center: Entropy-style quiet text tabs */}
       <nav className="flex items-center gap-1" aria-label="工作区切换">
         {TABS.map((tab, idx) => {
           const active = activeTab === tab.id;
@@ -77,14 +76,14 @@ export function TopBar({
             <div key={tab.id} className="flex items-center">
               {idx > 0 && (
                 <span
-                  className="mx-1.5 h-3.5 w-px"
+                  className="mx-2 h-3.5 w-px"
                   style={{ backgroundColor: 'var(--kn-border)' }}
                 />
               )}
               <button
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className="relative flex cursor-pointer items-center gap-1.5 px-2.5 py-2.5 text-xs transition"
+                className="relative flex cursor-pointer items-center gap-1.5 px-3 py-2.5 text-xs transition"
                 style={{
                   color: active ? 'var(--kn-text)' : 'var(--kn-text-muted)',
                   fontWeight: active ? 600 : 400,
@@ -149,7 +148,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenSettings}
-          title="代理与编辑器源设置"
+          title="代理设置"
           className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border transition hover:opacity-85"
           style={{
             backgroundColor: 'var(--kn-surface)',

@@ -1,0 +1,536 @@
+import { useMemo, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  RotateCcw,
+  RotateCw,
+  Save,
+  Search,
+  Unlock,
+  Usb,
+} from 'lucide-react';
+import { SOFLE_ENCODERS, SOFLE_KEYS } from '../data/layouts/sofle';
+import { KEYCODE_CATALOG } from '../services/protocol/KeycodeCatalog';
+import type { UnifiedKeyAction, UnifiedKeymapState } from '../services/protocol/types';
+import type { ConnectedKeyboard, FirmwareBranchId } from '../types/keyboard';
+
+interface KeyboardCanvasProps {
+  keyboard: ConnectedKeyboard | null;
+  keymapState: UnifiedKeymapState;
+  isLiveConnected: boolean;
+  isConnectingTransport: boolean;
+  previewBranch: FirmwareBranchId;
+  onSelectPreviewBranch: (branch: FirmwareBranchId) => void;
+  onConnectTransport: () => void;
+  onUnlock?: () => void;
+  onAssignKey: (layerIndex: number, keyPosition: number, action: UnifiedKeyAction) => Promise<void>;
+  onAssignEncoder: (
+    layerIndex: number,
+    encoderIndex: number,
+    direction: 'cw' | 'ccw',
+    action: UnifiedKeyAction,
+  ) => Promise<void>;
+  onSave: () => Promise<void>;
+  onDiscard?: () => Promise<void>;
+}
+
+const KEY_UNIT_PX = 50;
+const KEY_GAP_PX = 4;
+
+const PICKER_TABS: Array<{ id: UnifiedKeyAction['category']; label: string }> = [
+  { id: 'basic', label: '基础键' },
+  { id: 'mods', label: '修饰键' },
+  { id: 'layers', label: '层切换' },
+  { id: 'nav', label: '功能与导航' },
+  { id: 'media', label: '媒体与鼠标' },
+  { id: 'zmk', label: 'ZMK / 蓝牙 / DFU' },
+  { id: 'special', label: '特殊' },
+];
+
+export function KeyboardCanvas({
+  keyboard,
+  keymapState,
+  isLiveConnected,
+  isConnectingTransport,
+  previewBranch,
+  onSelectPreviewBranch,
+  onConnectTransport,
+  onUnlock,
+  onAssignKey,
+  onAssignEncoder,
+  onSave,
+  onDiscard,
+}: KeyboardCanvasProps) {
+  const [layerIndex, setLayerIndex] = useState(0);
+  const [selectedKeyPos, setSelectedKeyPos] = useState<number | null>(0);
+  const [selectedEncoder, setSelectedEncoder] = useState<{
+    index: number;
+    dir: 'cw' | 'ccw';
+  } | null>(null);
+  const [pickerTab, setPickerTab] = useState<UnifiedKeyAction['category']>('basic');
+  const [search, setSearch] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const safeLayerIdx = Math.min(layerIndex, Math.max(0, keymapState.layers.length - 1));
+  const activeLayer = keymapState.layers[safeLayerIdx];
+
+  const filteredActions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return KEYCODE_CATALOG.filter((item) => {
+      if (q) {
+        return (
+          item.label.toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q) ||
+          (item.sublabel?.toLowerCase().includes(q) ?? false)
+        );
+      }
+      return item.category === pickerTab;
+    });
+  }, [pickerTab, search]);
+
+  const canvasBounds = useMemo(() => {
+    const maxX = Math.max(...SOFLE_KEYS.map((k) => k.x + (k.w ?? 1)));
+    const maxY = Math.max(...SOFLE_KEYS.map((k) => k.y + (k.h ?? 1)));
+    return {
+      width: maxX * KEY_UNIT_PX + 20,
+      height: maxY * KEY_UNIT_PX + 24,
+    };
+  }, []);
+
+  async function handlePickAction(action: UnifiedKeyAction) {
+    if (selectedEncoder !== null) {
+      await onAssignEncoder(safeLayerIdx, selectedEncoder.index, selectedEncoder.dir, action);
+      return;
+    }
+    if (selectedKeyPos !== null) {
+      await onAssignKey(safeLayerIdx, selectedKeyPos, action);
+      // Advance selection gently for rapid typing layout entry if user wants? Keep selected so user can verify.
+    }
+  }
+
+  return (
+    <div className="flex flex-1 flex-col overflow-hidden">
+      {/* Sub-header: Layer Switcher + Live Protocol Controls */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-2.5"
+        style={{
+          backgroundColor: 'var(--kn-bg)',
+          borderColor: 'var(--kn-border-subtle)',
+        }}
+      >
+        {/* Branch / Live Status */}
+        <div className="flex items-center gap-2 text-xs">
+          {keyboard ? (
+            <span
+              className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1"
+              style={{
+                backgroundColor: 'var(--kn-surface)',
+                borderColor: 'var(--kn-border)',
+              }}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{
+                  backgroundColor: isLiveConnected ? 'var(--kn-success)' : 'var(--kn-warning)',
+                }}
+              />
+              <span className="font-medium">
+                {keymapState.branch === 'unknown' ? 'Sofle' : keymapState.branch}
+              </span>
+              <span style={{ color: 'var(--kn-text-muted)' }}>
+                · {keymapState.capabilities.transportLabel}
+              </span>
+            </span>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px]" style={{ color: 'var(--kn-text-quiet)' }}>
+                Sofle 预览分支:
+              </span>
+              {(['zmk-vial', 'zmk-studio', 'dya'] as FirmwareBranchId[]).map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => onSelectPreviewBranch(b)}
+                  className="cursor-pointer rounded-md border px-2 py-0.5 text-[11px] transition"
+                  style={{
+                    backgroundColor: previewBranch === b ? 'var(--kn-surface-2)' : 'transparent',
+                    borderColor: previewBranch === b ? 'var(--kn-accent)' : 'var(--kn-border)',
+                    color: previewBranch === b ? 'var(--kn-text)' : 'var(--kn-text-muted)',
+                  }}
+                >
+                  {b}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Center: Entropy-style Layer Stepper */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLayerIndex((i) => Math.max(0, i - 1))}
+            disabled={safeLayerIdx === 0}
+            className="cursor-pointer rounded-md p-1 disabled:opacity-30"
+            style={{ color: 'var(--kn-text-muted)' }}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <div className="flex items-center gap-1">
+            {keymapState.layers.map((layer) => {
+              const active = layer.index === safeLayerIdx;
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  onClick={() => setLayerIndex(layer.index)}
+                  className="cursor-pointer rounded-lg border px-2.5 py-1 text-xs transition"
+                  style={{
+                    backgroundColor: active ? 'var(--kn-surface)' : 'transparent',
+                    borderColor: active ? 'var(--kn-accent)' : 'transparent',
+                    color: active ? 'var(--kn-text)' : 'var(--kn-text-muted)',
+                    fontWeight: active ? 600 : 400,
+                  }}
+                >
+                  {layer.index}. {layer.name}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setLayerIndex((i) => Math.min(keymapState.layers.length - 1, i + 1))}
+            disabled={safeLayerIdx >= keymapState.layers.length - 1}
+            className="cursor-pointer rounded-md p-1 disabled:opacity-30"
+            style={{ color: 'var(--kn-text-muted)' }}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Right: Connect Transport / Unlock / Save */}
+        <div className="flex items-center gap-2">
+          {!isLiveConnected && (
+            <button
+              type="button"
+              disabled={isConnectingTransport}
+              onClick={onConnectTransport}
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--kn-accent)',
+                color: 'var(--kn-accent-fg)',
+              }}
+            >
+              <Usb className="h-3.5 w-3.5" />
+              <span>
+                {isConnectingTransport
+                  ? '读取键值中...'
+                  : keymapState.branch === 'zmk-vial'
+                    ? '连接 Vial 改键'
+                    : '连接 Studio 串口'}
+              </span>
+            </button>
+          )}
+
+          {isLiveConnected && !keymapState.unlocked && onUnlock && (
+            <button
+              type="button"
+              onClick={onUnlock}
+              className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs"
+              style={{
+                backgroundColor: 'rgba(210,156,92,0.12)',
+                borderColor: 'var(--kn-warning)',
+                color: 'var(--kn-warning)',
+              }}
+            >
+              <Lock className="h-3 w-3" />
+              <span>解锁键盘</span>
+            </button>
+          )}
+
+          {isLiveConnected && keymapState.unlocked && (
+            <span
+              className="hidden items-center gap-1 text-[11px] sm:inline-flex"
+              style={{ color: 'var(--kn-success)' }}
+            >
+              <Unlock className="h-3 w-3" />
+              <span>已就绪</span>
+            </span>
+          )}
+
+          {isLiveConnected && keymapState.capabilities.requiresExplicitSave && (
+            <>
+              {onDiscard && (
+                <button
+                  type="button"
+                  onClick={() => void onDiscard()}
+                  className="cursor-pointer rounded-lg border px-2.5 py-1 text-xs"
+                  style={{
+                    backgroundColor: 'var(--kn-surface)',
+                    borderColor: 'var(--kn-border)',
+                    color: 'var(--kn-text-muted)',
+                  }}
+                >
+                  重置
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={saving}
+                onClick={async () => {
+                  setSaving(true);
+                  try {
+                    await onSave();
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium"
+                style={{
+                  backgroundColor: 'var(--kn-accent)',
+                  color: 'var(--kn-accent-fg)',
+                }}
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span>{saving ? '保存中...' : '保存键位'}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Center: Spacious Split Keyboard Canvas */}
+      <div className="flex flex-1 items-center justify-center overflow-auto px-4 py-5">
+        <div
+          className="relative shrink-0"
+          style={{
+            width: `${canvasBounds.width}px`,
+            height: `${canvasBounds.height}px`,
+          }}
+        >
+          {/* Physical Keys */}
+          {SOFLE_KEYS.map((key) => {
+            const action = activeLayer?.bindings[key.pos];
+            const selected = selectedEncoder === null && selectedKeyPos === key.pos;
+            const w = (key.w ?? 1) * KEY_UNIT_PX - KEY_GAP_PX;
+            const h = (key.h ?? 1) * KEY_UNIT_PX - KEY_GAP_PX;
+            const left = key.x * KEY_UNIT_PX;
+            const top = key.y * KEY_UNIT_PX;
+
+            let transform: string | undefined;
+            let transformOrigin: string | undefined;
+            if (key.r !== undefined) {
+              const ox = ((key.rx ?? key.x) - key.x) * KEY_UNIT_PX;
+              const oy = ((key.ry ?? key.y) - key.y) * KEY_UNIT_PX;
+              transformOrigin = `${ox}px ${oy}px`;
+              transform = `rotate(${key.r}deg)`;
+            }
+
+            const isTrans = action?.id === 'KC_TRNS';
+            const isLayerKey = action?.category === 'layers';
+
+            return (
+              <button
+                key={key.pos}
+                type="button"
+                onClick={() => {
+                  setSelectedEncoder(null);
+                  setSelectedKeyPos(key.pos);
+                }}
+                style={{
+                  position: 'absolute',
+                  left: `${left}px`,
+                  top: `${top}px`,
+                  width: `${w}px`,
+                  height: `${h}px`,
+                  transform,
+                  transformOrigin,
+                  backgroundColor: selected
+                    ? 'var(--kn-hover)'
+                    : isTrans
+                      ? 'var(--kn-bg)'
+                      : 'var(--kn-surface)',
+                  borderColor: selected ? 'var(--kn-accent)' : 'var(--kn-border)',
+                  boxShadow: selected
+                    ? '0 0 0 1px var(--kn-accent), var(--kn-key-shadow)'
+                    : 'var(--kn-key-shadow)',
+                  color: isTrans
+                    ? 'var(--kn-text-quiet)'
+                    : isLayerKey
+                      ? 'var(--kn-accent)'
+                      : 'var(--kn-text)',
+                }}
+                className="flex cursor-pointer flex-col items-center justify-center rounded-lg border px-1 text-center transition hover:brightness-110"
+                title={`Pos ${key.pos} (R${key.row}C${key.col})`}
+              >
+                <span className="max-w-full truncate text-[11px] font-medium leading-tight">
+                  {action?.label ?? key.label}
+                </span>
+                {action?.sublabel && (
+                  <span
+                    className="max-w-full truncate text-[9px]"
+                    style={{ color: 'var(--kn-text-quiet)' }}
+                  >
+                    {action.sublabel}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          {/* Rotary Encoders (ENC_L / ENC_R) */}
+          {SOFLE_ENCODERS.map((enc) => {
+            const encState = activeLayer?.encoders[enc.index];
+            const cwSelected =
+              selectedEncoder?.index === enc.index && selectedEncoder.dir === 'cw';
+            const ccwSelected =
+              selectedEncoder?.index === enc.index && selectedEncoder.dir === 'ccw';
+
+            return (
+              <div
+                key={enc.index}
+                style={{
+                  position: 'absolute',
+                  left: `${enc.x * KEY_UNIT_PX - 12}px`,
+                  top: `${enc.y * KEY_UNIT_PX - 6}px`,
+                  width: '72px',
+                  backgroundColor: 'var(--kn-surface)',
+                  borderColor: cwSelected || ccwSelected ? 'var(--kn-accent)' : 'var(--kn-border)',
+                  boxShadow: 'var(--kn-key-shadow)',
+                }}
+                className="flex flex-col items-center gap-1 rounded-xl border p-1.5"
+              >
+                <span className="text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
+                  {enc.label}
+                </span>
+                <div className="flex w-full flex-col gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedKeyPos(null);
+                      setSelectedEncoder({ index: enc.index, dir: 'ccw' });
+                    }}
+                    className="flex cursor-pointer items-center justify-between rounded px-1.5 py-0.5 text-[10px]"
+                    style={{
+                      backgroundColor: ccwSelected ? 'var(--kn-accent)' : 'var(--kn-surface-2)',
+                      color: ccwSelected ? 'var(--kn-accent-fg)' : 'var(--kn-text)',
+                    }}
+                  >
+                    <RotateCcw className="h-2.5 w-2.5" />
+                    <span className="truncate">{encState?.ccw.label ?? 'Vol-'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedKeyPos(null);
+                      setSelectedEncoder({ index: enc.index, dir: 'cw' });
+                    }}
+                    className="flex cursor-pointer items-center justify-between rounded px-1.5 py-0.5 text-[10px]"
+                    style={{
+                      backgroundColor: cwSelected ? 'var(--kn-accent)' : 'var(--kn-surface-2)',
+                      color: cwSelected ? 'var(--kn-accent-fg)' : 'var(--kn-text)',
+                    }}
+                  >
+                    <RotateCw className="h-2.5 w-2.5" />
+                    <span className="truncate">{encState?.cw.label ?? 'Vol+'}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bottom Dock: Entropy-style Unified Action Picker */}
+      <div
+        className="shrink-0 border-t px-6 py-3"
+        style={{
+          backgroundColor: 'var(--kn-surface)',
+          borderColor: 'var(--kn-border-subtle)',
+        }}
+      >
+        <div className="mx-auto max-w-5xl space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1">
+              {PICKER_TABS.map((t) => {
+                const active = !search && pickerTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setSearch('');
+                      setPickerTab(t.id);
+                    }}
+                    className="cursor-pointer rounded-lg px-2.5 py-1 text-xs transition"
+                    style={{
+                      backgroundColor: active ? 'var(--kn-accent)' : 'transparent',
+                      color: active ? 'var(--kn-accent-fg)' : 'var(--kn-text-muted)',
+                      fontWeight: active ? 600 : 400,
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-[11px]" style={{ color: 'var(--kn-text-quiet)' }}>
+                {selectedEncoder
+                  ? `正在编辑：${SOFLE_ENCODERS[selectedEncoder.index].label} (${selectedEncoder.dir === 'cw' ? '顺时针' : '逆时针'})`
+                  : selectedKeyPos !== null
+                    ? `正在编辑：按键 #${selectedKeyPos}`
+                    : '请点击上方按键或编码器'}
+              </span>
+
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5"
+                  style={{ color: 'var(--kn-text-quiet)' }}
+                />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="搜索键码..."
+                  className="w-44 rounded-lg border py-1 pr-2.5 pl-8 text-xs outline-none"
+                  style={{
+                    backgroundColor: 'var(--kn-surface-2)',
+                    borderColor: 'var(--kn-border)',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto py-0.5">
+            {filteredActions.map((act) => (
+              <button
+                key={act.id}
+                type="button"
+                onClick={() => void handlePickAction(act)}
+                className="flex min-w-[44px] cursor-pointer flex-col items-center justify-center rounded-lg border px-2.5 py-1.5 text-xs transition hover:border-[var(--kn-accent)]"
+                style={{
+                  backgroundColor: 'var(--kn-surface-2)',
+                  borderColor: 'var(--kn-border)',
+                  boxShadow: 'var(--kn-key-shadow)',
+                }}
+              >
+                <span className="font-medium leading-tight">{act.label}</span>
+                {act.sublabel && (
+                  <span className="text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
+                    {act.sublabel}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

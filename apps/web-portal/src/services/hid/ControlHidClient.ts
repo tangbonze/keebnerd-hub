@@ -281,4 +281,42 @@ export class ControlHidClient {
       }
     }
   }
+
+  async findKnownVialDevice(): Promise<HIDDevice | null> {
+    if (typeof navigator === 'undefined' || !navigator.hid) return null;
+    const devices = await navigator.hid.getDevices();
+    return devices.find(hasVialHidCollection) ?? null;
+  }
+
+  observeHotplug(
+    manifest: FirmwareManifest | null,
+    onConnected: (kb: ConnectedKeyboard) => void,
+    onDisconnected: (device: HIDDevice) => void,
+  ): () => void {
+    if (typeof navigator === 'undefined' || !navigator.hid) {
+      return () => undefined;
+    }
+    const hid = navigator.hid;
+
+    const handleConnect = async (ev: HIDConnectionEvent) => {
+      if (!hasControlHidCollection(ev.device)) return;
+      try {
+        const kb = await this.identifyDevice(ev.device, manifest);
+        onConnected(kb);
+      } catch {
+        // Ignore transient enumeration errors
+      }
+    };
+
+    const handleDisconnect = (ev: HIDConnectionEvent) => {
+      onDisconnected(ev.device);
+    };
+
+    hid.addEventListener('connect', handleConnect);
+    hid.addEventListener('disconnect', handleDisconnect);
+    return () => {
+      hid.removeEventListener('connect', handleConnect);
+      hid.removeEventListener('disconnect', handleDisconnect);
+    };
+  }
 }

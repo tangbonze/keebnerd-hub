@@ -1,24 +1,20 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import type { EditorEndpoints } from '../types/keyboard';
 
 interface SettingsModalProps {
   open: boolean;
   corsProxyBaseUrl: string;
-  endpoints: EditorEndpoints;
   onClose: () => void;
-  onSave: (nextProxy: string, nextEndpoints: EditorEndpoints) => void;
+  onSave: (nextProxy: string) => void;
 }
 
 export function SettingsModal({
   open,
   corsProxyBaseUrl,
-  endpoints,
   onClose,
   onSave,
 }: SettingsModalProps) {
   const [proxy, setProxy] = useState(corsProxyBaseUrl);
-  const [ed, setEd] = useState<EditorEndpoints>(endpoints);
 
   if (!open) return null;
 
@@ -48,63 +44,15 @@ export function SettingsModal({
         </div>
 
         <div className="space-y-3 p-5 text-xs">
-          <label className="block space-y-1">
+          <label className="block space-y-1.5">
             <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
-              Cloudflare Worker CORS 代理地址（直拉 GitHub Releases 二进制）
+              Cloudflare Worker CORS 代理地址（用于直拉 GitHub Releases 二进制）
             </span>
             <input
               type="url"
               value={proxy}
               onChange={(e) => setProxy(e.target.value)}
               placeholder="https://keebnerd-cors-proxy.your-name.workers.dev"
-              className="w-full rounded-lg border px-3 py-2 font-mono text-xs"
-              style={{
-                backgroundColor: 'var(--kn-surface-2)',
-                borderColor: 'var(--kn-border)',
-              }}
-            />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
-              Vial 编辑器路径
-            </span>
-            <input
-              type="text"
-              value={ed.vial}
-              onChange={(e) => setEd({ ...ed, vial: e.target.value })}
-              className="w-full rounded-lg border px-3 py-2 font-mono text-xs"
-              style={{
-                backgroundColor: 'var(--kn-surface-2)',
-                borderColor: 'var(--kn-border)',
-              }}
-            />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
-              ZMK Studio 编辑器路径
-            </span>
-            <input
-              type="text"
-              value={ed['zmk-studio']}
-              onChange={(e) => setEd({ ...ed, 'zmk-studio': e.target.value })}
-              className="w-full rounded-lg border px-3 py-2 font-mono text-xs"
-              style={{
-                backgroundColor: 'var(--kn-surface-2)',
-                borderColor: 'var(--kn-border)',
-              }}
-            />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
-              DYA Studio 编辑器路径
-            </span>
-            <input
-              type="text"
-              value={ed.dya}
-              onChange={(e) => setEd({ ...ed, dya: e.target.value })}
               className="w-full rounded-lg border px-3 py-2 font-mono text-xs"
               style={{
                 backgroundColor: 'var(--kn-surface-2)',
@@ -132,7 +80,7 @@ export function SettingsModal({
           <button
             type="button"
             onClick={() => {
-              onSave(proxy.trim(), ed);
+              onSave(proxy.trim());
               onClose();
             }}
             className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium"

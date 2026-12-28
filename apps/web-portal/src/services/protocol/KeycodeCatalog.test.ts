@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import {
+  QK_BOOTLOADER,
+  QK_KB,
+  QK_MOMENTARY,
+  findActionById,
+  qmkCodeToAction,
+  zmkBindingToAction,
+  zmkKeyUsage,
+} from './KeycodeCatalog';
+
+describe('KeycodeCatalog', () => {
+  it('maps QMK keycodes to unified actions', () => {
+    expect(qmkCodeToAction(0x04).id).toBe('KC_A');
+    expect(qmkCodeToAction(QK_MOMENTARY | 1).id).toBe('MO_1');
+    expect(qmkCodeToAction(QK_BOOTLOADER).id).toBe('QK_BOOT');
+    expect(qmkCodeToAction(QK_KB + 5).id).toBe('ZMK_BT_CLR');
+  });
+
+  it('maps ZMK Studio bindings to unified actions', () => {
+    expect(zmkBindingToAction('Key Press', zmkKeyUsage(0x04), 0).id).toBe('KC_A');
+    expect(zmkBindingToAction('Momentary Layer', 2, 0).id).toBe('MO_2');
+    expect(zmkBindingToAction('Transparent', 0, 0).id).toBe('KC_TRNS');
+    expect(zmkBindingToAction('Bluetooth', 3, 1).id).toBe('ZMK_BT1');
+    expect(zmkBindingToAction('Bootloader', 0, 0).id).toBe('QK_BOOT');
+  });
+
+  it('preserves bidirectional ZMK and QMK metadata on catalog items', () => {
+    const space = findActionById('KC_SPC');
+    expect(space?.qmkCode).toBe(0x2c);
+    expect(space?.zmk?.param1).toBe(zmkKeyUsage(0x2c));
+  });
+});
