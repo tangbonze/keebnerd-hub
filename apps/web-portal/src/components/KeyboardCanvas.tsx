@@ -188,26 +188,23 @@ export function KeyboardCanvas({
           </button>
         </div>
 
-        {/* Right: Connect Transport / Unlock / Save */}
+        {/* Right: First-time Serial Authorization (only if needed) / Unlock / Save */}
         <div className="flex items-center gap-2">
-          {!isLiveConnected && (
+          {keyboard && !isLiveConnected && (
             <button
               type="button"
               disabled={isConnectingTransport}
               onClick={onConnectTransport}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition hover:opacity-90"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition hover:opacity-90"
               style={{
-                backgroundColor: 'var(--kn-accent)',
-                color: 'var(--kn-accent-fg)',
+                backgroundColor: 'var(--kn-surface)',
+                borderColor: 'var(--kn-accent)',
+                color: 'var(--kn-accent)',
               }}
             >
               <Usb className="h-3.5 w-3.5" />
               <span>
-                {isConnectingTransport
-                  ? '读取键值中...'
-                  : keymapState.branch === 'zmk-vial'
-                    ? '连接 Vial 改键'
-                    : '连接 Studio 串口'}
+                {isConnectingTransport ? '读取键位中...' : '首次授权改键通道'}
               </span>
             </button>
           )}

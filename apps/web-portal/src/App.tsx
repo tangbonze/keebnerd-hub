@@ -127,10 +127,13 @@ export function App() {
         } else {
           adapterRef.current = new VialProtocolAdapter();
         }
-      } else if (branch === 'dya') {
-        adapterRef.current = new DyaProtocolAdapter();
       } else {
-        adapterRef.current = new ZmkStudioProtocolAdapter();
+        const adapter =
+          branch === 'dya' ? new DyaProtocolAdapter() : new ZmkStudioProtocolAdapter();
+        adapterRef.current = adapter;
+        if (await adapter.tryAutoConnect(kb.vendorId, kb.productId)) {
+          setLiveState(await adapter.loadState());
+        }
       }
     },
     [hidClient],

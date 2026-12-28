@@ -141,7 +141,7 @@ export function TopBar({
             ) : (
               <Usb className="h-3.5 w-3.5" />
             )}
-            <span>{isConnecting ? '识别中...' : '连接 USB'}</span>
+            <span>{isConnecting ? '连接中...' : '连接键盘'}</span>
           </button>
         )}
 

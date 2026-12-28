@@ -29,6 +29,53 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
     return this.conn !== null;
   }
 
+  async tryAutoConnect(vendorId?: number, productId?: number): Promise<boolean> {
+    if (this.conn) return true;
+    if (typeof navigator === 'undefined' || !navigator.serial) return false;
+    const ports = await navigator.serial.getPorts();
+    if (!ports.length) return false;
+
+    const matched =
+      ports.find((p) => {
+        const info = p.getInfo();
+        return vendorId && productId
+          ? info.usbVendorId === vendorId && info.usbProductId === productId
+          : Boolean(info.usbVendorId);
+      }) ?? ports[0];
+
+    try {
+      await matched.open({ baudRate: 12500 });
+    } catch {
+      return false;
+    }
+
+    if (!matched.readable || !matched.writable) {
+      await matched.close().catch(() => undefined);
+      return false;
+    }
+
+    const abortController = new AbortController();
+    const info = matched.getInfo();
+    const label = `${info.usbVendorId ?? ''}:${info.usbProductId ?? ''}`;
+    abortController.signal.addEventListener('abort', async () => {
+      await matched.writable?.close().catch(() => undefined);
+      await matched.readable?.cancel().catch(() => undefined);
+      await matched.close().catch(() => undefined);
+    });
+
+    this.abortController = abortController;
+    this.conn = create_rpc_connection(
+      {
+        label,
+        abortController,
+        readable: matched.readable,
+        writable: matched.writable,
+      },
+      { signal: abortController.signal },
+    );
+    return true;
+  }
+
   async connect(): Promise<void> {
     if (this.conn) return;
     if (typeof navigator === 'undefined' || !navigator.serial) {
