@@ -220,6 +220,28 @@ export function App() {
     }
   }, [hidClient, manifest, attachBranchAdapter]);
 
+  const handleSilentReconnect = useCallback(async () => {
+    const attempt = async () => {
+      try {
+        const kb = await hidClient.reconnectKnown(manifest);
+        if (kb) {
+          setKeyboard(kb);
+          await attachBranchAdapter(kb);
+          return true;
+        }
+      } catch {
+        // Silent reconnect should never surface permission-gesture errors
+      }
+      return false;
+    };
+    const ok = await attempt();
+    if (!ok) {
+      window.setTimeout(() => {
+        void attempt();
+      }, 1800);
+    }
+  }, [hidClient, manifest, attachBranchAdapter]);
+
   const handleConnectTransport = useCallback(async () => {
     setErrorBanner(null);
     setIsConnectingTransport(true);
@@ -557,7 +579,7 @@ export function App() {
               setLiveState(null);
             }}
             onFlashCompleted={() => {
-              void handleConnect();
+              void handleSilentReconnect();
             }}
           />
         )}
