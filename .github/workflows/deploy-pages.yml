@@ -43,7 +43,7 @@ jobs:
         run: npm run manifest:generate
 
       - name: Bundle unified-theme sub-editors
-        if: ${{ inputs.bundle_editors != false }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.bundle_editors != false }}
         run: bash scripts/build-editors.sh
 
       - name: Build web-portal for GitHub Pages
