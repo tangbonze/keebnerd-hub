@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -82,6 +82,21 @@ export function KeyboardCanvas({
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
   const [holdTapMode, setHoldTapMode] = useState<'lt' | 'mt' | null>(null);
+  const [authNudgeTicks, setAuthNudgeTicks] = useState(0);
+
+  useEffect(() => {
+    if (authNudgeTicks <= 0) return;
+    const timer = window.setTimeout(() => {
+      setAuthNudgeTicks((n) => Math.max(0, n - 1));
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [authNudgeTicks]);
+
+  useEffect(() => {
+    if (isLiveConnected) {
+      setAuthNudgeTicks(0);
+    }
+  }, [isLiveConnected]);
 
   const safeLayerIdx = Math.min(layerIndex, Math.max(0, keymapState.layers.length - 1));
   const activeLayer = keymapState.layers[safeLayerIdx];
@@ -113,6 +128,10 @@ export function KeyboardCanvas({
   }, [layout]);
 
   async function handlePickAction(action: UnifiedKeyAction) {
+    if (keyboard && !isLiveConnected) {
+      setAuthNudgeTicks(6);
+      return;
+    }
     if (selectedEncoder !== null) {
       await onAssignEncoder(safeLayerIdx, selectedEncoder.index, selectedEncoder.dir, action);
       return;
@@ -236,19 +255,37 @@ export function KeyboardCanvas({
           </button>
         </div>
 
-        {/* Right: First-time Serial Authorization (only if needed) / Unlock / Save */}
+        {/* Right: First-time Keymap Edit Authorization (flashes if user edits before authorizing) */}
         <div className="flex min-w-0 items-center gap-2 md:justify-self-end">
           {keyboard && !isLiveConnected && (
             <button
               type="button"
               disabled={isConnectingTransport}
-              onClick={onConnectTransport}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--kn-surface)',
-                borderColor: 'var(--kn-accent)',
-                color: 'var(--kn-accent)',
+              onClick={() => {
+                setAuthNudgeTicks(0);
+                onConnectTransport();
               }}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition duration-150 hover:opacity-90 ${
+                authNudgeTicks % 2 === 1 ? 'scale-105' : ''
+              }`}
+              style={
+                authNudgeTicks % 2 === 1
+                  ? {
+                      backgroundColor: 'var(--kn-accent)',
+                      borderColor: 'var(--kn-accent)',
+                      color: 'var(--kn-accent-fg)',
+                      boxShadow: '0 0 0 3px color-mix(in srgb, var(--kn-accent) 35%, transparent)',
+                    }
+                  : {
+                      backgroundColor: 'var(--kn-surface)',
+                      borderColor: 'var(--kn-accent)',
+                      color: 'var(--kn-accent)',
+                      boxShadow:
+                        authNudgeTicks > 0
+                          ? '0 0 0 2px color-mix(in srgb, var(--kn-accent) 25%, transparent)'
+                          : undefined,
+                    }
+              }
             >
               <Usb className="h-3.5 w-3.5" />
               <span>

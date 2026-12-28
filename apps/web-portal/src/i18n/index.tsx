@@ -63,7 +63,7 @@ const EN_MESSAGES = {
   keymap: {
     awaitingUsb: (model: string) => `${model} · Awaiting USB`,
     plugToDetect: 'Plug in USB to auto-detect branch',
-    authorizeChannel: 'Authorize Keymap Channel',
+    authorizeChannel: 'Authorize Keymap Edit',
     readingKeymap: 'Reading Keymap...',
     unlock: 'Unlock Keyboard',
     ready: 'Ready',
@@ -374,7 +374,7 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
   keymap: {
     awaitingUsb: (model: string) => `${model} · 等待识别`,
     plugToDetect: '插线自动匹配分支',
-    authorizeChannel: '首次授权改键通道',
+    authorizeChannel: '授权 Keymap 修改',
     readingKeymap: '读取键位中...',
     unlock: '解锁键盘',
     ready: '已就绪',
