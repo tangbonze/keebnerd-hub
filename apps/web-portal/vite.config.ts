@@ -4,6 +4,11 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? './',
+  resolve: {
+    alias: {
+      'protobufjs/minimal': 'protobufjs/minimal.js',
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -22,5 +27,10 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    server: {
+      deps: {
+        inline: ['@zmkfirmware/zmk-studio-ts-client'],
+      },
+    },
   },
 });

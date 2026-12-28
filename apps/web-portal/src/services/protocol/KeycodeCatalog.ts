@@ -167,6 +167,24 @@ export const KEYCODE_CATALOG: readonly UnifiedKeyAction[] = [
   { id: 'QK_BOOT', label: 'Boot', sublabel: '进DFU', category: 'zmk', qmkCode: QK_BOOTLOADER, zmk: { behaviorHint: 'bootload', param1: 0, param2: 0 } },
   { id: 'QK_RBT', label: 'Reset', sublabel: '软重启', category: 'zmk', qmkCode: QK_REBOOT, zmk: { behaviorHint: 'sysreset', param1: 0, param2: 0 } },
   { id: 'QK_CW', label: 'CapsW', sublabel: 'CapsWord', category: 'zmk', qmkCode: QK_CAPS_WORD, zmk: { behaviorHint: 'caps_word', param1: 0, param2: 0 } },
+
+  // Macros (0..15) & Tap Dance (0..7)
+  ...Array.from({ length: 16 }, (_, m) => ({
+    id: `MACRO_${m}`,
+    label: `M(${m})`,
+    sublabel: `宏 ${m}`,
+    category: 'special' as const,
+    qmkCode: 0x7700 | m,
+    zmk: { behaviorHint: 'ft_vial_macro', param1: m, param2: 0 },
+  })),
+  ...Array.from({ length: 8 }, (_, t) => ({
+    id: `TD_${t}`,
+    label: `TD(${t})`,
+    sublabel: `连击 ${t}`,
+    category: 'special' as const,
+    qmkCode: 0x5700 | t,
+    zmk: { behaviorHint: 'ft_vial_tap_dance', param1: t, param2: 0 },
+  })),
 ];
 
 const BY_ID = new Map<string, UnifiedKeyAction>(KEYCODE_CATALOG.map((k) => [k.id, k]));

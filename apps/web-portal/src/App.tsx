@@ -2,10 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TopBar } from './components/TopBar';
 import { ACCENT_SWATCHES, BottomBar } from './components/BottomBar';
 import { KeyboardCanvas } from './components/KeyboardCanvas';
+import { CombosPanel } from './components/CombosPanel';
+import { DynamicMacrosPanel } from './components/DynamicMacrosPanel';
 import { AdvancedPanel } from './components/AdvancedPanel';
 import { FirmwareWorkspace } from './components/FirmwareWorkspace';
 import { SettingsModal } from './components/SettingsModal';
-import { createSoflePreviewLayers } from './data/layouts/sofle';
+import {
+  createSoflePreviewCombos,
+  createSoflePreviewKeyOverrides,
+  createSoflePreviewLayers,
+  createSoflePreviewMacros,
+  createSoflePreviewTapDances,
+} from './data/layouts/sofle';
 import { ControlHidClient } from './services/hid/ControlHidClient';
 import { FirmwareService, compareSemver } from './services/github/FirmwareService';
 import { VialProtocolAdapter } from './services/protocol/VialProtocolAdapter';
@@ -13,8 +21,12 @@ import { ZmkStudioProtocolAdapter } from './services/protocol/ZmkStudioProtocolA
 import { DyaProtocolAdapter } from './services/protocol/DyaProtocolAdapter';
 import type {
   KeymapProtocolAdapter,
+  UnifiedCombo,
   UnifiedKeyAction,
+  UnifiedKeyOverride,
   UnifiedKeymapState,
+  UnifiedMacro,
+  UnifiedTapDance,
 } from './services/protocol/types';
 import type {
   AccentId,
@@ -26,7 +38,7 @@ import type {
 } from './types/keyboard';
 
 function buildPreviewState(branch: FirmwareBranchId): UnifiedKeymapState {
-  const b = branch === 'unknown' ? 'zmk-studio' : branch;
+  const b = branch === 'unknown' ? 'zmk-vial' : branch;
   return {
     branch: b,
     deviceName: 'Sofle (预览)',
@@ -37,9 +49,11 @@ function buildPreviewState(branch: FirmwareBranchId): UnifiedKeymapState {
       hasMacros: b === 'zmk-vial' || b === 'dya',
       hasTapDance: b === 'zmk-vial',
       hasCombos: b === 'zmk-vial' || b === 'dya',
+      hasKeyOverrides: b === 'zmk-vial',
       hasDyaExtensions: b === 'dya',
       supportsLayerMgmt: b !== 'zmk-vial',
       requiresExplicitSave: b !== 'zmk-vial',
+      comboTriggerMode: b === 'dya' ? 'position' : b === 'zmk-vial' ? 'keycode' : 'none',
       transportLabel:
         b === 'zmk-vial'
           ? 'WebHID (Vial 0xFF60)'
@@ -48,10 +62,10 @@ function buildPreviewState(branch: FirmwareBranchId): UnifiedKeymapState {
             : 'WebSerial (ZMK Studio RPC)',
     },
     layers: createSoflePreviewLayers(),
-    macroCount: 16,
-    tapDanceCount: 8,
-    comboCount: 8,
-    keyOverrideCount: 4,
+    combos: createSoflePreviewCombos(b === 'dya' ? 'position' : 'keycode'),
+    tapDances: createSoflePreviewTapDances(),
+    macros: createSoflePreviewMacros(),
+    keyOverrides: createSoflePreviewKeyOverrides(),
     dyaDetails:
       b === 'dya'
         ? { behaviorsCount: 0, hasRuntimeSensorRotate: true, hasPointingBehaviors: true }
@@ -73,10 +87,10 @@ export function App() {
   const [manifest, setManifest] = useState<FirmwareManifest | null>(null);
   const [keyboard, setKeyboard] = useState<ConnectedKeyboard | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('keymap');
-  const [previewBranch, setPreviewBranch] = useState<FirmwareBranchId>('zmk-studio');
+  const [detectedBranch, setDetectedBranch] = useState<FirmwareBranchId>('zmk-vial');
   const [liveState, setLiveState] = useState<UnifiedKeymapState | null>(null);
   const [previewState, setPreviewState] = useState<UnifiedKeymapState>(() =>
-    buildPreviewState('zmk-studio'),
+    buildPreviewState('zmk-vial'),
   );
   const [isConnecting, setIsConnecting] = useState(false);
   const [isConnectingTransport, setIsConnectingTransport] = useState(false);
@@ -104,9 +118,13 @@ export function App() {
 
   useEffect(() => {
     if (!liveState) {
-      setPreviewState(buildPreviewState(keyboard?.branch && keyboard.branch !== 'unknown' ? keyboard.branch : previewBranch));
+      setPreviewState(
+        buildPreviewState(
+          keyboard?.branch && keyboard.branch !== 'unknown' ? keyboard.branch : detectedBranch,
+        ),
+      );
     }
-  }, [previewBranch, keyboard, liveState]);
+  }, [detectedBranch, keyboard, liveState]);
 
   const attachBranchAdapter = useCallback(
     async (kb: ConnectedKeyboard) => {
@@ -115,7 +133,7 @@ export function App() {
       setLiveState(null);
 
       const branch = kb.branch === 'unknown' ? 'zmk-studio' : kb.branch;
-      setPreviewBranch(branch);
+      setDetectedBranch(branch);
 
       if (branch === 'zmk-vial') {
         const vialDev = await hidClient.findKnownVialDevice();
@@ -201,7 +219,7 @@ export function App() {
     setIsConnectingTransport(true);
     try {
       const targetBranch =
-        keyboard?.branch && keyboard.branch !== 'unknown' ? keyboard.branch : previewBranch;
+        keyboard?.branch && keyboard.branch !== 'unknown' ? keyboard.branch : detectedBranch;
       if (!adapterRef.current || adapterRef.current.branch !== targetBranch) {
         adapterRef.current =
           targetBranch === 'zmk-vial'
@@ -211,14 +229,13 @@ export function App() {
               : new ZmkStudioProtocolAdapter();
       }
       await adapterRef.current.connect();
-      const loaded = await adapterRef.current.loadState();
-      setLiveState(loaded);
+      setLiveState(await adapterRef.current.loadState());
     } catch (err) {
       setErrorBanner(err instanceof Error ? err.message : String(err));
     } finally {
       setIsConnectingTransport(false);
     }
-  }, [keyboard, previewBranch]);
+  }, [keyboard, detectedBranch]);
 
   const handleDisconnect = useCallback(async () => {
     await adapterRef.current?.disconnect();
@@ -236,21 +253,19 @@ export function App() {
       if (liveState && adapterRef.current?.isConnected()) {
         try {
           await adapterRef.current.setKeyBinding(layerIndex, keyPosition, action);
-          setLiveState((prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              hasUnsavedChanges: prev.capabilities.requiresExplicitSave,
-              layers: prev.layers.map((l) =>
-                l.index === layerIndex
-                  ? {
-                      ...l,
-                      bindings: l.bindings.map((b, i) => (i === keyPosition ? action : b)),
-                    }
-                  : l,
-              ),
-            };
-          });
+          setLiveState((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  hasUnsavedChanges: prev.capabilities.requiresExplicitSave,
+                  layers: prev.layers.map((l) =>
+                    l.index === layerIndex
+                      ? { ...l, bindings: l.bindings.map((b, i) => (i === keyPosition ? action : b)) }
+                      : l,
+                  ),
+                }
+              : prev,
+          );
         } catch (err) {
           setErrorBanner(err instanceof Error ? err.message : String(err));
         }
@@ -261,10 +276,7 @@ export function App() {
         ...prev,
         layers: prev.layers.map((l) =>
           l.index === layerIndex
-            ? {
-                ...l,
-                bindings: l.bindings.map((b, i) => (i === keyPosition ? action : b)),
-              }
+            ? { ...l, bindings: l.bindings.map((b, i) => (i === keyPosition ? action : b)) }
             : l,
         ),
       }));
@@ -283,22 +295,23 @@ export function App() {
       if (liveState && adapterRef.current?.setEncoderBinding && adapterRef.current.isConnected()) {
         try {
           await adapterRef.current.setEncoderBinding(layerIndex, encoderIndex, direction, action);
-          setLiveState((prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              layers: prev.layers.map((l) =>
-                l.index === layerIndex
-                  ? {
-                      ...l,
-                      encoders: l.encoders.map((e, i) =>
-                        i === encoderIndex ? { ...e, [direction]: action } : e,
-                      ),
-                    }
-                  : l,
-              ),
-            };
-          });
+          setLiveState((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  layers: prev.layers.map((l) =>
+                    l.index === layerIndex
+                      ? {
+                          ...l,
+                          encoders: l.encoders.map((e, i) =>
+                            i === encoderIndex ? { ...e, [direction]: action } : e,
+                          ),
+                        }
+                      : l,
+                  ),
+                }
+              : prev,
+          );
         } catch (err) {
           setErrorBanner(err instanceof Error ? err.message : String(err));
         }
@@ -317,6 +330,105 @@ export function App() {
               }
             : l,
         ),
+      }));
+    },
+    [liveState],
+  );
+
+  const handleSaveCombo = useCallback(
+    async (combo: UnifiedCombo) => {
+      setErrorBanner(null);
+      if (liveState && adapterRef.current?.saveCombo && adapterRef.current.isConnected()) {
+        try {
+          await adapterRef.current.saveCombo(combo);
+          setLiveState((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  combos: prev.combos.map((c) => (c.index === combo.index ? combo : c)),
+                }
+              : prev,
+          );
+        } catch (err) {
+          setErrorBanner(err instanceof Error ? err.message : String(err));
+        }
+        return;
+      }
+      setPreviewState((prev) => ({
+        ...prev,
+        combos: prev.combos.map((c) => (c.index === combo.index ? combo : c)),
+      }));
+    },
+    [liveState],
+  );
+
+  const handleSaveTapDance = useCallback(
+    async (td: UnifiedTapDance) => {
+      setErrorBanner(null);
+      if (liveState && adapterRef.current?.saveTapDance && adapterRef.current.isConnected()) {
+        try {
+          await adapterRef.current.saveTapDance(td);
+          setLiveState((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  tapDances: prev.tapDances.map((t) => (t.index === td.index ? td : t)),
+                }
+              : prev,
+          );
+        } catch (err) {
+          setErrorBanner(err instanceof Error ? err.message : String(err));
+        }
+        return;
+      }
+      setPreviewState((prev) => ({
+        ...prev,
+        tapDances: prev.tapDances.map((t) => (t.index === td.index ? td : t)),
+      }));
+    },
+    [liveState],
+  );
+
+  const handleSaveMacro = useCallback(
+    async (macro: UnifiedMacro) => {
+      setErrorBanner(null);
+      const nextAll = currentKeymapState.macros.map((m) => (m.index === macro.index ? macro : m));
+      if (liveState && adapterRef.current?.saveMacro && adapterRef.current.isConnected()) {
+        try {
+          await adapterRef.current.saveMacro(macro, nextAll);
+          setLiveState((prev) => (prev ? { ...prev, macros: nextAll } : prev));
+        } catch (err) {
+          setErrorBanner(err instanceof Error ? err.message : String(err));
+        }
+        return;
+      }
+      setPreviewState((prev) => ({ ...prev, macros: nextAll }));
+    },
+    [liveState, currentKeymapState.macros],
+  );
+
+  const handleSaveKeyOverride = useCallback(
+    async (ko: UnifiedKeyOverride) => {
+      setErrorBanner(null);
+      if (liveState && adapterRef.current?.saveKeyOverride && adapterRef.current.isConnected()) {
+        try {
+          await adapterRef.current.saveKeyOverride(ko);
+          setLiveState((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  keyOverrides: prev.keyOverrides.map((k) => (k.index === ko.index ? ko : k)),
+                }
+              : prev,
+          );
+        } catch (err) {
+          setErrorBanner(err instanceof Error ? err.message : String(err));
+        }
+        return;
+      }
+      setPreviewState((prev) => ({
+        ...prev,
+        keyOverrides: prev.keyOverrides.map((k) => (k.index === ko.index ? ko : k)),
       }));
     },
     [liveState],
@@ -396,6 +508,24 @@ export function App() {
             onAssignEncoder={handleAssignEncoder}
             onSave={handleSave}
             onDiscard={adapterRef.current?.discardChanges ? handleDiscard : undefined}
+          />
+        )}
+
+        {activeTab === 'combos' && (
+          <CombosPanel
+            keymapState={currentKeymapState}
+            isLiveConnected={Boolean(liveState)}
+            onSaveCombo={handleSaveCombo}
+          />
+        )}
+
+        {activeTab === 'macros' && (
+          <DynamicMacrosPanel
+            keymapState={currentKeymapState}
+            isLiveConnected={Boolean(liveState)}
+            onSaveMacro={handleSaveMacro}
+            onSaveTapDance={handleSaveTapDance}
+            onSaveKeyOverride={handleSaveKeyOverride}
           />
         )}
 

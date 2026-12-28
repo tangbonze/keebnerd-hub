@@ -1,4 +1,11 @@
-import type { UnifiedKeyAction, UnifiedLayer } from '../../services/protocol/types';
+import type {
+  UnifiedCombo,
+  UnifiedKeyAction,
+  UnifiedKeyOverride,
+  UnifiedLayer,
+  UnifiedMacro,
+  UnifiedTapDance,
+} from '../../services/protocol/types';
 import { findActionById, qmkCodeToAction } from '../../services/protocol/KeycodeCatalog';
 
 export interface PhysicalKeyDef {
@@ -115,8 +122,8 @@ export const SOFLE_KEYS: readonly PhysicalKeyDef[] = [
   { pos: 51, label: 'ALT', row: 4, col: 1, x: 2.75, y: 4.12 },
   { pos: 52, label: 'CTRL', row: 4, col: 2, x: 3.75, y: 4.12 },
   { pos: 53, label: 'LWR', row: 4, col: 3, x: 4.9, y: 4.12, r: 12, rx: 4.9, ry: 4.12 },
-  { pos: 54, label: 'ENT', row: 4, col: 4, x: 6, y: 3.83, r: 24, rx: 6, ry: 4.33, h: 1.5 },
-  { pos: 55, label: 'SPC', row: 4, col: 5, x: 8, y: 3.83, r: -24, rx: 9, ry: 4.33, h: 1.5 },
+  { pos: 54, label: 'ENT', row: 4, col: 4, x: 6, y: 4.24, r: 24, rx: 6, ry: 4.24 },
+  { pos: 55, label: 'SPC', row: 4, col: 5, x: 8, y: 4.24, r: -24, rx: 9, ry: 4.24 },
   { pos: 56, label: 'RSE', row: 4, col: 6, x: 9.1, y: 4.12, r: -12, rx: 10.1, ry: 4.12 },
   { pos: 57, label: 'CTRL', row: 4, col: 7, x: 10.25, y: 4.12 },
   { pos: 58, label: 'ALT', row: 4, col: 8, x: 11.25, y: 4.12 },
@@ -181,4 +188,60 @@ export function createSoflePreviewLayers(): UnifiedLayer[] {
       ],
     };
   });
+}
+
+export function createSoflePreviewCombos(mode: 'keycode' | 'position' = 'keycode'): UnifiedCombo[] {
+  const base: UnifiedCombo[] = [
+    {
+      index: 0,
+      name: 'Esc Combo',
+      mode,
+      triggers: [findActionById('KC_J')!, findActionById('KC_K')!],
+      keyPositions: [31, 32],
+      output: findActionById('KC_ESC')!,
+      enabled: true,
+    },
+    ...Array.from({ length: 7 }, (_, i) => ({
+      index: i + 1,
+      name: `Slot ${i + 1}`,
+      mode,
+      triggers: [],
+      keyPositions: [],
+      output: findActionById('KC_NO')!,
+      enabled: false,
+    })),
+  ];
+  return base;
+}
+
+export function createSoflePreviewTapDances(): UnifiedTapDance[] {
+  return Array.from({ length: 8 }, (_, i) => ({
+    index: i,
+    onTap: i === 0 ? findActionById('KC_SCLN')! : findActionById('KC_NO')!,
+    onHold: i === 0 ? findActionById('KC_LCTL')! : findActionById('KC_NO')!,
+    onDoubleTap: findActionById('KC_NO')!,
+    onTapHold: findActionById('KC_NO')!,
+    tappingTerm: 200,
+  }));
+}
+
+export function createSoflePreviewMacros(): UnifiedMacro[] {
+  return Array.from({ length: 8 }, (_, i) => ({
+    index: i,
+    name: `Macro ${i}`,
+    steps: i === 0 ? [{ type: 'text', text: 'KeebNERD' }] : [],
+  }));
+}
+
+export function createSoflePreviewKeyOverrides(): UnifiedKeyOverride[] {
+  return Array.from({ length: 4 }, (_, i) => ({
+    index: i,
+    trigger: findActionById('KC_NO')!,
+    replacement: findActionById('KC_NO')!,
+    layers: 0xffff,
+    triggerMods: 0,
+    negativeModMask: 0,
+    suppressedMods: 0,
+    enabled: false,
+  }));
 }

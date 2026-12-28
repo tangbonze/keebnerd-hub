@@ -4,21 +4,29 @@ import {
   SOFLE_MATRIX_ROWS,
   SOFLE_POS_TO_MATRIX,
 } from '../../data/layouts/sofle';
-import { qmkCodeToAction } from './KeycodeCatalog';
+import { QK_NO, qmkCodeToAction } from './KeycodeCatalog';
 import type {
   KeymapProtocolAdapter,
+  UnifiedCombo,
   UnifiedKeyAction,
+  UnifiedKeyOverride,
   UnifiedKeymapState,
   UnifiedLayer,
+  UnifiedMacro,
+  UnifiedMacroStep,
+  UnifiedTapDance,
 } from './types';
 import { VIAL_HID_USAGE, VIAL_HID_USAGE_PAGE, hasVialHidCollection } from '../hid/ControlHidClient';
 
 const VIAL_EPSIZE = 32;
 
+const CMD_SET_KEYCODE = 0x05;
 const CMD_GET_MACRO_COUNT = 0x0c;
+const CMD_GET_MACRO_BUFFER_SIZE = 0x0d;
+const CMD_GET_MACRO_BUFFER = 0x0e;
+const CMD_SET_MACRO_BUFFER = 0x0f;
 const CMD_GET_LAYER_COUNT = 0x11;
 const CMD_GET_KEYMAP_BUFFER = 0x12;
-const CMD_SET_KEYCODE = 0x05;
 const CMD_VIAL_PREFIX = 0xfe;
 
 const VIAL_GET_KEYBOARD_ID = 0x00;
@@ -28,6 +36,14 @@ const VIAL_GET_UNLOCK_STATUS = 0x05;
 const VIAL_UNLOCK_START = 0x06;
 const VIAL_UNLOCK_POLL = 0x07;
 const VIAL_DYNAMIC_ENTRY_OP = 0x0d;
+
+function le16(buf: Uint8Array, off: number): number {
+  return buf[off] | (buf[off + 1] << 8);
+}
+
+function putLe16(val: number): [number, number] {
+  return [val & 0xff, (val >>> 8) & 0xff];
+}
 
 export function decodeVialKeymapBuffer(
   buffer: Uint8Array,
@@ -60,10 +76,182 @@ export function decodeVialKeymapBuffer(
   return layers;
 }
 
+export function decodeVialCombo(index: number, entry: Uint8Array): UnifiedCombo {
+  const triggers: UnifiedKeyAction[] = [];
+  for (let i = 0; i < 4; i++) {
+    const kc = le16(entry, i * 2);
+    if (kc !== QK_NO) {
+      triggers.push(qmkCodeToAction(kc));
+    }
+  }
+  const outputKc = le16(entry, 8);
+  return {
+    index,
+    mode: 'keycode',
+    triggers,
+    keyPositions: [],
+    output: qmkCodeToAction(outputKc),
+    enabled: triggers.length >= 2 && outputKc !== QK_NO,
+  };
+}
+
+export function encodeVialCombo(combo: UnifiedCombo): number[] {
+  const bytes: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    const kc = combo.triggers[i]?.qmkCode ?? QK_NO;
+    bytes.push(...putLe16(kc));
+  }
+  bytes.push(...putLe16(combo.output.qmkCode));
+  return bytes;
+}
+
+export function decodeVialTapDance(index: number, entry: Uint8Array): UnifiedTapDance {
+  return {
+    index,
+    onTap: qmkCodeToAction(le16(entry, 0)),
+    onHold: qmkCodeToAction(le16(entry, 2)),
+    onDoubleTap: qmkCodeToAction(le16(entry, 4)),
+    onTapHold: qmkCodeToAction(le16(entry, 6)),
+    tappingTerm: le16(entry, 8) || 200,
+  };
+}
+
+export function encodeVialTapDance(td: UnifiedTapDance): number[] {
+  return [
+    ...putLe16(td.onTap.qmkCode),
+    ...putLe16(td.onHold.qmkCode),
+    ...putLe16(td.onDoubleTap.qmkCode),
+    ...putLe16(td.onTapHold.qmkCode),
+    ...putLe16(td.tappingTerm),
+  ];
+}
+
+export function decodeVialKeyOverride(index: number, entry: Uint8Array): UnifiedKeyOverride {
+  return {
+    index,
+    trigger: qmkCodeToAction(le16(entry, 0)),
+    replacement: qmkCodeToAction(le16(entry, 2)),
+    layers: le16(entry, 4),
+    triggerMods: entry[6] ?? 0,
+    negativeModMask: entry[7] ?? 0,
+    suppressedMods: entry[8] ?? 0,
+    enabled: ((entry[9] ?? 0) & 0x80) !== 0,
+  };
+}
+
+export function encodeVialKeyOverride(ko: UnifiedKeyOverride): number[] {
+  const baseOpts = ko.enabled ? 0x87 : 0x07;
+  return [
+    ...putLe16(ko.trigger.qmkCode),
+    ...putLe16(ko.replacement.qmkCode),
+    ...putLe16(ko.layers),
+    ko.triggerMods & 0xff,
+    ko.negativeModMask & 0xff,
+    ko.suppressedMods & 0xff,
+    baseOpts,
+  ];
+}
+
+export function decodeVialMacroBuffer(buffer: Uint8Array, macroCount: number): UnifiedMacro[] {
+  const macros: UnifiedMacro[] = [];
+  let off = 0;
+
+  for (let idx = 0; idx < macroCount; idx++) {
+    const steps: UnifiedMacroStep[] = [];
+    let textAcc = '';
+
+    const flushText = () => {
+      if (textAcc.length > 0) {
+        steps.push({ type: 'text', text: textAcc });
+        textAcc = '';
+      }
+    };
+
+    while (off < buffer.length && buffer[off] !== 0) {
+      const c = buffer[off++];
+      if (c === 0x01 && off < buffer.length) {
+        flushText();
+        const act = buffer[off++];
+        if (act >= 1 && act <= 3 && off < buffer.length) {
+          const kc = buffer[off++];
+          const type = act === 1 ? 'tap' : act === 2 ? 'down' : 'up';
+          steps.push({ type, action: qmkCodeToAction(kc) });
+        } else if (act === 4 && off + 1 < buffer.length) {
+          const d0 = buffer[off++];
+          const d1 = buffer[off++];
+          const ms = (d0 - 1) + (d1 - 1) * 255;
+          steps.push({ type: 'delay', ms: Math.max(0, ms) });
+        } else if (act >= 5 && act <= 7 && off + 1 < buffer.length) {
+          let kc = buffer[off] | (buffer[off + 1] << 8);
+          off += 2;
+          if (kc > 0xff00) kc = (kc & 0xff) << 8;
+          const type = act === 5 ? 'tap' : act === 6 ? 'down' : 'up';
+          steps.push({ type, action: qmkCodeToAction(kc) });
+        }
+      } else {
+        textAcc += String.fromCharCode(c);
+      }
+    }
+    flushText();
+    if (off < buffer.length && buffer[off] === 0) off++;
+
+    macros.push({
+      index: idx,
+      name: `Macro ${idx}`,
+      steps,
+    });
+  }
+
+  return macros;
+}
+
+export function encodeVialMacroBuffer(macros: UnifiedMacro[], maxBytes: number): Uint8Array {
+  const out: number[] = [];
+  for (const m of macros) {
+    for (const step of m.steps) {
+      if (step.type === 'text') {
+        for (const ch of step.text) {
+          const code = ch.charCodeAt(0);
+          if (code >= 0x20 && code <= 0x7e) {
+            out.push(code);
+          }
+        }
+      } else if (step.type === 'delay') {
+        const clamped = Math.max(0, Math.min(65024, Math.round(step.ms)));
+        const d0 = (clamped % 255) + 1;
+        const d1 = Math.floor(clamped / 255) + 1;
+        out.push(0x01, 0x04, d0, d1);
+      } else {
+        let kc = step.action.qmkCode & 0xffff;
+        if (kc > 0xff && (kc & 0xff) === 0) {
+          kc = 0xff00 | (kc >> 8);
+        }
+        if (kc <= 0xff) {
+          const act = step.type === 'tap' ? 1 : step.type === 'down' ? 2 : 3;
+          out.push(0x01, act, kc);
+        } else {
+          const act = step.type === 'tap' ? 5 : step.type === 'down' ? 6 : 7;
+          out.push(0x01, act, kc & 0xff, (kc >> 8) & 0xff);
+        }
+      }
+    }
+    out.push(0x00);
+  }
+
+  if (out.length > maxBytes) {
+    throw new Error(`宏总长度超出固件缓冲上限 (${out.length}/${maxBytes} B)`);
+  }
+
+  const buf = new Uint8Array(maxBytes);
+  buf.set(out);
+  return buf;
+}
+
 export class VialProtocolAdapter implements KeymapProtocolAdapter {
   readonly branch = 'zmk-vial' as const;
   private device: HIDDevice | null = null;
   private pendingLock = Promise.resolve();
+  private macroBufferSize = 1024;
 
   constructor(existingDevice?: HIDDevice | null) {
     if (existingDevice && hasVialHidCollection(existingDevice)) {
@@ -132,9 +320,7 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
         const onReport = (ev: HIDInputReportEvent) => {
           window.clearTimeout(timer);
           dev.removeEventListener('inputreport', onReport);
-          resolve(
-            new Uint8Array(ev.data.buffer, ev.data.byteOffset, ev.data.byteLength),
-          );
+          resolve(new Uint8Array(ev.data.buffer, ev.data.byteOffset, ev.data.byteLength));
         };
 
         dev.addEventListener('inputreport', onReport);
@@ -164,8 +350,11 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
     const unlockRsp = await this.transact([CMD_VIAL_PREFIX, VIAL_GET_UNLOCK_STATUS]);
     const unlocked = unlockRsp[0] === 1;
 
-    const macroRsp = await this.transact([CMD_GET_MACRO_COUNT]);
-    const macroCount = macroRsp[1] ?? 0;
+    const macroCntRsp = await this.transact([CMD_GET_MACRO_COUNT]);
+    const macroCount = macroCntRsp[1] ?? 0;
+
+    const macroBufSizeRsp = await this.transact([CMD_GET_MACRO_BUFFER_SIZE]);
+    this.macroBufferSize = ((macroBufSizeRsp[1] ?? 0) << 8) | (macroBufSizeRsp[2] ?? 0);
 
     const dynRsp = await this.transact([CMD_VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, 0x00]);
     const tapDanceCount = dynRsp[0] ?? 0;
@@ -210,6 +399,50 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
       });
     }
 
+    // Load Combos
+    const combos: UnifiedCombo[] = [];
+    for (let i = 0; i < comboCount; i++) {
+      const rsp = await this.transact([CMD_VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, 0x03, i]);
+      if (rsp[0] === 1) {
+        combos.push(decodeVialCombo(i, rsp.subarray(1, 11)));
+      }
+    }
+
+    // Load Tap Dances
+    const tapDances: UnifiedTapDance[] = [];
+    for (let i = 0; i < tapDanceCount; i++) {
+      const rsp = await this.transact([CMD_VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, 0x01, i]);
+      if (rsp[0] === 1) {
+        tapDances.push(decodeVialTapDance(i, rsp.subarray(1, 11)));
+      }
+    }
+
+    // Load Key Overrides
+    const keyOverrides: UnifiedKeyOverride[] = [];
+    for (let i = 0; i < keyOverrideCount; i++) {
+      const rsp = await this.transact([CMD_VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, 0x05, i]);
+      if (rsp[0] === 1) {
+        keyOverrides.push(decodeVialKeyOverride(i, rsp.subarray(1, 11)));
+      }
+    }
+
+    // Load Macros
+    let macros: UnifiedMacro[] = [];
+    if (macroCount > 0 && this.macroBufferSize > 0) {
+      const mBuf = new Uint8Array(this.macroBufferSize);
+      for (let offset = 0; offset < this.macroBufferSize; offset += 28) {
+        const size = Math.min(28, this.macroBufferSize - offset);
+        const rsp = await this.transact([
+          CMD_GET_MACRO_BUFFER,
+          (offset >> 8) & 0xff,
+          offset & 0xff,
+          size,
+        ]);
+        mBuf.set(rsp.subarray(4, 4 + size), offset);
+      }
+      macros = decodeVialMacroBuffer(mBuf, macroCount);
+    }
+
     return {
       branch: 'zmk-vial',
       deviceName: this.device?.productName || 'Sofle Vial',
@@ -217,19 +450,22 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
       hasUnsavedChanges: false,
       capabilities: {
         hasEncoders: true,
-        hasMacros: true,
-        hasTapDance: true,
-        hasCombos: true,
+        hasMacros: macroCount > 0,
+        hasTapDance: tapDanceCount > 0,
+        hasCombos: comboCount > 0,
+        hasKeyOverrides: keyOverrideCount > 0,
         hasDyaExtensions: false,
         supportsLayerMgmt: false,
         requiresExplicitSave: false,
+        comboTriggerMode: 'keycode',
         transportLabel: 'WebHID (Vial 0xFF60)',
       },
       layers,
-      macroCount,
-      tapDanceCount,
-      comboCount,
-      keyOverrideCount,
+      combos,
+      tapDances,
+      macros,
+      keyOverrides,
+      macroBufferSize: this.macroBufferSize,
     };
   }
 
@@ -271,8 +507,38 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
     ]);
   }
 
+  async saveCombo(combo: UnifiedCombo): Promise<void> {
+    const entry = encodeVialCombo(combo);
+    await this.transact([CMD_VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, 0x04, combo.index, ...entry]);
+  }
+
+  async saveTapDance(td: UnifiedTapDance): Promise<void> {
+    const entry = encodeVialTapDance(td);
+    await this.transact([CMD_VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, 0x02, td.index, ...entry]);
+  }
+
+  async saveKeyOverride(ko: UnifiedKeyOverride): Promise<void> {
+    const entry = encodeVialKeyOverride(ko);
+    await this.transact([CMD_VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, 0x06, ko.index, ...entry]);
+  }
+
+  async saveMacro(_macro: UnifiedMacro, allMacros: UnifiedMacro[]): Promise<void> {
+    const buf = encodeVialMacroBuffer(allMacros, this.macroBufferSize || 1024);
+    for (let offset = 0; offset < buf.length; offset += 28) {
+      const size = Math.min(28, buf.length - offset);
+      const chunk = Array.from(buf.subarray(offset, offset + size));
+      await this.transact([
+        CMD_SET_MACRO_BUFFER,
+        (offset >> 8) & 0xff,
+        offset & 0xff,
+        size,
+        ...chunk,
+      ]);
+    }
+  }
+
   async saveChanges(): Promise<void> {
-    // ft_vial schedules zmk_keymap_save_changes() automatically after writes
+    // ft_vial persists settings automatically after writes
   }
 
   async unlock(): Promise<boolean> {

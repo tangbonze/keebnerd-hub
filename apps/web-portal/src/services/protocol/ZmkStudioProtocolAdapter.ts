@@ -1,12 +1,8 @@
-import {
-  call_rpc,
-  create_rpc_connection,
-  type RpcConnection,
-} from '@zmkfirmware/zmk-studio-ts-client';
 import { LockState } from '@zmkfirmware/zmk-studio-ts-client/core';
 import type { GetBehaviorDetailsResponse } from '@zmkfirmware/zmk-studio-ts-client/behaviors';
 import { connect as serialConnect } from '@zmkfirmware/zmk-studio-ts-client/transport/serial';
 import type { FirmwareBranchId } from '../../types/keyboard';
+import { createMuxStudioConnection, type MuxStudioConnection } from './DyaCustomRpc';
 import { zmkBindingToAction } from './KeycodeCatalog';
 import type {
   KeymapProtocolAdapter,
@@ -17,8 +13,7 @@ import type {
 
 export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
   readonly branch: FirmwareBranchId;
-  protected conn: RpcConnection | null = null;
-  protected abortController: AbortController | null = null;
+  protected conn: MuxStudioConnection | null = null;
   protected behaviors = new Map<number, GetBehaviorDetailsResponse>();
 
   constructor(branch: FirmwareBranchId = 'zmk-studio') {
@@ -63,16 +58,12 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
       await matched.close().catch(() => undefined);
     });
 
-    this.abortController = abortController;
-    this.conn = create_rpc_connection(
-      {
-        label,
-        abortController,
-        readable: matched.readable,
-        writable: matched.writable,
-      },
-      { signal: abortController.signal },
-    );
+    this.conn = createMuxStudioConnection({
+      label,
+      abortController,
+      readable: matched.readable,
+      writable: matched.writable,
+    });
     return true;
   }
 
@@ -82,24 +73,16 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
       throw new Error('当前浏览器不支持 WebSerial API，请使用桌面版 Chrome 或 Edge。');
     }
     const transport = await serialConnect();
-    this.abortController = transport.abortController;
-    this.conn = create_rpc_connection(transport, {
-      signal: transport.abortController.signal,
-    });
+    this.conn = createMuxStudioConnection(transport);
   }
 
   async disconnect(): Promise<void> {
-    try {
-      this.abortController?.abort();
-    } catch {
-      // ignore
-    }
-    this.abortController = null;
+    await this.conn?.close();
     this.conn = null;
     this.behaviors.clear();
   }
 
-  protected requireConn(): RpcConnection {
+  protected requireConn(): MuxStudioConnection {
     if (!this.conn) {
       throw new Error('ZMK Studio RPC 串口尚未连接');
     }
@@ -137,17 +120,17 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
   async loadState(): Promise<UnifiedKeymapState> {
     const conn = this.requireConn();
 
-    const infoRsp = await call_rpc(conn, { core: { getDeviceInfo: true } });
+    const infoRsp = await conn.callStandard({ core: { getDeviceInfo: true } });
     const deviceName = infoRsp.core?.getDeviceInfo?.name || 'ZMK Studio Keyboard';
 
-    const lockRsp = await call_rpc(conn, { core: { getLockState: true } });
+    const lockRsp = await conn.callStandard({ core: { getLockState: true } });
     const unlocked = lockRsp.core?.getLockState === LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED;
 
     this.behaviors.clear();
-    const listRsp = await call_rpc(conn, { behaviors: { listAllBehaviors: true } });
+    const listRsp = await conn.callStandard({ behaviors: { listAllBehaviors: true } });
     const ids = listRsp.behaviors?.listAllBehaviors?.behaviors ?? [];
     for (const id of ids) {
-      const detailRsp = await call_rpc(conn, {
+      const detailRsp = await conn.callStandard({
         behaviors: { getBehaviorDetails: { behaviorId: id } },
       });
       const detail = detailRsp.behaviors?.getBehaviorDetails;
@@ -156,13 +139,13 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
       }
     }
 
-    const kmRsp = await call_rpc(conn, { keymap: { getKeymap: true } });
+    const kmRsp = await conn.callStandard({ keymap: { getKeymap: true } });
     const rawKeymap = kmRsp.keymap?.getKeymap;
     if (!rawKeymap) {
       throw new Error('未能读取 ZMK Studio Keymap（请确认固件处于解锁状态）');
     }
 
-    const unsavedRsp = await call_rpc(conn, { keymap: { checkUnsavedChanges: true } });
+    const unsavedRsp = await conn.callStandard({ keymap: { checkUnsavedChanges: true } });
     const hasUnsavedChanges = Boolean(unsavedRsp.keymap?.checkUnsavedChanges);
 
     const layers: UnifiedLayer[] = rawKeymap.layers.map((layer, index) => ({
@@ -176,41 +159,28 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
       encoders: [],
     }));
 
-    const behaviorNames = Array.from(this.behaviors.values()).map((b) =>
-      b.displayName.toLowerCase(),
-    );
-    const hasRar = behaviorNames.some(
-      (n) => n.includes('sensor') || n.includes('rotate') || n.includes('rsr'),
-    );
-    const hasPointing = behaviorNames.some((n) => n.includes('mouse') || n.includes('scroll'));
-
     return {
       branch: this.branch,
       deviceName,
       unlocked,
       hasUnsavedChanges,
       capabilities: {
-        hasEncoders: this.branch === 'dya' && hasRar,
-        hasMacros: this.branch === 'dya',
+        hasEncoders: false,
+        hasMacros: false,
         hasTapDance: false,
-        hasCombos: this.branch === 'dya',
-        hasDyaExtensions: this.branch === 'dya',
+        hasCombos: false,
+        hasKeyOverrides: false,
+        hasDyaExtensions: false,
         supportsLayerMgmt: true,
         requiresExplicitSave: true,
-        transportLabel:
-          this.branch === 'dya'
-            ? 'WebSerial (DYA / ZMK Studio RPC)'
-            : 'WebSerial (ZMK Studio RPC)',
+        comboTriggerMode: 'none',
+        transportLabel: 'WebSerial (ZMK Studio RPC)',
       },
       layers,
-      dyaDetails:
-        this.branch === 'dya'
-          ? {
-              behaviorsCount: this.behaviors.size,
-              hasRuntimeSensorRotate: hasRar,
-              hasPointingBehaviors: hasPointing,
-            }
-          : undefined,
+      combos: [],
+      tapDances: [],
+      macros: [],
+      keyOverrides: [],
     };
   }
 
@@ -220,7 +190,7 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
     action: UnifiedKeyAction,
   ): Promise<void> {
     const conn = this.requireConn();
-    const kmRsp = await call_rpc(conn, { keymap: { getKeymap: true } });
+    const kmRsp = await conn.callStandard({ keymap: { getKeymap: true } });
     const layer = kmRsp.keymap?.getKeymap?.layers[layerIndex];
     if (!layer) {
       throw new Error(`层索引无效: ${layerIndex}`);
@@ -229,7 +199,7 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
     const hint = action.zmk?.behaviorHint ?? 'key_press';
     const behaviorId = this.resolveBehaviorId(hint);
 
-    await call_rpc(conn, {
+    await conn.callStandard({
       keymap: {
         setLayerBinding: {
           layerId: layer.id,
@@ -246,7 +216,7 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
 
   async saveChanges(): Promise<void> {
     const conn = this.requireConn();
-    const rsp = await call_rpc(conn, { keymap: { saveChanges: true } });
+    const rsp = await conn.callStandard({ keymap: { saveChanges: true } });
     if (rsp.keymap?.saveChanges?.err) {
       throw new Error(`保存失败，错误码: ${rsp.keymap.saveChanges.err}`);
     }
@@ -254,6 +224,6 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
 
   async discardChanges(): Promise<void> {
     const conn = this.requireConn();
-    await call_rpc(conn, { keymap: { discardChanges: true } });
+    await conn.callStandard({ keymap: { discardChanges: true } });
   }
 }

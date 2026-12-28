@@ -6,7 +6,16 @@ import {
   SOFLE_POS_TO_MATRIX,
   createSoflePreviewLayers,
 } from '../../data/layouts/sofle';
-import { decodeVialKeymapBuffer } from './VialProtocolAdapter';
+import { findActionById } from './KeycodeCatalog';
+import {
+  decodeVialCombo,
+  decodeVialKeymapBuffer,
+  decodeVialMacroBuffer,
+  decodeVialTapDance,
+  encodeVialCombo,
+  encodeVialMacroBuffer,
+  encodeVialTapDance,
+} from './VialProtocolAdapter';
 
 describe('VialProtocolAdapter & Sofle matrix mapping', () => {
   it('decodes big-endian Vial flat buffer using ftv_matrix_to_pos', () => {
@@ -30,5 +39,58 @@ describe('VialProtocolAdapter & Sofle matrix mapping', () => {
     const preview = createSoflePreviewLayers();
     expect(preview).toHaveLength(4);
     expect(preview[0].bindings).toHaveLength(60);
+  });
+
+  it('round-trips Vial combos, tap dances, and macro buffers', () => {
+    const comboBytes = new Uint8Array(
+      encodeVialCombo({
+        index: 0,
+        mode: 'keycode',
+        triggers: [findActionById('KC_J')!, findActionById('KC_K')!],
+        keyPositions: [],
+        output: findActionById('KC_ESC')!,
+        enabled: true,
+      }),
+    );
+    const decodedCombo = decodeVialCombo(0, comboBytes);
+    expect(decodedCombo.triggers.map((t) => t.id)).toEqual(['KC_J', 'KC_K']);
+    expect(decodedCombo.output.id).toBe('KC_ESC');
+    expect(decodedCombo.enabled).toBe(true);
+
+    const tdBytes = new Uint8Array(
+      encodeVialTapDance({
+        index: 1,
+        onTap: findActionById('KC_A')!,
+        onHold: findActionById('KC_LCTL')!,
+        onDoubleTap: findActionById('KC_B')!,
+        onTapHold: findActionById('KC_NO')!,
+        tappingTerm: 220,
+      }),
+    );
+    const decodedTd = decodeVialTapDance(1, tdBytes);
+    expect(decodedTd.onTap.id).toBe('KC_A');
+    expect(decodedTd.onHold.id).toBe('KC_LCTL');
+    expect(decodedTd.tappingTerm).toBe(220);
+
+    const macroBuf = encodeVialMacroBuffer(
+      [
+        {
+          index: 0,
+          name: 'Macro 0',
+          steps: [
+            { type: 'text', text: 'hi' },
+            { type: 'delay', ms: 300 },
+            { type: 'tap', action: findActionById('KC_ENT')! },
+          ],
+        },
+        { index: 1, name: 'Macro 1', steps: [] },
+      ],
+      64,
+    );
+    const decodedMacros = decodeVialMacroBuffer(macroBuf, 2);
+    expect(decodedMacros[0].steps[0]).toEqual({ type: 'text', text: 'hi' });
+    expect(decodedMacros[0].steps[1]).toEqual({ type: 'delay', ms: 300 });
+    expect(decodedMacros[0].steps[2]).toMatchObject({ type: 'tap' });
+    expect(decodedMacros[1].steps).toEqual([]);
   });
 });

@@ -91,10 +91,10 @@ export function AdvancedPanel({
             </div>
             {keymapState.branch === 'zmk-vial' ? (
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div>Macros 宏槽位：<b>{keymapState.macroCount ?? 16}</b></div>
-                <div>Tap Dance 槽位：<b>{keymapState.tapDanceCount ?? 8}</b></div>
-                <div>Combos 组合键：<b>{keymapState.comboCount ?? 8}</b></div>
-                <div>Key Overrides：<b>{keymapState.keyOverrideCount ?? 4}</b></div>
+                <div>Macros 宏槽位：<b>{keymapState.macros.length}</b></div>
+                <div>Tap Dance 槽位：<b>{keymapState.tapDances.length}</b></div>
+                <div>Combos 组合键：<b>{keymapState.combos.length}</b></div>
+                <div>Key Overrides：<b>{keymapState.keyOverrides.length}</b></div>
               </div>
             ) : (
               <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>

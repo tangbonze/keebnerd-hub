@@ -14,6 +14,8 @@ interface TopBarProps {
 
 const TABS: Array<{ id: WorkspaceTab; label: string }> = [
   { id: 'keymap', label: '键位布局' },
+  { id: 'combos', label: 'Combos' },
+  { id: 'macros', label: '宏与动态' },
   { id: 'advanced', label: '高级特性' },
   { id: 'firmware', label: '固件刷机' },
 ];

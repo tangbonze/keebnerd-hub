@@ -5,9 +5,11 @@ export interface UnifiedCapabilities {
   hasMacros: boolean;
   hasTapDance: boolean;
   hasCombos: boolean;
+  hasKeyOverrides: boolean;
   hasDyaExtensions: boolean;
   supportsLayerMgmt: boolean;
   requiresExplicitSave: boolean;
+  comboTriggerMode: 'keycode' | 'position' | 'none';
   transportLabel: string;
 }
 
@@ -36,6 +38,51 @@ export interface UnifiedLayer {
   encoders: Array<{ cw: UnifiedKeyAction; ccw: UnifiedKeyAction }>;
 }
 
+export interface UnifiedCombo {
+  index: number;
+  name?: string;
+  mode: 'keycode' | 'position';
+  /** Used by zmk-vial (up to 4 trigger keycodes) */
+  triggers: UnifiedKeyAction[];
+  /** Used by DYA runtime_combo (physical key positions 0..59) */
+  keyPositions: number[];
+  output: UnifiedKeyAction;
+  enabled: boolean;
+  layerMask?: number;
+  timeoutMs?: number;
+}
+
+export interface UnifiedTapDance {
+  index: number;
+  onTap: UnifiedKeyAction;
+  onHold: UnifiedKeyAction;
+  onDoubleTap: UnifiedKeyAction;
+  onTapHold: UnifiedKeyAction;
+  tappingTerm: number;
+}
+
+export type UnifiedMacroStep =
+  | { type: 'text'; text: string }
+  | { type: 'tap' | 'down' | 'up'; action: UnifiedKeyAction }
+  | { type: 'delay'; ms: number };
+
+export interface UnifiedMacro {
+  index: number;
+  name: string;
+  steps: UnifiedMacroStep[];
+}
+
+export interface UnifiedKeyOverride {
+  index: number;
+  trigger: UnifiedKeyAction;
+  replacement: UnifiedKeyAction;
+  layers: number;
+  triggerMods: number;
+  negativeModMask: number;
+  suppressedMods: number;
+  enabled: boolean;
+}
+
 export interface UnifiedKeymapState {
   branch: FirmwareBranchId;
   deviceName: string;
@@ -43,10 +90,11 @@ export interface UnifiedKeymapState {
   hasUnsavedChanges: boolean;
   capabilities: UnifiedCapabilities;
   layers: UnifiedLayer[];
-  macroCount?: number;
-  tapDanceCount?: number;
-  comboCount?: number;
-  keyOverrideCount?: number;
+  combos: UnifiedCombo[];
+  tapDances: UnifiedTapDance[];
+  macros: UnifiedMacro[];
+  keyOverrides: UnifiedKeyOverride[];
+  macroBufferSize?: number;
   dyaDetails?: {
     behaviorsCount: number;
     hasRuntimeSensorRotate: boolean;
@@ -67,6 +115,10 @@ export interface KeymapProtocolAdapter {
     direction: 'cw' | 'ccw',
     action: UnifiedKeyAction,
   ): Promise<void>;
+  saveCombo?(combo: UnifiedCombo): Promise<void>;
+  saveTapDance?(td: UnifiedTapDance): Promise<void>;
+  saveMacro?(macro: UnifiedMacro, allMacros: UnifiedMacro[]): Promise<void>;
+  saveKeyOverride?(ko: UnifiedKeyOverride): Promise<void>;
   saveChanges(): Promise<void>;
   discardChanges?(): Promise<void>;
   unlock?(): Promise<boolean>;

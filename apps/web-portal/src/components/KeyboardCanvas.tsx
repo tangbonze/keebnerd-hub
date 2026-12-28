@@ -487,16 +487,17 @@ export function KeyboardCanvas({
                 key={act.id}
                 type="button"
                 onClick={() => void handlePickAction(act)}
-                className="flex min-w-[44px] cursor-pointer flex-col items-center justify-center rounded-lg border px-2.5 py-1.5 text-xs transition hover:border-[var(--kn-accent)]"
+                className="flex h-12 w-12 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border px-1 text-center text-[11px] transition hover:border-[var(--kn-accent)]"
                 style={{
                   backgroundColor: 'var(--kn-surface-2)',
                   borderColor: 'var(--kn-border)',
                   boxShadow: 'var(--kn-key-shadow)',
                 }}
+                title={act.sublabel ? `${act.label} (${act.sublabel})` : act.label}
               >
-                <span className="font-medium leading-tight">{act.label}</span>
+                <span className="max-w-full truncate font-medium leading-tight">{act.label}</span>
                 {act.sublabel && (
-                  <span className="text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
+                  <span className="max-w-full truncate text-[9px]" style={{ color: 'var(--kn-text-quiet)' }}>
                     {act.sublabel}
                   </span>
                 )}
