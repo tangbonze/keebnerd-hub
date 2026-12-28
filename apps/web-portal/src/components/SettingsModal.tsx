@@ -23,25 +23,25 @@ export function SettingsModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
       <div
         className="w-full max-w-lg rounded-2xl border shadow-2xl"
         style={{
-          backgroundColor: 'var(--kf-surface)',
-          borderColor: 'var(--kf-border)',
-          color: 'var(--kf-text)',
+          backgroundColor: 'var(--kn-surface)',
+          borderColor: 'var(--kn-border)',
+          color: 'var(--kn-text)',
         }}
       >
         <div
-          className="flex items-center justify-between border-b px-5 py-4"
-          style={{ borderColor: 'var(--kf-border)' }}
+          className="flex items-center justify-between border-b px-5 py-3.5"
+          style={{ borderColor: 'var(--kn-border-subtle)' }}
         >
-          <h2 className="text-sm font-semibold">GitHub 代理与编辑器源设置</h2>
+          <h2 className="text-sm font-semibold">KeebNERD Hub 设置</h2>
           <button
             type="button"
             onClick={onClose}
             className="cursor-pointer rounded-lg p-1"
-            style={{ color: 'var(--kf-text-muted)' }}
+            style={{ color: 'var(--kn-text-muted)' }}
           >
             <X className="h-4 w-4" />
           </button>
@@ -49,25 +49,25 @@ export function SettingsModal({
 
         <div className="space-y-3 p-5 text-xs">
           <label className="block space-y-1">
-            <span className="font-medium" style={{ color: 'var(--kf-text-muted)' }}>
-              Cloudflare Worker CORS 代理地址（用于直拉 GitHub Releases 二进制）
+            <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
+              Cloudflare Worker CORS 代理地址（直拉 GitHub Releases 二进制）
             </span>
             <input
               type="url"
               value={proxy}
               onChange={(e) => setProxy(e.target.value)}
-              placeholder="https://keebforge-cors-proxy.your-name.workers.dev"
+              placeholder="https://keebnerd-cors-proxy.your-name.workers.dev"
               className="w-full rounded-lg border px-3 py-2 font-mono text-xs"
               style={{
-                backgroundColor: 'var(--kf-surface-2)',
-                borderColor: 'var(--kf-border)',
+                backgroundColor: 'var(--kn-surface-2)',
+                borderColor: 'var(--kn-border)',
               }}
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="font-medium" style={{ color: 'var(--kf-text-muted)' }}>
-              Vial 编辑器地址（默认同域 ./editors/vial/）
+            <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
+              Vial 编辑器路径
             </span>
             <input
               type="text"
@@ -75,15 +75,15 @@ export function SettingsModal({
               onChange={(e) => setEd({ ...ed, vial: e.target.value })}
               className="w-full rounded-lg border px-3 py-2 font-mono text-xs"
               style={{
-                backgroundColor: 'var(--kf-surface-2)',
-                borderColor: 'var(--kf-border)',
+                backgroundColor: 'var(--kn-surface-2)',
+                borderColor: 'var(--kn-border)',
               }}
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="font-medium" style={{ color: 'var(--kf-text-muted)' }}>
-              ZMK Studio 编辑器地址（默认同域 ./editors/zmk-studio/）
+            <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
+              ZMK Studio 编辑器路径
             </span>
             <input
               type="text"
@@ -91,15 +91,15 @@ export function SettingsModal({
               onChange={(e) => setEd({ ...ed, 'zmk-studio': e.target.value })}
               className="w-full rounded-lg border px-3 py-2 font-mono text-xs"
               style={{
-                backgroundColor: 'var(--kf-surface-2)',
-                borderColor: 'var(--kf-border)',
+                backgroundColor: 'var(--kn-surface-2)',
+                borderColor: 'var(--kn-border)',
               }}
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="font-medium" style={{ color: 'var(--kf-text-muted)' }}>
-              DYA Studio 编辑器地址（默认同域 ./editors/dya/）
+            <span className="font-medium" style={{ color: 'var(--kn-text-muted)' }}>
+              DYA Studio 编辑器路径
             </span>
             <input
               type="text"
@@ -107,8 +107,8 @@ export function SettingsModal({
               onChange={(e) => setEd({ ...ed, dya: e.target.value })}
               className="w-full rounded-lg border px-3 py-2 font-mono text-xs"
               style={{
-                backgroundColor: 'var(--kf-surface-2)',
-                borderColor: 'var(--kf-border)',
+                backgroundColor: 'var(--kn-surface-2)',
+                borderColor: 'var(--kn-border)',
               }}
             />
           </label>
@@ -116,15 +116,15 @@ export function SettingsModal({
 
         <div
           className="flex justify-end gap-2 border-t px-5 py-3"
-          style={{ borderColor: 'var(--kf-border)' }}
+          style={{ borderColor: 'var(--kn-border-subtle)' }}
         >
           <button
             type="button"
             onClick={onClose}
             className="cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs"
             style={{
-              backgroundColor: 'var(--kf-surface-2)',
-              borderColor: 'var(--kf-border)',
+              backgroundColor: 'var(--kn-surface-2)',
+              borderColor: 'var(--kn-border)',
             }}
           >
             取消
@@ -135,10 +135,13 @@ export function SettingsModal({
               onSave(proxy.trim(), ed);
               onClose();
             }}
-            className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium text-white"
-            style={{ backgroundColor: 'var(--kf-accent)' }}
+            className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium"
+            style={{
+              backgroundColor: 'var(--kn-accent)',
+              color: 'var(--kn-accent-fg)',
+            }}
           >
-            保存设置
+            保存
           </button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 {
-  "name": "keebforge-hub",
+  "name": "keebnerd-hub",
   "version": "0.1.0",
   "private": true,
   "description": "Unified WebHID/WebSerial keyboard manager, GitHub firmware flasher, and multi-branch configurator (Vial / ZMK Studio / DYA) for nRF52840 & RP2040 keyboards.",

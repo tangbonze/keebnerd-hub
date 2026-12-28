@@ -1,53 +1,53 @@
-/* Qt QSS theme harmonized with KeebForge Hub Dark Mode for tangbonze/vial-web */
+/* Qt QSS theme harmonized with KeebNERD Hub (Entropy neutral charcoal + muted rose accent) */
 QMainWindow, QWidget, QDialog {
-    background-color: #0b0e14;
-    color: #eef2ff;
+    background-color: #1e1e1e;
+    color: #ececef;
 }
 
 QTabWidget::pane {
-    border: 1px solid #252e42;
-    background-color: #131823;
-    border-radius: 6px;
+    border: 1px solid #36363a;
+    background-color: #252526;
+    border-radius: 8px;
 }
 
 QTabBar::tab {
-    background-color: #131823;
-    color: #8b98b5;
+    background-color: #252526;
+    color: #8e8e93;
     padding: 7px 14px;
-    border: 1px solid #252e42;
+    border: 1px solid #36363a;
     border-bottom: none;
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
 }
 
 QTabBar::tab:selected {
-    background-color: #19202e;
-    color: #eef2ff;
-    border-bottom: 2px solid #4f8cff;
+    background-color: #2d2d30;
+    color: #ececef;
+    border-bottom: 2px solid #c48490;
 }
 
 QPushButton {
-    background-color: #19202e;
-    color: #eef2ff;
-    border: 1px solid #252e42;
-    border-radius: 6px;
+    background-color: #2d2d30;
+    color: #ececef;
+    border: 1px solid #36363a;
+    border-radius: 7px;
     padding: 5px 12px;
 }
 
 QPushButton:hover {
-    border-color: #4f8cff;
-    background-color: #1f283a;
+    border-color: #c48490;
+    background-color: #333337;
 }
 
 QPushButton:pressed {
-    background-color: #4f8cff;
-    color: #ffffff;
+    background-color: #c48490;
+    color: #141416;
 }
 
 QComboBox, QLineEdit, QSpinBox {
-    background-color: #131823;
-    color: #eef2ff;
-    border: 1px solid #252e42;
-    border-radius: 5px;
+    background-color: #252526;
+    color: #ececef;
+    border: 1px solid #36363a;
+    border-radius: 6px;
     padding: 4px 8px;
 }

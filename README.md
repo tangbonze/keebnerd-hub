@@ -1,6 +1,6 @@
-# KeebForge Hub
+# KeebNERD Hub
 
-面向 `tangbonze` 旗下 **nRF52840 / RP2040 ZMK 键盘仓库**（首期以 [`tangbonze/zmk-config-sofle`](https://github.com/tangbonze/zmk-config-sofle) 的 `zmk-vial`、`zmk-studio`、`DYA` 三分支为试点）的纯网页端刷机与统一改键工作台，可直接部署于 **GitHub Pages**。
+面向 `tangbonze` 旗下 **nRF52840 / RP2040 ZMK 键盘仓库**（首期以 [`tangbonze/zmk-config-sofle`](https://github.com/tangbonze/zmk-config-sofle) 的 `zmk-vial`、`zmk-studio`、`DYA` 三分支为试点）的纯网页端刷机与统一改键工作台（视觉设计参考 Ergohaven Entropy 与 BastardKB Argos），可直接部署于 **GitHub Pages**。
 
 ## 目录结构
 

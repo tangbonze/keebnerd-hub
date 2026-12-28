@@ -1,38 +1,38 @@
-/* Injected into ZMK Studio & DYA Studio static builds for visual consistency with KeebForge Hub */
+/* Injected into ZMK Studio & DYA Studio static builds for visual consistency with KeebNERD Hub (Entropy/Argos neutral aesthetic) */
 :root,
 html[data-theme="dark"] {
-  --background: #0b0e14 !important;
-  --foreground: #eef2ff !important;
-  --card: #131823 !important;
-  --card-foreground: #eef2ff !important;
-  --popover: #131823 !important;
-  --popover-foreground: #eef2ff !important;
-  --primary: #4f8cff !important;
-  --primary-foreground: #ffffff !important;
-  --secondary: #19202e !important;
-  --secondary-foreground: #eef2ff !important;
-  --muted: #19202e !important;
-  --muted-foreground: #8b98b5 !important;
-  --border: #252e42 !important;
-  --ring: #4f8cff !important;
+  --background: #1e1e1e !important;
+  --foreground: #ececef !important;
+  --card: #252526 !important;
+  --card-foreground: #ececef !important;
+  --popover: #252526 !important;
+  --popover-foreground: #ececef !important;
+  --primary: var(--kn-accent, #c48490) !important;
+  --primary-foreground: #141416 !important;
+  --secondary: #2d2d30 !important;
+  --secondary-foreground: #ececef !important;
+  --muted: #2d2d30 !important;
+  --muted-foreground: #8e8e93 !important;
+  --border: #36363a !important;
+  --ring: var(--kn-accent, #c48490) !important;
   color-scheme: dark;
 }
 
 html[data-theme="light"] {
-  --background: #f3f6fb !important;
-  --foreground: #0f172a !important;
+  --background: #f5f5f5 !important;
+  --foreground: #18181b !important;
   --card: #ffffff !important;
-  --card-foreground: #0f172a !important;
+  --card-foreground: #18181b !important;
   --popover: #ffffff !important;
-  --popover-foreground: #0f172a !important;
-  --primary: #2563eb !important;
+  --popover-foreground: #18181b !important;
+  --primary: var(--kn-accent, #c48490) !important;
   --primary-foreground: #ffffff !important;
-  --secondary: #eef2f8 !important;
-  --secondary-foreground: #0f172a !important;
-  --muted: #eef2f8 !important;
-  --muted-foreground: #52607a !important;
-  --border: #d7dfec !important;
-  --ring: #2563eb !important;
+  --secondary: #fafafa !important;
+  --secondary-foreground: #18181b !important;
+  --muted: #ededf0 !important;
+  --muted-foreground: #71717a !important;
+  --border: #e4e4e7 !important;
+  --ring: var(--kn-accent, #c48490) !important;
   color-scheme: light;
 }
 

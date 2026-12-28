@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TopBar } from './components/TopBar';
-import { SplitFlashWizard } from './components/SplitFlashWizard';
+import { ACCENT_SWATCHES, BottomBar } from './components/BottomBar';
+import { FirmwareWorkspace } from './components/FirmwareWorkspace';
 import { UnifiedEditorHost } from './components/UnifiedEditorHost';
 import { SettingsModal } from './components/SettingsModal';
 import { ControlHidClient } from './services/hid/ControlHidClient';
 import { FirmwareService, compareSemver } from './services/github/FirmwareService';
 import type {
+  AccentId,
   ConnectedKeyboard,
   EditorEndpoints,
-  EditorType,
   FirmwareBranchId,
   FirmwareManifest,
   ThemeMode,
+  WorkspaceTab,
 } from './types/keyboard';
 
 const DEFAULT_ENDPOINTS: EditorEndpoints = {
@@ -23,7 +25,7 @@ const DEFAULT_ENDPOINTS: EditorEndpoints = {
   dya: './editors/dya/',
 };
 
-function branchToEditor(branch: FirmwareBranchId): EditorType {
+function branchToTab(branch: FirmwareBranchId): WorkspaceTab {
   if (branch === 'zmk-vial') return 'vial';
   if (branch === 'dya') return 'dya';
   return 'zmk-studio';
@@ -34,33 +36,45 @@ export function App() {
   const firmwareService = useMemo(() => new FirmwareService('./manifest.json'), []);
 
   const [theme, setTheme] = useState<ThemeMode>(
-    () => (localStorage.getItem('keebforge:theme') as ThemeMode) || 'dark',
+    () => (localStorage.getItem('keebnerd:theme') as ThemeMode) || 'dark',
+  );
+  const [accent, setAccent] = useState<AccentId>(
+    () => (localStorage.getItem('keebnerd:accent') as AccentId) || 'rose',
   );
   const [manifest, setManifest] = useState<FirmwareManifest | null>(null);
   const [keyboard, setKeyboard] = useState<ConnectedKeyboard | null>(null);
-  const [activeEditor, setActiveEditor] = useState<EditorType>('zmk-studio');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('zmk-studio');
   const [isConnecting, setIsConnecting] = useState(false);
-  const [flashOpen, setFlashOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isFlashingLock, setIsFlashingLock] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const [corsProxyUrl, setCorsProxyUrl] = useState<string>(
-    () => localStorage.getItem('keebforge:corsProxy') || '',
+    () => localStorage.getItem('keebnerd:corsProxy') || '',
   );
   const [endpoints, setEndpoints] = useState<EditorEndpoints>(() => {
     try {
-      const saved = localStorage.getItem('keebforge:endpoints');
+      const saved = localStorage.getItem('keebnerd:endpoints');
       return saved ? { ...DEFAULT_ENDPOINTS, ...JSON.parse(saved) } : DEFAULT_ENDPOINTS;
     } catch {
       return DEFAULT_ENDPOINTS;
     }
   });
 
+  const accentHex = useMemo(
+    () => ACCENT_SWATCHES.find((s) => s.id === accent)?.hex ?? '#c48490',
+    [accent],
+  );
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('keebforge:theme', theme);
+    localStorage.setItem('keebnerd:theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--kn-accent', accentHex);
+    localStorage.setItem('keebnerd:accent', accent);
+  }, [accent, accentHex]);
 
   useEffect(() => {
     let active = true;
@@ -75,7 +89,7 @@ export function App() {
         if (!active || !kb) return;
         setKeyboard(kb);
         if (kb.branch !== 'unknown') {
-          setActiveEditor(branchToEditor(kb.branch));
+          setActiveTab(branchToTab(kb.branch));
         }
       })
       .catch(() => {
@@ -107,7 +121,7 @@ export function App() {
       if (kb) {
         setKeyboard(kb);
         if (kb.branch !== 'unknown') {
-          setActiveEditor(branchToEditor(kb.branch));
+          setActiveTab(branchToTab(kb.branch));
         }
       }
     } catch (err) {
@@ -134,25 +148,22 @@ export function App() {
     <div className="flex h-screen flex-col overflow-hidden">
       <TopBar
         keyboard={keyboard}
-        activeEditor={activeEditor}
-        theme={theme}
+        activeTab={activeTab}
         hasUpdate={hasUpdate}
         isConnecting={isConnecting}
         onConnect={handleConnect}
         onDisconnect={handleDisconnect}
-        onSelectEditor={setActiveEditor}
-        onOpenFlashWizard={() => setFlashOpen(true)}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onSelectTab={setActiveTab}
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
       {errorBanner && (
         <div
-          className="flex items-center justify-between border-b px-4 py-2 text-xs"
+          className="flex items-center justify-between border-b px-5 py-2 text-xs"
           style={{
-            backgroundColor: 'rgba(239,68,68,0.12)',
-            borderColor: 'rgba(239,68,68,0.35)',
-            color: 'var(--kf-danger)',
+            backgroundColor: 'rgba(212,106,106,0.12)',
+            borderColor: 'rgba(212,106,106,0.35)',
+            color: 'var(--kn-danger)',
           }}
         >
           <span>{errorBanner}</span>
@@ -167,30 +178,36 @@ export function App() {
       )}
 
       <main className="flex flex-1 overflow-hidden">
-        <UnifiedEditorHost
-          activeEditor={activeEditor}
-          theme={theme}
-          endpoints={endpoints}
-          suspended={isFlashingLock}
-        />
+        {activeTab === 'firmware' ? (
+          <FirmwareWorkspace
+            keyboard={keyboard}
+            manifest={manifest}
+            corsProxyBaseUrl={corsProxyUrl}
+            onBeforeFlash={async () => {
+              setIsFlashingLock(true);
+            }}
+            onFlashCompleted={() => {
+              setIsFlashingLock(false);
+              void handleConnect();
+            }}
+          />
+        ) : (
+          <UnifiedEditorHost
+            activeEditor={activeTab}
+            theme={theme}
+            accentHex={accentHex}
+            endpoints={endpoints}
+            suspended={isFlashingLock}
+          />
+        )}
       </main>
 
-      <SplitFlashWizard
-        open={flashOpen}
+      <BottomBar
         keyboard={keyboard}
-        manifest={manifest}
-        corsProxyBaseUrl={corsProxyUrl}
-        onClose={() => {
-          setFlashOpen(false);
-          setIsFlashingLock(false);
-        }}
-        onBeforeFlash={async () => {
-          setIsFlashingLock(true);
-        }}
-        onFlashCompleted={() => {
-          setIsFlashingLock(false);
-          void handleConnect();
-        }}
+        theme={theme}
+        accent={accent}
+        onSelectTheme={setTheme}
+        onSelectAccent={setAccent}
       />
 
       <SettingsModal
@@ -201,8 +218,8 @@ export function App() {
         onSave={(nextProxy, nextEndpoints) => {
           setCorsProxyUrl(nextProxy);
           setEndpoints(nextEndpoints);
-          localStorage.setItem('keebforge:corsProxy', nextProxy);
-          localStorage.setItem('keebforge:endpoints', JSON.stringify(nextEndpoints));
+          localStorage.setItem('keebnerd:corsProxy', nextProxy);
+          localStorage.setItem('keebnerd:endpoints', JSON.stringify(nextEndpoints));
         }}
       />
     </div>

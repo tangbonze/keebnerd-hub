@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Layers, RefreshCw, ShieldAlert } from 'lucide-react';
+import { ExternalLink, Layers, RefreshCw } from 'lucide-react';
 import type { EditorEndpoints, EditorType, ThemeMode } from '../types/keyboard';
 
 interface UnifiedEditorHostProps {
   activeEditor: EditorType;
   theme: ThemeMode;
+  accentHex: string;
   endpoints: EditorEndpoints;
   suspended: boolean;
 }
 
-const DEFAULT_FALLBACK_LINKS: Record<EditorType, { name: string; url: string; transport: string }> = {
+const EDITOR_META: Record<EditorType, { name: string; url: string; transport: string }> = {
   vial: {
     name: 'Vial+ Web (tangbonze/vial-web)',
     url: 'https://tangbonze.github.io/vial-web/',
@@ -30,6 +31,7 @@ const DEFAULT_FALLBACK_LINKS: Record<EditorType, { name: string; url: string; tr
 export function UnifiedEditorHost({
   activeEditor,
   theme,
+  accentHex,
   endpoints,
   suspended,
 }: UnifiedEditorHostProps) {
@@ -68,36 +70,34 @@ export function UnifiedEditorHost({
     };
   }, [activeEditor, targetUrl, isLocalPath]);
 
-  // Broadcast theme changes into same-origin bundled editors
   useEffect(() => {
     const win = iframeRef.current?.contentWindow;
     if (win) {
-      win.postMessage({ type: 'keebforge:theme', theme }, window.location.origin);
+      win.postMessage(
+        { type: 'keebnerd:theme', theme, accent: accentHex },
+        window.location.origin,
+      );
     }
-  }, [theme, activeEditor]);
+  }, [theme, accentHex, activeEditor]);
 
   if (suspended) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-        <RefreshCw className="h-7 w-7 animate-spin" style={{ color: 'var(--kf-accent)' }} />
-        <div className="text-sm font-medium">正在刷写固件，已临时释放改键工具硬件占用...</div>
-        <p className="max-w-md text-xs" style={{ color: 'var(--kf-text-muted)' }}>
-          刷机完成后将自动重新挂载对应分支的改键工作区。
-        </p>
+        <RefreshCw className="h-6 w-6 animate-spin" style={{ color: 'var(--kn-accent)' }} />
+        <div className="text-sm font-medium">正在刷写固件，已暂时释放改键工具句柄...</div>
       </div>
     );
   }
 
   const state = availability[activeEditor];
-  const fallback = DEFAULT_FALLBACK_LINKS[activeEditor];
-  const iframeSrc = targetUrl.includes('?')
-    ? `${targetUrl}&theme=${theme}`
-    : `${targetUrl}?theme=${theme}`;
+  const meta = EDITOR_META[activeEditor];
+  const sep = targetUrl.includes('?') ? '&' : '?';
+  const iframeSrc = `${targetUrl}${sep}theme=${theme}&accent=${encodeURIComponent(accentHex)}`;
 
   if (state === 'checking') {
     return (
-      <div className="flex flex-1 items-center justify-center text-xs" style={{ color: 'var(--kf-text-muted)' }}>
-        正在加载 {fallback.name} 工作区...
+      <div className="flex flex-1 items-center justify-center text-xs" style={{ color: 'var(--kn-text-muted)' }}>
+        正在加载 {meta.name}...
       </div>
     );
   }
@@ -106,52 +106,46 @@ export function UnifiedEditorHost({
     return (
       <div className="flex flex-1 items-center justify-center p-6">
         <div
-          className="w-full max-w-xl space-y-4 rounded-2xl border p-6"
+          className="w-full max-w-md space-y-4 rounded-2xl border p-6"
           style={{
-            backgroundColor: 'var(--kf-surface)',
-            borderColor: 'var(--kf-border)',
+            backgroundColor: 'var(--kn-surface)',
+            borderColor: 'var(--kn-border)',
+            boxShadow: 'var(--kn-key-shadow)',
           }}
         >
           <div className="flex items-start gap-3">
             <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-              style={{ backgroundColor: 'var(--kf-surface-2)', color: 'var(--kf-accent)' }}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+              style={{
+                backgroundColor: 'var(--kn-surface-2)',
+                borderColor: 'var(--kn-border)',
+                color: 'var(--kn-accent)',
+              }}
             >
-              <Layers className="h-5 w-5" />
+              <Layers className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold">
-                {fallback.name} 同源静态产物尚未本地构建
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--kf-text-muted)' }}>
-                部署到 GitHub Pages 时，Workflow 会自动拉取并注入统一视觉主题打包到{' '}
-                <code>{targetUrl}</code>；本地开发时可运行{' '}
-                <code>bash scripts/build-editors.sh</code>，或先通过新标签页 / 右上角设置切换外部地址。
+              <h3 className="text-sm font-semibold">{meta.name} 本地静态包未构建</h3>
+              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--kn-text-muted)' }}>
+                线上 GitHub Pages 版已自动打包内置；本地开发请运行{' '}
+                <code>bash scripts/build-editors.sh</code>，或直接打开外部地址。
               </p>
             </div>
           </div>
 
-          <div
-            className="flex items-center gap-2 rounded-xl border px-3 py-2 text-xs"
-            style={{
-              backgroundColor: 'var(--kf-surface-2)',
-              borderColor: 'var(--kf-border)',
-              color: 'var(--kf-text-muted)',
-            }}
-          >
-            <ShieldAlert className="h-4 w-4 shrink-0" style={{ color: 'var(--kf-warning)' }} />
-            <span>通信通道：{fallback.transport}</span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex items-center justify-between pt-1 text-xs">
+            <span style={{ color: 'var(--kn-text-quiet)' }}>{meta.transport}</span>
             <a
-              href={fallback.url}
+              href={meta.url}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium text-white"
-              style={{ backgroundColor: 'var(--kf-accent)' }}
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium"
+              style={{
+                backgroundColor: 'var(--kn-accent)',
+                color: 'var(--kn-accent-fg)',
+              }}
             >
-              <span>打开 {fallback.name}</span>
+              <span>打开</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -165,12 +159,12 @@ export function UnifiedEditorHost({
       ref={iframeRef}
       key={`${activeEditor}:${targetUrl}`}
       src={iframeSrc}
-      title={fallback.name}
+      title={meta.name}
       allow="cross-origin-isolated; hid *; serial *; usb *; bluetooth *"
       className="h-full w-full flex-1 border-0"
       onLoad={() => {
         iframeRef.current?.contentWindow?.postMessage(
-          { type: 'keebforge:theme', theme },
+          { type: 'keebnerd:theme', theme, accent: accentHex },
           window.location.origin,
         );
       }}
