@@ -78,6 +78,7 @@ export function KeyboardCanvas({
   const [pickerTab, setPickerTab] = useState<UnifiedKeyAction['category']>('basic');
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   const [holdTapMode, setHoldTapMode] = useState<'lt' | 'mt' | null>(null);
   const [authNudgeTicks, setAuthNudgeTicks] = useState(0);
 
@@ -294,20 +295,28 @@ export function KeyboardCanvas({
               {onDiscard && (
                 <button
                   type="button"
-                  onClick={() => void onDiscard()}
-                  className="cursor-pointer rounded-lg border px-2.5 py-1 text-xs"
+                  disabled={discarding || saving}
+                  onClick={async () => {
+                    setDiscarding(true);
+                    try {
+                      await onDiscard();
+                    } finally {
+                      setDiscarding(false);
+                    }
+                  }}
+                  className="cursor-pointer rounded-lg border px-2.5 py-1 text-xs disabled:opacity-50"
                   style={{
                     backgroundColor: 'var(--kn-surface)',
                     borderColor: 'var(--kn-border)',
                     color: 'var(--kn-text-muted)',
                   }}
                 >
-                  {t.keymap.discard}
+                  {discarding ? t.keymap.discarding : t.keymap.discard}
                 </button>
               )}
               <button
                 type="button"
-                disabled={saving}
+                disabled={saving || discarding}
                 onClick={async () => {
                   setSaving(true);
                   try {
@@ -316,7 +325,7 @@ export function KeyboardCanvas({
                     setSaving(false);
                   }
                 }}
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium"
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium disabled:opacity-50"
                 style={{
                   backgroundColor: 'var(--kn-accent)',
                   color: 'var(--kn-accent-fg)',

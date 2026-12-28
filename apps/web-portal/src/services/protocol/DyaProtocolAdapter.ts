@@ -13,6 +13,7 @@ import {
   encodeDyaSetMacroStepCountRequest,
   encodeDyaTapDanceCreateRequest,
   encodeDyaTapDanceDeleteRequest,
+  encodeDyaTapDanceDiscardRequest,
   encodeDyaTapDanceGetGlobalRequest,
   encodeDyaTapDanceGetRequest,
   encodeDyaTapDanceListRequest,
@@ -39,8 +40,8 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
     super('dya', preferredVendorId, preferredProductId);
   }
 
-  override async loadState(): Promise<UnifiedKeymapState> {
-    const base = await super.loadState();
+  override async loadState(options?: { refreshBehaviors?: boolean }): Promise<UnifiedKeymapState> {
+    const base = await super.loadState(options);
     const conn = this.requireConn();
 
     this.subsystemIds.clear();
@@ -400,5 +401,19 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
     decodeDyaTapDanceResponse(
       await conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceSaveRequest()),
     );
+  }
+
+  override async discardChanges(): Promise<void> {
+    await super.discardChanges();
+    const tdIdx = this.subsystemIds.get('cormoran__runtime_tapdance');
+    if (tdIdx !== undefined && this.conn) {
+      try {
+        decodeDyaTapDanceResponse(
+          await this.conn.callCustomSubsystem(tdIdx, encodeDyaTapDanceDiscardRequest()),
+        );
+      } catch {
+        // Ignore if runtime_tapdance discard is unsupported or has no pending state
+      }
+    }
   }
 }

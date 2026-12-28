@@ -534,14 +534,24 @@ export function App() {
 
   const handleSave = useCallback(async () => {
     if (!adapterRef.current?.isConnected()) return;
-    await adapterRef.current.saveChanges();
-    setLiveState((prev) => (prev ? { ...prev, hasUnsavedChanges: false } : prev));
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.saveChanges();
+      setLiveState((prev) => (prev ? { ...prev, hasUnsavedChanges: false } : prev));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
   }, []);
 
   const handleDiscard = useCallback(async () => {
     if (!adapterRef.current?.isConnected() || !adapterRef.current.discardChanges) return;
-    await adapterRef.current.discardChanges();
-    setLiveState(await adapterRef.current.loadState());
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.discardChanges();
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
   }, []);
 
   const handleUnlock = useCallback(async () => {

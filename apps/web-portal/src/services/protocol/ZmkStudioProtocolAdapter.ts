@@ -181,7 +181,7 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
     return first.id;
   }
 
-  async loadState(): Promise<UnifiedKeymapState> {
+  async loadState(options?: { refreshBehaviors?: boolean }): Promise<UnifiedKeymapState> {
     const conn = this.requireConn();
 
     const infoRsp = await conn.callStandard({ core: { getDeviceInfo: true } });
@@ -190,16 +190,18 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
     const lockRsp = await conn.callStandard({ core: { getLockState: true } });
     const unlocked = lockRsp.core?.getLockState === LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED;
 
-    this.behaviors.clear();
-    const listRsp = await conn.callStandard({ behaviors: { listAllBehaviors: true } });
-    const ids = listRsp.behaviors?.listAllBehaviors?.behaviors ?? [];
-    for (const id of ids) {
-      const detailRsp = await conn.callStandard({
-        behaviors: { getBehaviorDetails: { behaviorId: id } },
-      });
-      const detail = detailRsp.behaviors?.getBehaviorDetails;
-      if (detail) {
-        this.behaviors.set(detail.id, detail);
+    if (options?.refreshBehaviors !== false || this.behaviors.size === 0) {
+      this.behaviors.clear();
+      const listRsp = await conn.callStandard({ behaviors: { listAllBehaviors: true } });
+      const ids = listRsp.behaviors?.listAllBehaviors?.behaviors ?? [];
+      for (const id of ids) {
+        const detailRsp = await conn.callStandard({
+          behaviors: { getBehaviorDetails: { behaviorId: id } },
+        });
+        const detail = detailRsp.behaviors?.getBehaviorDetails;
+        if (detail) {
+          this.behaviors.set(detail.id, detail);
+        }
       }
     }
 
@@ -302,6 +304,9 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
 
   async discardChanges(): Promise<void> {
     const conn = this.requireConn();
-    await conn.callStandard({ keymap: { discardChanges: true } });
+    const rsp = await conn.callStandard({ keymap: { discardChanges: true } });
+    if (rsp.keymap?.discardChanges === false) {
+      throw new Error('固件拒绝了重置请求（请确认 Studio 已解锁）');
+    }
   }
 }

@@ -109,7 +109,7 @@ export interface KeymapProtocolAdapter {
   connect(): Promise<void>;
   disconnect(): Promise<void>;
   isConnected(): boolean;
-  loadState(): Promise<UnifiedKeymapState>;
+  loadState(options?: { refreshBehaviors?: boolean }): Promise<UnifiedKeymapState>;
   setKeyBinding(layerIndex: number, keyPosition: number, action: UnifiedKeyAction): Promise<void>;
   setEncoderBinding?(
     layerIndex: number,

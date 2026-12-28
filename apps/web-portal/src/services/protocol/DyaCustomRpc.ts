@@ -631,6 +631,10 @@ export function encodeDyaTapDanceSaveRequest(): Uint8Array {
   return _m0.Writer.create().uint32((10 << 3) | 2).bytes(new Uint8Array(0)).finish();
 }
 
+export function encodeDyaTapDanceDiscardRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((11 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
 export function decodeDyaTapDanceResponse(payload: Uint8Array): DyaTapDanceDecodedResponse {
   const errBytes = extractFieldBytes(payload, 1);
   if (errBytes) {

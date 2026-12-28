@@ -68,6 +68,7 @@ const EN_MESSAGES = {
     unlock: 'Unlock Keyboard',
     ready: 'Ready',
     discard: 'Discard',
+    discarding: 'Discarding...',
     saveKeymap: 'Save Keymap',
     encoderDisabledTooltip: 'Runtime encoder remapping is not supported on this branch',
     editingEncoder: (label: string, dir: 'cw' | 'ccw') =>
@@ -393,6 +394,7 @@ const ZH_MESSAGES: typeof EN_MESSAGES = {
     unlock: '解锁键盘',
     ready: '已就绪',
     discard: '重置',
+    discarding: '重置中...',
     saveKeymap: '保存键位',
     encoderDisabledTooltip: '当前分支不支持运行时修改编码器',
     editingEncoder: (label: string, dir: 'cw' | 'ccw') =>
