@@ -959,6 +959,12 @@ export function App() {
             supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
               /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant))}
             scrollReady={Boolean(keyboard && isValidFirmwareSemver(keyboard.version) && compareSemver(keyboard.version, '1.0.1') >= 0)}
+            trackballModeReady={Boolean(
+              currentKeymapState.dyaDetails?.hasTrackballMode &&
+              keyboard &&
+              isValidFirmwareSemver(keyboard.version) &&
+              compareSemver(keyboard.version, '1.1.0') >= 0,
+            )}
             layers={currentKeymapState.layers}
             onRead={async () => {
               const adapter = adapterRef.current;
@@ -969,6 +975,20 @@ export function App() {
               const adapter = adapterRef.current;
               if (!adapter?.isConnected() || !adapter.saveDyaProcessors) throw new Error('DYA input processor settings unavailable');
               return adapter.saveDyaProcessors(before, after);
+            }}
+            onReadTrackballMode={async () => {
+              const adapter = adapterRef.current;
+              if (!adapter?.isConnected() || !adapter.readDyaTrackballMode) {
+                throw new Error('DYA Scroll/Snip mode settings unavailable');
+              }
+              return adapter.readDyaTrackballMode();
+            }}
+            onSaveTrackballMode={async (before, after) => {
+              const adapter = adapterRef.current;
+              if (!adapter?.isConnected() || !adapter.saveDyaTrackballMode) {
+                throw new Error('DYA Scroll/Snip mode settings unavailable');
+              }
+              return adapter.saveDyaTrackballMode(before, after);
             }}
           /></div> :
           <TrackballSettings

@@ -1,6 +1,7 @@
 import type { FirmwareBranchId } from '../../types/keyboard';
 import type { DyaTrackball } from './DyaTrackballRpc';
 import type { DyaPointingProcessors } from './DyaProcessorRpc';
+import type { DyaTrackballModeSettings } from './DyaTrackballModeRpc';
 
 export interface UnifiedCapabilities {
   hasEncoders: boolean;
@@ -167,6 +168,7 @@ export interface UnifiedKeymapState {
     behaviorsCount: number;
     hasRuntimeSensorRotate: boolean;
     hasPointingBehaviors: boolean;
+    hasTrackballMode?: boolean;
   };
 }
 
@@ -202,6 +204,8 @@ export interface KeymapProtocolAdapter {
   saveDyaTrackball?(before: DyaTrackball, after: DyaTrackball): Promise<DyaTrackball[]>;
   readDyaProcessors?(): Promise<DyaPointingProcessors>;
   saveDyaProcessors?(before: DyaPointingProcessors, after: DyaPointingProcessors): Promise<DyaPointingProcessors>;
+  readDyaTrackballMode?(): Promise<DyaTrackballModeSettings>;
+  saveDyaTrackballMode?(before: DyaTrackballModeSettings, after: DyaTrackballModeSettings): Promise<DyaTrackballModeSettings>;
   switchBleProfile?(index: number): Promise<void>;
   setBleProfileName?(index: number, name: string): Promise<void>;
   unpairBleProfile?(index: number): Promise<void>;

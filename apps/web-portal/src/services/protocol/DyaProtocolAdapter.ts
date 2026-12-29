@@ -48,6 +48,11 @@ import { findActionById, qmkCodeToAction, zmkBindingToAction } from './KeycodeCa
 import { ZmkStudioProtocolAdapter } from './ZmkStudioProtocolAdapter';
 import { listDyaTrackballs, saveDyaTrackball, type DyaTrackball } from './DyaTrackballRpc';
 import { readDyaProcessors, saveDyaProcessors, type DyaPointingProcessors } from './DyaProcessorRpc';
+import {
+  readDyaTrackballMode,
+  saveDyaTrackballMode,
+  type DyaTrackballModeSettings,
+} from './DyaTrackballModeRpc';
 import { Mutex } from 'async-mutex';
 import type {
   UnifiedBleState,
@@ -102,6 +107,32 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
 
   async saveDyaProcessors(before: DyaPointingProcessors, after: DyaPointingProcessors): Promise<DyaPointingProcessors> {
     return this.pointingMutex.runExclusive(() => saveDyaProcessors(this.requireConn(), this.processorSubsystem(), before, after));
+  }
+
+  private trackballModeSubsystems(): [number, number] {
+    const settings = this.subsystemIds.get('cormoran_custom_settings');
+    const tbMode = this.subsystemIds.get('keebnerd_tb');
+    if (settings === undefined || tbMode === undefined) {
+      throw new Error('DYA Scroll/Snip mode settings require firmware 1.1.0 or later');
+    }
+    return [settings, tbMode];
+  }
+
+  async readDyaTrackballMode(): Promise<DyaTrackballModeSettings> {
+    return this.pointingMutex.runExclusive(() => {
+      const [settings, tbMode] = this.trackballModeSubsystems();
+      return readDyaTrackballMode(this.requireConn(), settings, tbMode);
+    });
+  }
+
+  async saveDyaTrackballMode(
+    before: DyaTrackballModeSettings,
+    after: DyaTrackballModeSettings,
+  ): Promise<DyaTrackballModeSettings> {
+    return this.pointingMutex.runExclusive(() => {
+      const [settings, tbMode] = this.trackballModeSubsystems();
+      return saveDyaTrackballMode(this.requireConn(), settings, tbMode, before, after);
+    });
   }
 
   override async disconnect(): Promise<void> {
@@ -357,6 +388,9 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
         behaviorsCount: this.behaviors.size,
         hasRuntimeSensorRotate: hasRsr && rsrIdx !== undefined,
         hasPointingBehaviors: hasPointing,
+        hasTrackballMode:
+          this.subsystemIds.get('cormoran_custom_settings') !== undefined &&
+          this.subsystemIds.get('keebnerd_tb') !== undefined,
       },
     };
   }
