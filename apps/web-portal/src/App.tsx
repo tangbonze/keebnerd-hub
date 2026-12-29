@@ -11,6 +11,10 @@ import { SettingsModal } from './components/SettingsModal';
 import { getKeyboardLayout } from './data/layouts';
 import type { KeyboardLayoutDef } from './data/layouts/types';
 import { ControlHidClient } from './services/hid/ControlHidClient';
+import {
+  MatrixTesterClient,
+  TESTER_MODE_INTERCEPT,
+} from './services/hid/MatrixTesterClient';
 import { FirmwareService } from './services/github/FirmwareService';
 import { VialProtocolAdapter } from './services/protocol/VialProtocolAdapter';
 import { ZmkStudioProtocolAdapter } from './services/protocol/ZmkStudioProtocolAdapter';
@@ -22,6 +26,7 @@ import type {
   UnifiedKeyOverride,
   UnifiedKeymapState,
   UnifiedMacro,
+  UnifiedQmkSettings,
   UnifiedTapDance,
 } from './services/protocol/types';
 import type {
@@ -48,6 +53,10 @@ function buildPreviewState(branch: FirmwareBranchId, layout: KeyboardLayoutDef):
       hasKeyOverrides: b === 'zmk-vial',
       hasDyaExtensions: b === 'dya',
       supportsLayerMgmt: b !== 'zmk-vial',
+      supportsPhysicalLayoutSwitch: b !== 'zmk-vial',
+      supportsQmkSettings: b === 'zmk-vial',
+      supportsBleMgmt: b === 'dya',
+      supportsKeyTester: b === 'zmk-vial' || b === 'dya',
       requiresExplicitSave: b !== 'zmk-vial',
       comboTriggerMode: b === 'dya' ? 'position' : b === 'zmk-vial' ? 'keycode' : 'none',
       transportLabel:
@@ -62,6 +71,41 @@ function buildPreviewState(branch: FirmwareBranchId, layout: KeyboardLayoutDef):
     tapDances: layout.createPreviewTapDances(),
     macros: layout.createPreviewMacros(),
     keyOverrides: layout.createPreviewKeyOverrides(),
+    layerMgmtMeta:
+      b !== 'zmk-vial' ? { availableLayers: 4, maxLayerNameLength: 16 } : undefined,
+    physicalLayouts:
+      b !== 'zmk-vial'
+        ? {
+            activeIndex: 0,
+            layouts: [{ index: 0, name: `${layout.shortName} Default`, keyCount: layout.keyCount }],
+          }
+        : undefined,
+    qmkSettings:
+      b === 'zmk-vial'
+        ? {
+            supportedQsids: [1, 2, 5, 6, 18, 21],
+            graveEscOverride: 0,
+            comboTermMs: 50,
+            oskTapToggle: 0,
+            oskTimeoutMs: 1000,
+            tapCodeDelayMs: 10,
+            magicFlags: 0,
+          }
+        : undefined,
+    bleState:
+      b === 'dya'
+        ? {
+            profiles: [
+              { index: 0, name: 'Profile 1', address: '00:00:00:00:00:00', isConnected: false, isOpen: true, isActive: true },
+              { index: 1, name: 'Profile 2', address: '00:00:00:00:00:00', isConnected: false, isOpen: true, isActive: false },
+              { index: 2, name: 'Profile 3', address: '00:00:00:00:00:00', isConnected: false, isOpen: true, isActive: false },
+              { index: 3, name: 'Profile 4', address: '00:00:00:00:00:00', isConnected: false, isOpen: true, isActive: false },
+            ],
+            maxProfiles: 4,
+            outputPriority: 'usb',
+            splitInfo: { isSplit: true, isCentral: true, peripheralConnected: false, centralBonded: false },
+          }
+        : undefined,
     dyaDetails:
       b === 'dya'
         ? { behaviorsCount: 0, hasRuntimeSensorRotate: layout.hasEncoders, hasPointingBehaviors: true }
@@ -72,6 +116,7 @@ function buildPreviewState(branch: FirmwareBranchId, layout: KeyboardLayoutDef):
 export function App() {
   const { t } = useI18n();
   const hidClient = useMemo(() => new ControlHidClient(), []);
+  const matrixTesterClient = useMemo(() => new MatrixTesterClient(), []);
   const firmwareService = useMemo(() => new FirmwareService('./manifest.json'), []);
   const adapterRef = useRef<KeymapProtocolAdapter | null>(null);
 
@@ -93,6 +138,10 @@ export function App() {
   const [isConnectingTransport, setIsConnectingTransport] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [keyTesterActive, setKeyTesterActive] = useState(false);
+  const [keyTesterIntercept, setKeyTesterIntercept] = useState(false);
+  const [pressedPositions, setPressedPositions] = useState<number[]>([]);
+  const [testedPositions, setTestedPositions] = useState<number[]>([]);
 
   const [corsProxyUrl, setCorsProxyUrl] = useState<string>(
     () => localStorage.getItem('keebnerd:corsProxy') || '',
@@ -270,12 +319,230 @@ export function App() {
   }, [keyboard, detectedBranch, activeLayout]);
 
   const handleDisconnect = useCallback(async () => {
+    await matrixTesterClient.stop().catch(() => undefined);
+    setKeyTesterActive(false);
+    setKeyTesterIntercept(false);
+    setPressedPositions([]);
     await adapterRef.current?.disconnect();
     adapterRef.current = null;
     await hidClient.releaseDevice(keyboard);
     setKeyboard(null);
     setLiveState(null);
-  }, [hidClient, keyboard]);
+  }, [hidClient, keyboard, matrixTesterClient]);
+
+  const stopAllKeyTesters = useCallback(async () => {
+    await matrixTesterClient.stop().catch(() => undefined);
+    await adapterRef.current?.stopKeyTester?.().catch(() => undefined);
+    setKeyTesterActive(false);
+    setKeyTesterIntercept(false);
+    setPressedPositions([]);
+  }, [matrixTesterClient]);
+
+  const handleToggleKeyTester = useCallback(
+    async (options?: { intercept?: boolean }) => {
+      setErrorBanner(null);
+      const wantIntercept = Boolean(options?.intercept);
+      if (keyTesterActive && (!wantIntercept || keyTesterIntercept)) {
+        await stopAllKeyTesters();
+        return;
+      }
+
+      await stopAllKeyTesters();
+      const branch = (liveState ?? previewState).branch;
+      const updatePositions = (active: number[]) => {
+        setPressedPositions(active);
+        if (active.length > 0) {
+          setTestedPositions((prev) => {
+            const next = new Set(prev);
+            for (const p of active) next.add(p);
+            return next.size === prev.length ? prev : Array.from(next);
+          });
+        }
+      };
+
+      try {
+        if (branch === 'dya' && wantIntercept) {
+          await matrixTesterClient.start(
+            TESTER_MODE_INTERCEPT,
+            updatePositions,
+            keyboard?.vendorId,
+            keyboard?.productId,
+          );
+          setKeyTesterIntercept(true);
+          setKeyTesterActive(true);
+          return;
+        }
+        if (adapterRef.current?.startKeyTester && adapterRef.current.isConnected()) {
+          await adapterRef.current.startKeyTester(updatePositions);
+          setKeyTesterIntercept(false);
+          setKeyTesterActive(true);
+          return;
+        }
+        if (branch === 'dya') {
+          await matrixTesterClient.start(
+            1,
+            updatePositions,
+            keyboard?.vendorId,
+            keyboard?.productId,
+          );
+          setKeyTesterIntercept(false);
+          setKeyTesterActive(true);
+        }
+      } catch (err) {
+        setKeyTesterActive(false);
+        setKeyTesterIntercept(false);
+        setErrorBanner(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [
+      keyTesterActive,
+      keyTesterIntercept,
+      stopAllKeyTesters,
+      liveState,
+      previewState,
+      matrixTesterClient,
+      keyboard,
+    ],
+  );
+
+  const handleAddLayer = useCallback(async () => {
+    if (!adapterRef.current?.addLayer || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.addLayer();
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleRemoveLayer = useCallback(async (layerIndex: number) => {
+    if (!adapterRef.current?.removeLayer || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.removeLayer(layerIndex);
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleRenameLayer = useCallback(async (layerId: number, name: string) => {
+    if (!adapterRef.current?.renameLayer || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.renameLayer(layerId, name);
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleMoveLayer = useCallback(async (startIndex: number, destIndex: number) => {
+    if (!adapterRef.current?.moveLayer || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.moveLayer(startIndex, destIndex);
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleSelectPhysicalLayout = useCallback(async (layoutIndex: number) => {
+    if (!adapterRef.current?.setActivePhysicalLayout || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.setActivePhysicalLayout(layoutIndex);
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleSaveQmkSettings = useCallback(
+    async (settings: UnifiedQmkSettings) => {
+      setErrorBanner(null);
+      if (liveState && adapterRef.current?.saveQmkSettings && adapterRef.current.isConnected()) {
+        try {
+          await adapterRef.current.saveQmkSettings(settings);
+          setLiveState((prev) => (prev ? { ...prev, qmkSettings: settings } : prev));
+        } catch (err) {
+          setErrorBanner(err instanceof Error ? err.message : String(err));
+        }
+        return;
+      }
+      setPreviewState((prev) => ({ ...prev, qmkSettings: settings }));
+    },
+    [liveState],
+  );
+
+  const handleResetQmkSettings = useCallback(async () => {
+    setErrorBanner(null);
+    if (liveState && adapterRef.current?.resetQmkSettings && adapterRef.current.isConnected()) {
+      try {
+        await adapterRef.current.resetQmkSettings();
+        setLiveState(await adapterRef.current.loadState());
+      } catch (err) {
+        setErrorBanner(err instanceof Error ? err.message : String(err));
+      }
+    }
+  }, [liveState]);
+
+  const handleSwitchBleProfile = useCallback(async (index: number) => {
+    if (!adapterRef.current?.switchBleProfile || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.switchBleProfile(index);
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleSetBleProfileName = useCallback(async (index: number, name: string) => {
+    if (!adapterRef.current?.setBleProfileName || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.setBleProfileName(index, name);
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleUnpairBleProfile = useCallback(async (index: number) => {
+    if (!adapterRef.current?.unpairBleProfile || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.unpairBleProfile(index);
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleSetOutputPriority = useCallback(async (priority: 'usb' | 'ble') => {
+    if (!adapterRef.current?.setOutputPriority || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.setOutputPriority(priority);
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const handleForgetSplitBond = useCallback(async () => {
+    if (!adapterRef.current?.forgetSplitBond || !adapterRef.current.isConnected()) return;
+    setErrorBanner(null);
+    try {
+      await adapterRef.current.forgetSplitBond();
+      setLiveState(await adapterRef.current.loadState({ refreshBehaviors: false }));
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
 
   const currentKeymapState = liveState ?? previewState;
 
@@ -621,10 +888,24 @@ export function App() {
             keymapState={currentKeymapState}
             isLiveConnected={Boolean(liveState)}
             isConnectingTransport={isConnectingTransport}
+            keyTesterActive={keyTesterActive}
+            keyTesterIntercept={keyTesterIntercept}
+            pressedPositions={pressedPositions}
+            testedPositions={testedPositions}
+            onToggleKeyTester={(opts) => void handleToggleKeyTester(opts)}
+            onClearTestedPositions={() => {
+              setPressedPositions([]);
+              setTestedPositions([]);
+            }}
             onConnectTransport={() => void handleConnectTransport()}
             onUnlock={adapterRef.current?.unlock ? () => void handleUnlock() : undefined}
             onAssignKey={handleAssignKey}
             onAssignEncoder={handleAssignEncoder}
+            onAddLayer={handleAddLayer}
+            onRemoveLayer={handleRemoveLayer}
+            onRenameLayer={handleRenameLayer}
+            onMoveLayer={handleMoveLayer}
+            onSelectPhysicalLayout={handleSelectPhysicalLayout}
             onSave={handleSave}
             onDiscard={adapterRef.current?.discardChanges ? handleDiscard : undefined}
           />
@@ -658,6 +939,13 @@ export function App() {
             layout={activeLayout}
             keymapState={currentKeymapState}
             isLiveConnected={Boolean(liveState)}
+            onSaveQmkSettings={handleSaveQmkSettings}
+            onResetQmkSettings={handleResetQmkSettings}
+            onSwitchBleProfile={handleSwitchBleProfile}
+            onSetBleProfileName={handleSetBleProfileName}
+            onUnpairBleProfile={handleUnpairBleProfile}
+            onSetOutputPriority={handleSetOutputPriority}
+            onForgetSplitBond={handleForgetSplitBond}
           />
         )}
 
@@ -667,6 +955,7 @@ export function App() {
             manifest={manifest}
             corsProxyBaseUrl={corsProxyUrl}
             onBeforeFlash={async () => {
+              await stopAllKeyTesters();
               await adapterRef.current?.disconnect();
               adapterRef.current = null;
               setLiveState(null);

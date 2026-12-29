@@ -1,8 +1,25 @@
 import {
+  decodeBleGetOutputPriorityResponse,
+  decodeBleGetProfilesResponse,
+  decodeBleGetSplitInfoResponse,
+  decodeBleSuccessResponse,
   decodeDyaGetMacroResponse,
   decodeDyaListCombosResponse,
   decodeDyaListMacrosResponse,
   decodeDyaTapDanceResponse,
+  decodeInputStreamNotification,
+  decodeInputStreamResponse,
+  decodeRsrGetAllLayerBindingsResponse,
+  decodeRsrGetSensorsResponse,
+  decodeRsrSetBindingResponse,
+  encodeBleForgetSplitBondRequest,
+  encodeBleGetOutputPriorityRequest,
+  encodeBleGetProfilesRequest,
+  encodeBleGetSplitInfoRequest,
+  encodeBleSetOutputPriorityRequest,
+  encodeBleSetProfileNameRequest,
+  encodeBleSwitchProfileRequest,
+  encodeBleUnpairProfileRequest,
   encodeDyaAppendMacroStepRequest,
   encodeDyaCreateMacroRequest,
   encodeDyaGetMacroRequest,
@@ -20,11 +37,17 @@ import {
   encodeDyaTapDanceSaveRequest,
   encodeDyaTapDanceSetIntervalRequest,
   encodeDyaTapDanceSetRequest,
+  encodeInputStreamDisableRequest,
+  encodeInputStreamEnableRequest,
+  encodeRsrGetAllLayerBindingsRequest,
+  encodeRsrGetSensorsRequest,
+  encodeRsrSetLayerBindingRequest,
   type DyaTapDanceBindingWire,
 } from './DyaCustomRpc';
 import { findActionById, qmkCodeToAction, zmkBindingToAction } from './KeycodeCatalog';
 import { ZmkStudioProtocolAdapter } from './ZmkStudioProtocolAdapter';
 import type {
+  UnifiedBleState,
   UnifiedCombo,
   UnifiedKeyAction,
   UnifiedKeymapState,
@@ -35,9 +58,17 @@ import type {
 
 export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
   private subsystemIds = new Map<string, number>();
+  private unsubInputStream: (() => void) | null = null;
+  private pressedTesterPositions = new Set<number>();
 
   constructor(preferredVendorId?: number, preferredProductId?: number) {
     super('dya', preferredVendorId, preferredProductId);
+  }
+
+  override async disconnect(): Promise<void> {
+    await this.stopKeyTester().catch(() => undefined);
+    this.subsystemIds.clear();
+    await super.disconnect();
   }
 
   override async loadState(options?: { refreshBehaviors?: boolean }): Promise<UnifiedKeymapState> {
@@ -57,6 +88,9 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
     const comboIdx = this.subsystemIds.get('cormoran__runtime_combo');
     const macroIdx = this.subsystemIds.get('cormoran__runtime_macro');
     const tdIdx = this.subsystemIds.get('cormoran__runtime_tapdance');
+    const rsrIdx = this.subsystemIds.get('cormoran_rsr');
+    const bleIdx = this.subsystemIds.get('cormoran_ble');
+    const inputStreamIdx = this.subsystemIds.get('zmk__input_stream');
     const layerIdToIndex = new Map(base.layers.map((l) => [l.id, l.index]));
 
     let combos: UnifiedCombo[] = [];
@@ -180,28 +214,251 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
       }
     }
 
+    let hasRsrSensors = false;
+    const layersWithEncoders = base.layers.map((l) => ({ ...l, encoders: [...l.encoders] }));
+    if (rsrIdx !== undefined) {
+      try {
+        const sensors = decodeRsrGetSensorsResponse(
+          await conn.callCustomSubsystem(rsrIdx, encodeRsrGetSensorsRequest()),
+        );
+        if (sensors.length > 0) {
+          hasRsrSensors = true;
+          for (const sensor of sensors) {
+            const layerBindings = decodeRsrGetAllLayerBindingsResponse(
+              await conn.callCustomSubsystem(
+                rsrIdx,
+                encodeRsrGetAllLayerBindingsRequest(sensor.index),
+              ),
+            );
+            for (const lb of layerBindings) {
+              const targetLayer = layersWithEncoders[lb.layer];
+              if (!targetLayer) continue;
+              const cw = lb.cw.behaviorId
+                ? zmkBindingToAction(
+                    this.behaviors.get(lb.cw.behaviorId)?.displayName ?? 'key_press',
+                    lb.cw.param1,
+                    lb.cw.param2,
+                    layerIdToIndex,
+                  )
+                : noAction;
+              const ccw = lb.ccw.behaviorId
+                ? zmkBindingToAction(
+                    this.behaviors.get(lb.ccw.behaviorId)?.displayName ?? 'key_press',
+                    lb.ccw.param1,
+                    lb.ccw.param2,
+                    layerIdToIndex,
+                  )
+                : noAction;
+              while (targetLayer.encoders.length <= sensor.index) {
+                targetLayer.encoders.push({ cw: noAction, ccw: noAction });
+              }
+              targetLayer.encoders[sensor.index] = { cw, ccw };
+            }
+          }
+        }
+      } catch {
+        hasRsrSensors = false;
+      }
+    }
+
+    let bleState: UnifiedBleState | undefined;
+    if (bleIdx !== undefined) {
+      try {
+        const profRsp = decodeBleGetProfilesResponse(
+          await conn.callCustomSubsystem(bleIdx, encodeBleGetProfilesRequest()),
+        );
+        let outputPriority: 'usb' | 'ble' = 'usb';
+        try {
+          outputPriority = decodeBleGetOutputPriorityResponse(
+            await conn.callCustomSubsystem(bleIdx, encodeBleGetOutputPriorityRequest()),
+          );
+        } catch {
+          outputPriority = 'usb';
+        }
+        let splitInfo: UnifiedBleState['splitInfo'];
+        try {
+          splitInfo = decodeBleGetSplitInfoResponse(
+            await conn.callCustomSubsystem(bleIdx, encodeBleGetSplitInfoRequest()),
+          );
+        } catch {
+          splitInfo = undefined;
+        }
+        bleState = {
+          profiles: profRsp.profiles,
+          maxProfiles: profRsp.maxProfiles || profRsp.profiles.length,
+          outputPriority,
+          splitInfo,
+        };
+      } catch {
+        bleState = undefined;
+      }
+    }
+
     return {
       ...base,
+      layers: layersWithEncoders,
       branch: 'dya',
       capabilities: {
         ...base.capabilities,
-        hasEncoders: hasRsr,
+        hasEncoders: hasRsrSensors && layersWithEncoders.some((l) => l.encoders.length > 0),
         hasMacros: macroIdx !== undefined,
         hasTapDance: tdIdx !== undefined && hasTdBehavior,
         hasCombos: comboIdx !== undefined,
         hasDyaExtensions: true,
+        supportsBleMgmt: bleIdx !== undefined && bleState !== undefined,
+        supportsKeyTester: inputStreamIdx !== undefined,
         comboTriggerMode: comboIdx !== undefined ? 'position' : 'none',
         transportLabel: 'WebSerial (DYA / ZMK Studio RPC)',
       },
       combos,
       tapDances,
       macros,
+      bleState,
       dyaDetails: {
         behaviorsCount: this.behaviors.size,
-        hasRuntimeSensorRotate: hasRsr,
+        hasRuntimeSensorRotate: hasRsr && rsrIdx !== undefined,
         hasPointingBehaviors: hasPointing,
       },
     };
+  }
+
+  async setEncoderBinding(
+    layerIndex: number,
+    encoderIndex: number,
+    direction: 'cw' | 'ccw',
+    action: UnifiedKeyAction,
+  ): Promise<void> {
+    const conn = this.requireConn();
+    const rsrIdx = this.subsystemIds.get('cormoran_rsr');
+    if (rsrIdx === undefined) {
+      throw new Error('当前固件未启用 cormoran_rsr 编码器子系统');
+    }
+
+    const hint = action.zmk?.behaviorHint ?? 'key_press';
+    const behaviorId = this.resolveBehaviorId(hint);
+    let param1 = action.zmk?.param1 ?? 0;
+    const isLayerParam =
+      hint === 'momentary_layer' ||
+      hint === 'toggle_layer' ||
+      hint === 'to_layer' ||
+      hint === 'layer_tap' ||
+      hint === 'sticky_layer';
+    if (isLayerParam) {
+      const kmRsp = await conn.callStandard({ keymap: { getKeymap: true } });
+      param1 = kmRsp.keymap?.getKeymap?.layers[param1]?.id ?? param1;
+    }
+
+    const ok = decodeRsrSetBindingResponse(
+      await conn.callCustomSubsystem(
+        rsrIdx,
+        encodeRsrSetLayerBindingRequest(encoderIndex, layerIndex, direction, {
+          behaviorId,
+          param1,
+          param2: action.zmk?.param2 ?? 0,
+          tapMs: 5,
+        }),
+      ),
+      direction,
+    );
+    if (!ok) {
+      throw new Error('编码器绑定写入失败');
+    }
+  }
+
+  async switchBleProfile(index: number): Promise<void> {
+    const conn = this.requireConn();
+    const bleIdx = this.subsystemIds.get('cormoran_ble');
+    if (bleIdx === undefined) throw new Error('当前固件未启用 cormoran_ble 子系统');
+    const ok = decodeBleSuccessResponse(
+      await conn.callCustomSubsystem(bleIdx, encodeBleSwitchProfileRequest(index)),
+      4,
+    );
+    if (!ok) throw new Error('切换蓝牙配置档失败');
+  }
+
+  async setBleProfileName(index: number, name: string): Promise<void> {
+    const conn = this.requireConn();
+    const bleIdx = this.subsystemIds.get('cormoran_ble');
+    if (bleIdx === undefined) throw new Error('当前固件未启用 cormoran_ble 子系统');
+    const ok = decodeBleSuccessResponse(
+      await conn.callCustomSubsystem(bleIdx, encodeBleSetProfileNameRequest(index, name.trim())),
+      3,
+    );
+    if (!ok) throw new Error('保存蓝牙名称失败');
+  }
+
+  async unpairBleProfile(index: number): Promise<void> {
+    const conn = this.requireConn();
+    const bleIdx = this.subsystemIds.get('cormoran_ble');
+    if (bleIdx === undefined) throw new Error('当前固件未启用 cormoran_ble 子系统');
+    const ok = decodeBleSuccessResponse(
+      await conn.callCustomSubsystem(bleIdx, encodeBleUnpairProfileRequest(index)),
+      5,
+    );
+    if (!ok) throw new Error('解绑蓝牙配置档失败');
+  }
+
+  async setOutputPriority(priority: 'usb' | 'ble'): Promise<void> {
+    const conn = this.requireConn();
+    const bleIdx = this.subsystemIds.get('cormoran_ble');
+    if (bleIdx === undefined) throw new Error('当前固件未启用 cormoran_ble 子系统');
+    const ok = decodeBleSuccessResponse(
+      await conn.callCustomSubsystem(bleIdx, encodeBleSetOutputPriorityRequest(priority)),
+      8,
+    );
+    if (!ok) throw new Error('切换输出优先级失败');
+  }
+
+  async forgetSplitBond(): Promise<void> {
+    const conn = this.requireConn();
+    const bleIdx = this.subsystemIds.get('cormoran_ble');
+    if (bleIdx === undefined) throw new Error('当前固件未启用 cormoran_ble 子系统');
+    const ok = decodeBleSuccessResponse(
+      await conn.callCustomSubsystem(bleIdx, encodeBleForgetSplitBondRequest()),
+      7,
+    );
+    if (!ok) throw new Error('重置分体配对失败');
+  }
+
+  async startKeyTester(onPositions: (activePositions: number[]) => void): Promise<void> {
+    await this.stopKeyTester();
+    const conn = this.requireConn();
+    const inputStreamIdx = this.subsystemIds.get('zmk__input_stream');
+    if (inputStreamIdx === undefined) {
+      throw new Error('当前固件未启用 zmk__input_stream 子系统');
+    }
+    this.pressedTesterPositions.clear();
+    this.unsubInputStream = conn.onCustomNotification((notif) => {
+      if (notif.subsystemIndex !== inputStreamIdx) return;
+      const decoded = decodeInputStreamNotification(notif.payload);
+      if (decoded?.kind === 'key') {
+        if (decoded.pressed) {
+          this.pressedTesterPositions.add(decoded.position);
+        } else {
+          this.pressedTesterPositions.delete(decoded.position);
+        }
+        onPositions(Array.from(this.pressedTesterPositions));
+      }
+    });
+
+    const rsp = await conn.callCustomSubsystem(inputStreamIdx, encodeInputStreamEnableRequest());
+    decodeInputStreamResponse(rsp);
+  }
+
+  async stopKeyTester(): Promise<void> {
+    this.pressedTesterPositions.clear();
+    if (this.unsubInputStream) {
+      this.unsubInputStream();
+      this.unsubInputStream = null;
+    }
+    const inputStreamIdx = this.subsystemIds.get('zmk__input_stream');
+    if (inputStreamIdx !== undefined && this.conn) {
+      try {
+        await this.conn.callCustomSubsystem(inputStreamIdx, encodeInputStreamDisableRequest());
+      } catch {
+        // Ignore cleanup failures during disconnect
+      }
+    }
   }
 
   async saveCombo(combo: UnifiedCombo): Promise<void> {

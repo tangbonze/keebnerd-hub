@@ -15,6 +15,56 @@ export interface CustomSubsystemInfo {
   identifier: string;
 }
 
+export interface CustomNotificationWire {
+  subsystemIndex: number;
+  payload: Uint8Array;
+}
+
+export interface DyaRsrBindingWire {
+  behaviorId: number;
+  param1: number;
+  param2: number;
+  tapMs: number;
+}
+
+export interface DyaRsrSensorInfoWire {
+  index: number;
+  name: string;
+}
+
+export interface DyaRsrLayerBindingsWire {
+  layer: number;
+  cw: DyaRsrBindingWire;
+  ccw: DyaRsrBindingWire;
+}
+
+export interface DyaBleProfileWire {
+  index: number;
+  name: string;
+  address: string;
+  isConnected: boolean;
+  isOpen: boolean;
+  isActive: boolean;
+}
+
+export interface DyaBleSplitInfoWire {
+  isSplit: boolean;
+  isCentral: boolean;
+  peripheralConnected: boolean;
+  centralBonded: boolean;
+}
+
+export type DyaInputStreamNotificationWire =
+  | {
+      kind: 'key';
+      position: number;
+      pressed: boolean;
+      behaviorId: number;
+      param1: number;
+      param2: number;
+    }
+  | { kind: 'layer'; layerIndex: number };
+
 export interface DyaComboWire {
   index: number;
   name: string;
@@ -48,6 +98,7 @@ export interface MuxStudioConnection {
   callStandard(req: Omit<Request, 'requestId'>): Promise<RequestResponse>;
   listCustomSubsystems(): Promise<CustomSubsystemInfo[]>;
   callCustomSubsystem(subsystemIndex: number, payload: Uint8Array): Promise<Uint8Array>;
+  onCustomNotification(listener: (notif: CustomNotificationWire) => void): () => void;
   close(): Promise<void>;
 }
 
@@ -69,40 +120,76 @@ export function createMuxStudioConnection(transport: MuxRpcTransport): MuxStudio
   const reader = respReadable.getReader();
   const writer = rawReqWritable.getWriter();
   let nextReqId = 1;
+  let closed = false;
+
+  const pendingResponses = new Map<
+    number,
+    { resolve: (bytes: Uint8Array) => void; reject: (err: Error) => void }
+  >();
+  const notifListeners = new Set<(notif: CustomNotificationWire) => void>();
+
+  const rejectAllPending = (err: Error) => {
+    for (const p of pendingResponses.values()) {
+      p.reject(err);
+    }
+    pendingResponses.clear();
+  };
+
+  void (async () => {
+    try {
+      while (!closed) {
+        const { done, value } = await reader.read();
+        if (done || !value) {
+          rejectAllPending(new Error('Studio 串口连接已断开'));
+          break;
+        }
+        const parsed = parseTopResponseFrame(value);
+        if (parsed.isNotification) {
+          const customNotif = decodeCustomNotification(value);
+          if (customNotif) {
+            for (const fn of notifListeners) {
+              fn(customNotif);
+            }
+          }
+          continue;
+        }
+        const waiter = pendingResponses.get(parsed.requestId);
+        if (waiter) {
+          pendingResponses.delete(parsed.requestId);
+          waiter.resolve(value);
+        }
+      }
+    } catch (err) {
+      if (!closed) {
+        rejectAllPending(err instanceof Error ? err : new Error(String(err)));
+      }
+    }
+  })();
 
   async function sendRawRequest(bytes: Uint8Array, expectedReqId: number): Promise<Uint8Array> {
     return rpcMutex.runExclusive(async () => {
-      await writer.write(bytes);
-      const deadlineMs = 5000;
-      const readWithTimeout = () =>
-        new Promise<ReadableStreamReadResult<Uint8Array>>((resolve, reject) => {
-          const timer = globalThis.setTimeout(() => {
-            reject(new Error('Studio 串口响应超时（请确认选择了带 Studio RPC 的左侧主控串口）。'));
-          }, deadlineMs);
-          reader.read().then(
-            (res) => {
-              globalThis.clearTimeout(timer);
-              resolve(res);
-            },
-            (err) => {
-              globalThis.clearTimeout(timer);
-              reject(err);
-            },
-          );
-        });
-
-      while (true) {
-        const { done, value } = await readWithTimeout();
-        if (done || !value) {
-          throw new Error('Studio 串口连接已断开');
-        }
-        // Check if Response.request_response (field 1) matches request_id
-        const parsed = parseTopResponseFrame(value);
-        if (parsed.isNotification) continue;
-        if (parsed.requestId === expectedReqId) {
-          return value;
-        }
+      if (closed) {
+        throw new Error('Studio 串口连接已断开');
       }
+      const responsePromise = new Promise<Uint8Array>((resolve, reject) => {
+        const timer = globalThis.setTimeout(() => {
+          pendingResponses.delete(expectedReqId);
+          reject(new Error('Studio 串口响应超时（请确认选择了带 Studio RPC 的左侧主控串口）。'));
+        }, 5000);
+        pendingResponses.set(expectedReqId, {
+          resolve: (val) => {
+            globalThis.clearTimeout(timer);
+            resolve(val);
+          },
+          reject: (err) => {
+            globalThis.clearTimeout(timer);
+            reject(err);
+          },
+        });
+      });
+
+      await writer.write(bytes);
+      return await responsePromise;
     });
   }
 
@@ -138,7 +225,15 @@ export function createMuxStudioConnection(transport: MuxRpcTransport): MuxStudio
       const rawRsp = await sendRawRequest(reqBytes, requestId);
       return decodeCustomCallResponse(rawRsp);
     },
+    onCustomNotification(listener) {
+      notifListeners.add(listener);
+      return () => {
+        notifListeners.delete(listener);
+      };
+    },
     async close() {
+      closed = true;
+      rejectAllPending(new Error('Studio 串口连接已关闭'));
       try {
         writer.releaseLock();
       } catch {
@@ -757,4 +852,374 @@ export function decodeDyaTapDanceResponse(payload: Uint8Array): DyaTapDanceDecod
   }
 
   throw new Error('Firmware returned empty TapDance response');
+}
+
+// ---------- zmk.custom.Notification decoder ----------
+
+export function decodeCustomNotification(rawTopResponse: Uint8Array): CustomNotificationWire | null {
+  const notif = extractFieldBytes(rawTopResponse, 2);
+  if (!notif) return null;
+  const customNotifWrap = extractFieldBytes(notif, 100);
+  if (!customNotifWrap) return null;
+  const customNotif = extractFieldBytes(customNotifWrap, 1);
+  if (!customNotif) return null;
+
+  let subsystemIndex = 0;
+  let payload: Uint8Array = new Uint8Array(0);
+  const r = _m0.Reader.create(customNotif);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    const f = t >>> 3;
+    if (f === 1) subsystemIndex = r.uint32();
+    else if (f === 2 && (t & 7) === 2) payload = r.bytes();
+    else r.skipType(t & 7);
+  }
+  return { subsystemIndex, payload };
+}
+
+// ---------- cormoran.rsr (runtime sensor rotate) codecs ----------
+
+function encodeRsrBinding(b: DyaRsrBindingWire): Uint8Array {
+  const bw = _m0.Writer.create();
+  if (b.behaviorId !== 0) bw.uint32((1 << 3) | 0).uint32(b.behaviorId);
+  if (b.param1 !== 0) bw.uint32((2 << 3) | 0).uint32(b.param1);
+  if (b.param2 !== 0) bw.uint32((3 << 3) | 0).uint32(b.param2);
+  if (b.tapMs !== 0) bw.uint32((4 << 3) | 0).uint32(b.tapMs);
+  return bw.finish();
+}
+
+function decodeRsrBinding(buf: Uint8Array): DyaRsrBindingWire {
+  const b: DyaRsrBindingWire = { behaviorId: 0, param1: 0, param2: 0, tapMs: 0 };
+  const r = _m0.Reader.create(buf);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    const f = t >>> 3;
+    if (f === 1) b.behaviorId = r.uint32();
+    else if (f === 2) b.param1 = r.uint32();
+    else if (f === 3) b.param2 = r.uint32();
+    else if (f === 4) b.tapMs = r.uint32();
+    else r.skipType(t & 7);
+  }
+  return b;
+}
+
+export function encodeRsrGetSensorsRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((4 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+export function encodeRsrGetAllLayerBindingsRequest(sensorIndex: number): Uint8Array {
+  const inner = _m0.Writer.create().uint32((1 << 3) | 0).uint32(sensorIndex).finish();
+  return _m0.Writer.create().uint32((3 << 3) | 2).bytes(inner).finish();
+}
+
+export function encodeRsrSetLayerBindingRequest(
+  sensorIndex: number,
+  layer: number,
+  direction: 'cw' | 'ccw',
+  binding: DyaRsrBindingWire,
+): Uint8Array {
+  const inner = _m0.Writer.create()
+    .uint32((1 << 3) | 0).uint32(sensorIndex)
+    .uint32((2 << 3) | 0).uint32(layer)
+    .uint32((3 << 3) | 2).bytes(encodeRsrBinding(binding))
+    .finish();
+  const field = direction === 'cw' ? 1 : 2;
+  return _m0.Writer.create().uint32((field << 3) | 2).bytes(inner).finish();
+}
+
+function throwIfRsrError(payload: Uint8Array): void {
+  const errBytes = extractFieldBytes(payload, 1);
+  if (!errBytes) return;
+  const r = _m0.Reader.create(errBytes);
+  let msg = 'Runtime sensor rotate RPC error';
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    if ((t >>> 3) === 1) msg = r.string();
+    else r.skipType(t & 7);
+  }
+  throw new Error(msg);
+}
+
+export function decodeRsrGetSensorsResponse(payload: Uint8Array): DyaRsrSensorInfoWire[] {
+  throwIfRsrError(payload);
+  const rsp = extractFieldBytes(payload, 5);
+  if (!rsp) return [];
+  const sensors: DyaRsrSensorInfoWire[] = [];
+  const r = _m0.Reader.create(rsp);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    if ((t >>> 3) === 1 && (t & 7) === 2) {
+      const sr = _m0.Reader.create(r.bytes());
+      const info: DyaRsrSensorInfoWire = { index: 0, name: '' };
+      while (sr.pos < sr.len) {
+        const st = sr.uint32();
+        const sf = st >>> 3;
+        if (sf === 1) info.index = sr.uint32();
+        else if (sf === 2) info.name = sr.string();
+        else sr.skipType(st & 7);
+      }
+      sensors.push(info);
+    } else {
+      r.skipType(t & 7);
+    }
+  }
+  return sensors;
+}
+
+export function decodeRsrGetAllLayerBindingsResponse(payload: Uint8Array): DyaRsrLayerBindingsWire[] {
+  throwIfRsrError(payload);
+  const rsp = extractFieldBytes(payload, 4);
+  if (!rsp) return [];
+  const layers: DyaRsrLayerBindingsWire[] = [];
+  const r = _m0.Reader.create(rsp);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    if ((t >>> 3) === 1 && (t & 7) === 2) {
+      const lr = _m0.Reader.create(r.bytes());
+      const item: DyaRsrLayerBindingsWire = {
+        layer: 0,
+        cw: { behaviorId: 0, param1: 0, param2: 0, tapMs: 0 },
+        ccw: { behaviorId: 0, param1: 0, param2: 0, tapMs: 0 },
+      };
+      while (lr.pos < lr.len) {
+        const lt = lr.uint32();
+        const lf = lt >>> 3;
+        if (lf === 1) item.layer = lr.uint32();
+        else if (lf === 2 && (lt & 7) === 2) item.cw = decodeRsrBinding(lr.bytes());
+        else if (lf === 3 && (lt & 7) === 2) item.ccw = decodeRsrBinding(lr.bytes());
+        else lr.skipType(lt & 7);
+      }
+      layers.push(item);
+    } else {
+      r.skipType(t & 7);
+    }
+  }
+  return layers;
+}
+
+export function decodeRsrSetBindingResponse(payload: Uint8Array, direction: 'cw' | 'ccw'): boolean {
+  throwIfRsrError(payload);
+  const rsp = extractFieldBytes(payload, direction === 'cw' ? 2 : 3);
+  if (!rsp) return false;
+  const r = _m0.Reader.create(rsp);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    if ((t >>> 3) === 1) return r.bool();
+    r.skipType(t & 7);
+  }
+  return false;
+}
+
+// ---------- zmk.ble_management codecs ----------
+
+export function encodeBleGetProfilesRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((1 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+export function encodeBleSetProfileNameRequest(index: number, name: string): Uint8Array {
+  const inner = _m0.Writer.create()
+    .uint32((1 << 3) | 0).uint32(index)
+    .uint32((2 << 3) | 2).string(name)
+    .finish();
+  return _m0.Writer.create().uint32((2 << 3) | 2).bytes(inner).finish();
+}
+
+export function encodeBleSwitchProfileRequest(index: number): Uint8Array {
+  const inner = _m0.Writer.create().uint32((1 << 3) | 0).uint32(index).finish();
+  return _m0.Writer.create().uint32((3 << 3) | 2).bytes(inner).finish();
+}
+
+export function encodeBleUnpairProfileRequest(index: number): Uint8Array {
+  const inner = _m0.Writer.create().uint32((1 << 3) | 0).uint32(index).finish();
+  return _m0.Writer.create().uint32((4 << 3) | 2).bytes(inner).finish();
+}
+
+export function encodeBleGetSplitInfoRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((5 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+export function encodeBleForgetSplitBondRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((6 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+export function encodeBleSetOutputPriorityRequest(priority: 'usb' | 'ble'): Uint8Array {
+  const inner = _m0.Writer.create()
+    .uint32((1 << 3) | 0)
+    .uint32(priority === 'ble' ? 1 : 0)
+    .finish();
+  return _m0.Writer.create().uint32((7 << 3) | 2).bytes(inner).finish();
+}
+
+export function encodeBleGetOutputPriorityRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((8 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+function throwIfBleError(payload: Uint8Array): void {
+  const errBytes = extractFieldBytes(payload, 1);
+  if (!errBytes) return;
+  const r = _m0.Reader.create(errBytes);
+  let msg = 'BLE management RPC error';
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    if ((t >>> 3) === 1) msg = r.string();
+    else r.skipType(t & 7);
+  }
+  throw new Error(msg);
+}
+
+export function decodeBleGetProfilesResponse(payload: Uint8Array): {
+  profiles: DyaBleProfileWire[];
+  maxProfiles: number;
+} {
+  throwIfBleError(payload);
+  const rsp = extractFieldBytes(payload, 2);
+  if (!rsp) return { profiles: [], maxProfiles: 0 };
+  const profiles: DyaBleProfileWire[] = [];
+  let maxProfiles = 0;
+  const r = _m0.Reader.create(rsp);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    const f = t >>> 3;
+    if (f === 1 && (t & 7) === 2) {
+      const pr = _m0.Reader.create(r.bytes());
+      const item: DyaBleProfileWire = {
+        index: 0,
+        name: '',
+        address: '',
+        isConnected: false,
+        isOpen: false,
+        isActive: false,
+      };
+      while (pr.pos < pr.len) {
+        const pt = pr.uint32();
+        const pf = pt >>> 3;
+        if (pf === 1) item.index = pr.uint32();
+        else if (pf === 2) item.name = pr.string();
+        else if (pf === 3) item.address = pr.string();
+        else if (pf === 4) item.isConnected = pr.bool();
+        else if (pf === 5) item.isOpen = pr.bool();
+        else if (pf === 6) item.isActive = pr.bool();
+        else pr.skipType(pt & 7);
+      }
+      profiles.push(item);
+    } else if (f === 2) {
+      maxProfiles = r.uint32();
+    } else {
+      r.skipType(t & 7);
+    }
+  }
+  return { profiles, maxProfiles };
+}
+
+export function decodeBleGetSplitInfoResponse(payload: Uint8Array): DyaBleSplitInfoWire | undefined {
+  throwIfBleError(payload);
+  const rsp = extractFieldBytes(payload, 6);
+  if (!rsp) return undefined;
+  const infoBytes = extractFieldBytes(rsp, 1);
+  if (!infoBytes) return undefined;
+  const info: DyaBleSplitInfoWire = {
+    isSplit: false,
+    isCentral: false,
+    peripheralConnected: false,
+    centralBonded: false,
+  };
+  const r = _m0.Reader.create(infoBytes);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    const f = t >>> 3;
+    if (f === 1) info.isSplit = r.bool();
+    else if (f === 2) info.isCentral = r.bool();
+    else if (f === 3) info.peripheralConnected = r.bool();
+    else if (f === 4) info.centralBonded = r.bool();
+    else r.skipType(t & 7);
+  }
+  return info;
+}
+
+export function decodeBleGetOutputPriorityResponse(payload: Uint8Array): 'usb' | 'ble' {
+  throwIfBleError(payload);
+  const rsp = extractFieldBytes(payload, 9);
+  if (!rsp) return 'usb';
+  const r = _m0.Reader.create(rsp);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    if ((t >>> 3) === 1) return r.uint32() === 1 ? 'ble' : 'usb';
+    r.skipType(t & 7);
+  }
+  return 'usb';
+}
+
+export function decodeBleSuccessResponse(payload: Uint8Array, responseFieldNo: number): boolean {
+  throwIfBleError(payload);
+  const rsp = extractFieldBytes(payload, responseFieldNo);
+  if (!rsp) return false;
+  const r = _m0.Reader.create(rsp);
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    if ((t >>> 3) === 1) return r.bool();
+    r.skipType(t & 7);
+  }
+  return false;
+}
+
+// ---------- zmk.input_stream codecs ----------
+
+export function encodeInputStreamEnableRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((1 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+export function encodeInputStreamDisableRequest(): Uint8Array {
+  return _m0.Writer.create().uint32((2 << 3) | 2).bytes(new Uint8Array(0)).finish();
+}
+
+export function decodeInputStreamResponse(payload: Uint8Array): void {
+  const errBytes = extractFieldBytes(payload, 1);
+  if (!errBytes) return;
+  const r = _m0.Reader.create(errBytes);
+  let msg = 'Input stream RPC error';
+  while (r.pos < r.len) {
+    const t = r.uint32();
+    if ((t >>> 3) === 1) msg = r.string();
+    else r.skipType(t & 7);
+  }
+  throw new Error(msg);
+}
+
+export function decodeInputStreamNotification(
+  payload: Uint8Array,
+): DyaInputStreamNotificationWire | null {
+  const keyBytes = extractFieldBytes(payload, 1);
+  if (keyBytes) {
+    let position = 0;
+    let pressed = false;
+    let behaviorId = 0;
+    let param1 = 0;
+    let param2 = 0;
+    const r = _m0.Reader.create(keyBytes);
+    while (r.pos < r.len) {
+      const t = r.uint32();
+      const f = t >>> 3;
+      if (f === 1) position = r.uint32();
+      else if (f === 2) pressed = r.bool();
+      else if (f === 3) behaviorId = r.uint32();
+      else if (f === 4) param1 = r.uint32();
+      else if (f === 5) param2 = r.uint32();
+      else r.skipType(t & 7);
+    }
+    return { kind: 'key', position, pressed, behaviorId, param1, param2 };
+  }
+
+  const layerBytes = extractFieldBytes(payload, 2);
+  if (layerBytes) {
+    let layerIndex = 0;
+    const r = _m0.Reader.create(layerBytes);
+    while (r.pos < r.len) {
+      const t = r.uint32();
+      if ((t >>> 3) === 1) layerIndex = r.uint32();
+      else r.skipType(t & 7);
+    }
+    return { kind: 'layer', layerIndex };
+  }
+
+  return null;
 }

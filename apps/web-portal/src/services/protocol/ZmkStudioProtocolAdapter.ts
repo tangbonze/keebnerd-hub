@@ -1,5 +1,6 @@
 import { LockState } from '@zmkfirmware/zmk-studio-ts-client/core';
 import type { GetBehaviorDetailsResponse } from '@zmkfirmware/zmk-studio-ts-client/behaviors';
+import { SetLayerPropsResponse } from '@zmkfirmware/zmk-studio-ts-client/keymap';
 import { connect as serialConnect } from '@zmkfirmware/zmk-studio-ts-client/transport/serial';
 import type { FirmwareBranchId } from '../../types/keyboard';
 import { createMuxStudioConnection, type MuxStudioConnection } from './DyaCustomRpc';
@@ -9,6 +10,7 @@ import type {
   UnifiedKeyAction,
   UnifiedKeymapState,
   UnifiedLayer,
+  UnifiedPhysicalLayout,
 } from './types';
 
 export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
@@ -229,6 +231,25 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
       encoders: [],
     }));
 
+    let physicalLayouts: UnifiedKeymapState['physicalLayouts'];
+    try {
+      const plRsp = await conn.callStandard({ keymap: { getPhysicalLayouts: true } });
+      const pl = plRsp.keymap?.getPhysicalLayouts;
+      if (pl && pl.layouts.length > 0) {
+        const layouts: UnifiedPhysicalLayout[] = pl.layouts.map((l, idx) => ({
+          index: idx,
+          name: l.name || `Layout ${idx + 1}`,
+          keyCount: l.keys.length,
+        }));
+        physicalLayouts = {
+          activeIndex: pl.activeLayoutIndex ?? 0,
+          layouts,
+        };
+      }
+    } catch {
+      physicalLayouts = undefined;
+    }
+
     return {
       branch: this.branch,
       deviceName,
@@ -242,6 +263,10 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
         hasKeyOverrides: false,
         hasDyaExtensions: false,
         supportsLayerMgmt: true,
+        supportsPhysicalLayoutSwitch: Boolean(physicalLayouts && physicalLayouts.layouts.length > 0),
+        supportsQmkSettings: false,
+        supportsBleMgmt: false,
+        supportsKeyTester: false,
         requiresExplicitSave: true,
         comboTriggerMode: 'none',
         transportLabel: 'WebSerial (ZMK Studio RPC)',
@@ -251,7 +276,55 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
       tapDances: [],
       macros: [],
       keyOverrides: [],
+      layerMgmtMeta: {
+        availableLayers: rawKeymap.availableLayers ?? 0,
+        maxLayerNameLength: rawKeymap.maxLayerNameLength ?? 16,
+      },
+      physicalLayouts,
     };
+  }
+
+  async addLayer(): Promise<void> {
+    const conn = this.requireConn();
+    const rsp = await conn.callStandard({ keymap: { addLayer: {} } });
+    if (rsp.keymap?.addLayer?.err) {
+      throw new Error(`新增层失败，错误码: ${rsp.keymap.addLayer.err}`);
+    }
+  }
+
+  async removeLayer(layerIndex: number): Promise<void> {
+    const conn = this.requireConn();
+    const rsp = await conn.callStandard({ keymap: { removeLayer: { layerIndex } } });
+    if (rsp.keymap?.removeLayer?.err) {
+      throw new Error(`删除层失败，错误码: ${rsp.keymap.removeLayer.err}`);
+    }
+  }
+
+  async renameLayer(layerId: number, name: string): Promise<void> {
+    const conn = this.requireConn();
+    const rsp = await conn.callStandard({ keymap: { setLayerProps: { layerId, name } } });
+    if (
+      rsp.keymap?.setLayerProps !== undefined &&
+      rsp.keymap.setLayerProps !== SetLayerPropsResponse.SET_LAYER_PROPS_RESP_OK
+    ) {
+      throw new Error(`重命名层失败，错误码: ${rsp.keymap.setLayerProps}`);
+    }
+  }
+
+  async moveLayer(startIndex: number, destIndex: number): Promise<void> {
+    const conn = this.requireConn();
+    const rsp = await conn.callStandard({ keymap: { moveLayer: { startIndex, destIndex } } });
+    if (rsp.keymap?.moveLayer?.err) {
+      throw new Error(`移动层顺序失败，错误码: ${rsp.keymap.moveLayer.err}`);
+    }
+  }
+
+  async setActivePhysicalLayout(layoutIndex: number): Promise<void> {
+    const conn = this.requireConn();
+    const rsp = await conn.callStandard({ keymap: { setActivePhysicalLayout: layoutIndex } });
+    if (rsp.keymap?.setActivePhysicalLayout?.err) {
+      throw new Error(`切换物理布局失败，错误码: ${rsp.keymap.setActivePhysicalLayout.err}`);
+    }
   }
 
   async setKeyBinding(

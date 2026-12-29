@@ -15,12 +15,15 @@ import type {
   UnifiedLayer,
   UnifiedMacro,
   UnifiedMacroStep,
+  UnifiedQmkSettings,
   UnifiedTapDance,
 } from './types';
 import { VIAL_HID_USAGE, VIAL_HID_USAGE_PAGE, hasVialHidCollection } from '../hid/ControlHidClient';
 
 const VIAL_EPSIZE = 32;
 
+const CMD_GET_KEYBOARD_VALUE = 0x02;
+const ID_SWITCH_MATRIX_STATE = 0x03;
 const CMD_SET_KEYCODE = 0x05;
 const CMD_GET_MACRO_COUNT = 0x0c;
 const CMD_GET_MACRO_BUFFER_SIZE = 0x0d;
@@ -36,7 +39,18 @@ const VIAL_SET_ENCODER = 0x04;
 const VIAL_GET_UNLOCK_STATUS = 0x05;
 const VIAL_UNLOCK_START = 0x06;
 const VIAL_UNLOCK_POLL = 0x07;
+const VIAL_QMK_SETTINGS_QUERY = 0x09;
+const VIAL_QMK_SETTINGS_GET = 0x0a;
+const VIAL_QMK_SETTINGS_SET = 0x0b;
+const VIAL_QMK_SETTINGS_RESET = 0x0c;
 const VIAL_DYNAMIC_ENTRY_OP = 0x0d;
+
+export const QSID_GRAVE_ESC = 1;
+export const QSID_COMBO_TERM = 2;
+export const QSID_OSK_TAP_TOGGLE = 5;
+export const QSID_OSK_TIMEOUT = 6;
+export const QSID_TAP_CODE_DELAY = 18;
+export const QSID_MAGIC = 21;
 
 function le16(buf: Uint8Array, off: number): number {
   return buf[off] | (buf[off + 1] << 8);
@@ -249,12 +263,37 @@ export function encodeVialMacroBuffer(macros: UnifiedMacro[], maxBytes: number):
   return buf;
 }
 
+export function decodeVialMatrixState(
+  rsp: Uint8Array,
+  rows: number,
+  cols: number,
+  matrixToPos: readonly number[],
+): number[] {
+  const bytesPerRow = cols > 8 ? 2 : 1;
+  const active: number[] = [];
+  for (let r = 0; r < rows && 2 + (r + 1) * bytesPerRow <= rsp.length; r++) {
+    const rowMask =
+      bytesPerRow === 2 ? (rsp[2 + r * 2] << 8) | rsp[3 + r * 2] : rsp[2 + r];
+    for (let c = 0; c < cols; c++) {
+      if ((rowMask & (1 << c)) !== 0) {
+        const pos = matrixToPos[r * cols + c];
+        if (pos !== undefined && pos >= 0) {
+          active.push(pos);
+        }
+      }
+    }
+  }
+  return active;
+}
+
 export class VialProtocolAdapter implements KeymapProtocolAdapter {
   readonly branch = 'zmk-vial' as const;
   private device: HIDDevice | null = null;
   private pendingLock = Promise.resolve();
   private macroBufferSize = 1024;
   private readonly layout: KeyboardLayoutDef;
+  private matrixPollTimer: number | null = null;
+  private matrixPollBusy = false;
 
   constructor(existingDevice?: HIDDevice | null, layout: KeyboardLayoutDef = SOFLE_LAYOUT) {
     this.layout = layout;
@@ -294,6 +333,7 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
   }
 
   async disconnect(): Promise<void> {
+    await this.stopKeyTester();
     if (this.device?.opened) {
       try {
         await this.device.close();
@@ -451,6 +491,8 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
       macros = decodeVialMacroBuffer(mBuf, macroCount);
     }
 
+    const qmkSettings = await this.loadQmkSettings().catch(() => undefined);
+
     return {
       branch: 'zmk-vial',
       deviceName: this.device?.productName || `${this.layout.shortName} Vial`,
@@ -464,6 +506,10 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
         hasKeyOverrides: keyOverrideCount > 0,
         hasDyaExtensions: false,
         supportsLayerMgmt: false,
+        supportsPhysicalLayoutSwitch: false,
+        supportsQmkSettings: Boolean(qmkSettings && qmkSettings.supportedQsids.length > 0),
+        supportsBleMgmt: false,
+        supportsKeyTester: true,
         requiresExplicitSave: false,
         comboTriggerMode: 'keycode',
         transportLabel: 'WebHID (Vial 0xFF60)',
@@ -474,7 +520,135 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
       macros,
       keyOverrides,
       macroBufferSize: this.macroBufferSize,
+      qmkSettings,
     };
+  }
+
+  private async loadQmkSettings(): Promise<UnifiedQmkSettings> {
+    const supportedSet = new Set<number>();
+    let cursor = 0;
+    for (let page = 0; page < 4; page++) {
+      const rsp = await this.transact([
+        CMD_VIAL_PREFIX,
+        VIAL_QMK_SETTINGS_QUERY,
+        cursor & 0xff,
+        (cursor >> 8) & 0xff,
+      ]);
+      let foundAny = false;
+      for (let off = 0; off + 1 < rsp.length; off += 2) {
+        const qsid = le16(rsp, off);
+        if (qsid === 0xffff) break;
+        supportedSet.add(qsid);
+        cursor = qsid;
+        foundAny = true;
+      }
+      if (!foundAny) break;
+    }
+
+    const settings: UnifiedQmkSettings = {
+      supportedQsids: Array.from(supportedSet).sort((a, b) => a - b),
+      graveEscOverride: 0,
+      comboTermMs: 50,
+      oskTapToggle: 0,
+      oskTimeoutMs: 1000,
+      tapCodeDelayMs: 10,
+      magicFlags: 0,
+    };
+
+    const readQsid = async (qsid: number): Promise<Uint8Array | null> => {
+      if (!supportedSet.has(qsid)) return null;
+      const rsp = await this.transact([
+        CMD_VIAL_PREFIX,
+        VIAL_QMK_SETTINGS_GET,
+        qsid & 0xff,
+        (qsid >> 8) & 0xff,
+      ]);
+      return rsp[0] === 0 ? rsp.subarray(1) : null;
+    };
+
+    const grave = await readQsid(QSID_GRAVE_ESC);
+    if (grave) settings.graveEscOverride = grave[0] & 0x0f;
+    const combo = await readQsid(QSID_COMBO_TERM);
+    if (combo) settings.comboTermMs = le16(combo, 0);
+    const oskToggle = await readQsid(QSID_OSK_TAP_TOGGLE);
+    if (oskToggle) settings.oskTapToggle = oskToggle[0];
+    const oskTimeout = await readQsid(QSID_OSK_TIMEOUT);
+    if (oskTimeout) settings.oskTimeoutMs = le16(oskTimeout, 0);
+    const tapDelay = await readQsid(QSID_TAP_CODE_DELAY);
+    if (tapDelay) settings.tapCodeDelayMs = le16(tapDelay, 0);
+    const magic = await readQsid(QSID_MAGIC);
+    if (magic) {
+      settings.magicFlags =
+        (magic[0] | (magic[1] << 8) | (magic[2] << 16) | (magic[3] << 24)) >>> 0;
+    }
+
+    return settings;
+  }
+
+  async saveQmkSettings(settings: UnifiedQmkSettings): Promise<void> {
+    const supported = new Set(settings.supportedQsids);
+    const writeQsid = async (qsid: number, bytes: number[]) => {
+      if (supported.size > 0 && !supported.has(qsid)) return;
+      const rsp = await this.transact([
+        CMD_VIAL_PREFIX,
+        VIAL_QMK_SETTINGS_SET,
+        qsid & 0xff,
+        (qsid >> 8) & 0xff,
+        ...bytes,
+      ]);
+      if (rsp[0] !== 0) {
+        throw new Error(`QMK 设置写入失败 (QSID=${qsid})`);
+      }
+    };
+
+    await writeQsid(QSID_GRAVE_ESC, [settings.graveEscOverride & 0x0f]);
+    await writeQsid(QSID_COMBO_TERM, putLe16(Math.max(0, Math.min(10000, settings.comboTermMs))));
+    await writeQsid(QSID_OSK_TAP_TOGGLE, [Math.max(0, Math.min(50, settings.oskTapToggle))]);
+    await writeQsid(QSID_OSK_TIMEOUT, putLe16(Math.max(0, Math.min(60000, settings.oskTimeoutMs))));
+    await writeQsid(QSID_TAP_CODE_DELAY, putLe16(Math.max(0, Math.min(1000, settings.tapCodeDelayMs))));
+    const m = settings.magicFlags >>> 0;
+    await writeQsid(QSID_MAGIC, [m & 0xff, (m >>> 8) & 0xff, (m >>> 16) & 0xff, (m >>> 24) & 0xff]);
+  }
+
+  async resetQmkSettings(): Promise<void> {
+    await this.transact([CMD_VIAL_PREFIX, VIAL_QMK_SETTINGS_RESET]);
+  }
+
+  async startKeyTester(onPositions: (activePositions: number[]) => void): Promise<void> {
+    await this.stopKeyTester();
+    let prevKey = '';
+    this.matrixPollTimer = window.setInterval(() => {
+      if (this.matrixPollBusy || !this.isConnected()) return;
+      this.matrixPollBusy = true;
+      void this.transact([CMD_GET_KEYBOARD_VALUE, ID_SWITCH_MATRIX_STATE])
+        .then((rsp) => {
+          const active = decodeVialMatrixState(
+            rsp,
+            this.layout.matrixRows,
+            this.layout.matrixCols,
+            this.layout.ftvMatrixToPos,
+          );
+          const key = active.join(',');
+          if (key !== prevKey) {
+            prevKey = key;
+            onPositions(active);
+          }
+        })
+        .catch(() => {
+          // Ignore transient poll errors while disconnecting
+        })
+        .finally(() => {
+          this.matrixPollBusy = false;
+        });
+    }, 30);
+  }
+
+  async stopKeyTester(): Promise<void> {
+    if (this.matrixPollTimer !== null) {
+      window.clearInterval(this.matrixPollTimer);
+      this.matrixPollTimer = null;
+    }
+    this.matrixPollBusy = false;
   }
 
   async setKeyBinding(

@@ -1,9 +1,22 @@
 import * as _m0 from 'protobufjs/minimal';
 import { describe, expect, it } from 'vitest';
 import {
+  decodeBleGetOutputPriorityResponse,
+  decodeBleGetProfilesResponse,
+  decodeBleGetSplitInfoResponse,
+  decodeBleSuccessResponse,
   decodeCustomListResponse,
+  decodeCustomNotification,
   decodeDyaListCombosResponse,
   decodeDyaTapDanceResponse,
+  decodeInputStreamNotification,
+  decodeRsrGetAllLayerBindingsResponse,
+  decodeRsrGetSensorsResponse,
+  decodeRsrSetBindingResponse,
+  encodeBleGetProfilesRequest,
+  encodeBleSetOutputPriorityRequest,
+  encodeBleSetProfileNameRequest,
+  encodeBleSwitchProfileRequest,
   encodeDyaAppendMacroStepRequest,
   encodeDyaListCombosRequest,
   encodeDyaSetComboRequest,
@@ -13,6 +26,11 @@ import {
   encodeDyaTapDanceListRequest,
   encodeDyaTapDanceSetIntervalRequest,
   encodeDyaTapDanceSetRequest,
+  encodeInputStreamDisableRequest,
+  encodeInputStreamEnableRequest,
+  encodeRsrGetAllLayerBindingsRequest,
+  encodeRsrGetSensorsRequest,
+  encodeRsrSetLayerBindingRequest,
   parseTopResponseFrame,
 } from './DyaCustomRpc';
 
@@ -148,6 +166,157 @@ describe('DyaCustomRpc protobuf codecs', () => {
         double: { behaviorId: 1, param1: 0x070005 },
         triple: { behaviorId: 0, param1: 0 },
       },
+    });
+  });
+
+  it('encodes and decodes cormoran_rsr, cormoran_ble, and zmk__input_stream codecs', () => {
+    expect(encodeRsrGetSensorsRequest().length).toBeGreaterThan(0);
+    expect(encodeRsrGetAllLayerBindingsRequest(0).length).toBeGreaterThan(0);
+    expect(
+      encodeRsrSetLayerBindingRequest(0, 1, 'cw', {
+        behaviorId: 12,
+        param1: 0x0c00e9,
+        param2: 0,
+        tapMs: 10,
+      }).length,
+    ).toBeGreaterThan(4);
+
+    const sensorMsg = _m0.Writer.create()
+      .uint32((1 << 3) | 0).uint32(0)
+      .uint32((2 << 3) | 2).string('left_encoder')
+      .finish();
+    const sensorsRsp = _m0.Writer.create().uint32((1 << 3) | 2).bytes(sensorMsg).finish();
+    expect(
+      decodeRsrGetSensorsResponse(_m0.Writer.create().uint32((5 << 3) | 2).bytes(sensorsRsp).finish()),
+    ).toEqual([{ index: 0, name: 'left_encoder' }]);
+
+    const cwMsg = _m0.Writer.create()
+      .uint32((1 << 3) | 0).uint32(1)
+      .uint32((2 << 3) | 0).uint32(0x0c00e9)
+      .finish();
+    const layerMsg = _m0.Writer.create()
+      .uint32((1 << 3) | 0).uint32(0)
+      .uint32((2 << 3) | 2).bytes(cwMsg)
+      .finish();
+    const allBindingsRsp = _m0.Writer.create().uint32((1 << 3) | 2).bytes(layerMsg).finish();
+    expect(
+      decodeRsrGetAllLayerBindingsResponse(
+        _m0.Writer.create().uint32((4 << 3) | 2).bytes(allBindingsRsp).finish(),
+      ),
+    ).toMatchObject([{ layer: 0, cw: { behaviorId: 1, param1: 0x0c00e9 } }]);
+    expect(
+      decodeRsrSetBindingResponse(
+        _m0.Writer.create()
+          .uint32((2 << 3) | 2)
+          .bytes(_m0.Writer.create().uint32((1 << 3) | 0).bool(true).finish())
+          .finish(),
+        'cw',
+      ),
+    ).toBe(true);
+
+    expect(encodeBleGetProfilesRequest().length).toBeGreaterThan(0);
+    expect(encodeBleSetProfileNameRequest(0, 'Work Mac').length).toBeGreaterThan(4);
+    expect(encodeBleSwitchProfileRequest(1).length).toBeGreaterThan(2);
+    expect(encodeBleSetOutputPriorityRequest('ble').length).toBeGreaterThan(2);
+
+    const profMsg = _m0.Writer.create()
+      .uint32((1 << 3) | 0).uint32(1)
+      .uint32((2 << 3) | 2).string('MacBook')
+      .uint32((3 << 3) | 2).string('AA:BB:CC:DD:EE:FF')
+      .uint32((4 << 3) | 0).bool(true)
+      .uint32((6 << 3) | 0).bool(true)
+      .finish();
+    const profilesRsp = _m0.Writer.create()
+      .uint32((1 << 3) | 2).bytes(profMsg)
+      .uint32((2 << 3) | 0).uint32(4)
+      .finish();
+    expect(
+      decodeBleGetProfilesResponse(
+        _m0.Writer.create().uint32((2 << 3) | 2).bytes(profilesRsp).finish(),
+      ),
+    ).toEqual({
+      profiles: [
+        {
+          index: 1,
+          name: 'MacBook',
+          address: 'AA:BB:CC:DD:EE:FF',
+          isConnected: true,
+          isOpen: false,
+          isActive: true,
+        },
+      ],
+      maxProfiles: 4,
+    });
+
+    const splitInner = _m0.Writer.create()
+      .uint32((1 << 3) | 0).bool(true)
+      .uint32((2 << 3) | 0).bool(true)
+      .uint32((3 << 3) | 0).bool(true)
+      .finish();
+    expect(
+      decodeBleGetSplitInfoResponse(
+        _m0.Writer.create()
+          .uint32((6 << 3) | 2)
+          .bytes(_m0.Writer.create().uint32((1 << 3) | 2).bytes(splitInner).finish())
+          .finish(),
+      ),
+    ).toEqual({
+      isSplit: true,
+      isCentral: true,
+      peripheralConnected: true,
+      centralBonded: false,
+    });
+
+    expect(
+      decodeBleGetOutputPriorityResponse(
+        _m0.Writer.create()
+          .uint32((9 << 3) | 2)
+          .bytes(_m0.Writer.create().uint32((1 << 3) | 0).uint32(1).finish())
+          .finish(),
+      ),
+    ).toBe('ble');
+
+    expect(
+      decodeBleSuccessResponse(
+        _m0.Writer.create()
+          .uint32((4 << 3) | 2)
+          .bytes(_m0.Writer.create().uint32((1 << 3) | 0).bool(true).finish())
+          .finish(),
+        4,
+      ),
+    ).toBe(true);
+
+    expect(encodeInputStreamEnableRequest().length).toBeGreaterThan(0);
+    expect(encodeInputStreamDisableRequest().length).toBeGreaterThan(0);
+
+    const keyEv = _m0.Writer.create()
+      .uint32((1 << 3) | 0).uint32(15)
+      .uint32((2 << 3) | 0).bool(true)
+      .finish();
+    const inputNotif = _m0.Writer.create().uint32((1 << 3) | 2).bytes(keyEv).finish();
+    const customNotif = _m0.Writer.create()
+      .uint32((1 << 3) | 0).uint32(5)
+      .uint32((2 << 3) | 2).bytes(inputNotif)
+      .finish();
+    const topNotif = _m0.Writer.create()
+      .uint32((2 << 3) | 2)
+      .bytes(
+        _m0.Writer.create()
+          .uint32((100 << 3) | 2)
+          .bytes(_m0.Writer.create().uint32((1 << 3) | 2).bytes(customNotif).finish())
+          .finish(),
+      )
+      .finish();
+    expect(parseTopResponseFrame(topNotif)).toEqual({ isNotification: true, requestId: -1 });
+    const decodedTop = decodeCustomNotification(topNotif);
+    expect(decodedTop?.subsystemIndex).toBe(5);
+    expect(decodeInputStreamNotification(decodedTop!.payload)).toEqual({
+      kind: 'key',
+      position: 15,
+      pressed: true,
+      behaviorId: 0,
+      param1: 0,
+      param2: 0,
     });
   });
 });

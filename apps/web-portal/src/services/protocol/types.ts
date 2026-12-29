@@ -8,9 +8,52 @@ export interface UnifiedCapabilities {
   hasKeyOverrides: boolean;
   hasDyaExtensions: boolean;
   supportsLayerMgmt: boolean;
+  supportsPhysicalLayoutSwitch: boolean;
+  supportsQmkSettings: boolean;
+  supportsBleMgmt: boolean;
+  supportsKeyTester: boolean;
   requiresExplicitSave: boolean;
   comboTriggerMode: 'keycode' | 'position' | 'none';
   transportLabel: string;
+}
+
+export interface UnifiedPhysicalLayout {
+  index: number;
+  name: string;
+  keyCount: number;
+}
+
+export interface UnifiedQmkSettings {
+  supportedQsids: number[];
+  graveEscOverride: number;
+  comboTermMs: number;
+  oskTapToggle: number;
+  oskTimeoutMs: number;
+  tapCodeDelayMs: number;
+  magicFlags: number;
+}
+
+export interface UnifiedBleProfile {
+  index: number;
+  name: string;
+  address: string;
+  isConnected: boolean;
+  isOpen: boolean;
+  isActive: boolean;
+}
+
+export interface UnifiedBleSplitInfo {
+  isSplit: boolean;
+  isCentral: boolean;
+  peripheralConnected: boolean;
+  centralBonded: boolean;
+}
+
+export interface UnifiedBleState {
+  profiles: UnifiedBleProfile[];
+  maxProfiles: number;
+  outputPriority: 'usb' | 'ble';
+  splitInfo?: UnifiedBleSplitInfo;
 }
 
 export interface UnifiedKeyAction {
@@ -97,6 +140,16 @@ export interface UnifiedKeymapState {
   macros: UnifiedMacro[];
   keyOverrides: UnifiedKeyOverride[];
   macroBufferSize?: number;
+  layerMgmtMeta?: {
+    availableLayers: number;
+    maxLayerNameLength: number;
+  };
+  physicalLayouts?: {
+    activeIndex: number;
+    layouts: UnifiedPhysicalLayout[];
+  };
+  qmkSettings?: UnifiedQmkSettings;
+  bleState?: UnifiedBleState;
   dyaDetails?: {
     behaviorsCount: number;
     hasRuntimeSensorRotate: boolean;
@@ -117,12 +170,26 @@ export interface KeymapProtocolAdapter {
     direction: 'cw' | 'ccw',
     action: UnifiedKeyAction,
   ): Promise<void>;
+  addLayer?(): Promise<void>;
+  removeLayer?(layerIndex: number): Promise<void>;
+  renameLayer?(layerId: number, name: string): Promise<void>;
+  moveLayer?(startIndex: number, destIndex: number): Promise<void>;
+  setActivePhysicalLayout?(layoutIndex: number): Promise<void>;
   saveCombo?(combo: UnifiedCombo): Promise<void>;
   saveTapDance?(td: UnifiedTapDance): Promise<void>;
   createTapDance?(name: string): Promise<UnifiedTapDance>;
   deleteTapDance?(index: number): Promise<void>;
   saveMacro?(macro: UnifiedMacro, allMacros: UnifiedMacro[]): Promise<void>;
   saveKeyOverride?(ko: UnifiedKeyOverride): Promise<void>;
+  saveQmkSettings?(settings: UnifiedQmkSettings): Promise<void>;
+  resetQmkSettings?(): Promise<void>;
+  switchBleProfile?(index: number): Promise<void>;
+  setBleProfileName?(index: number, name: string): Promise<void>;
+  unpairBleProfile?(index: number): Promise<void>;
+  setOutputPriority?(priority: 'usb' | 'ble'): Promise<void>;
+  forgetSplitBond?(): Promise<void>;
+  startKeyTester?(onPositions: (activePositions: number[]) => void): Promise<void>;
+  stopKeyTester?(): Promise<void>;
   saveChanges(): Promise<void>;
   discardChanges?(): Promise<void>;
   unlock?(): Promise<boolean>;

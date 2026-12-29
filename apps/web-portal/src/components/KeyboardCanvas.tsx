@@ -1,14 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
+  ArrowLeft,
+  ArrowRight,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Eraser,
+  Layers,
+  LayoutGrid,
   Lock,
+  Pencil,
+  Plus,
   RotateCcw,
   RotateCw,
   Save,
   Search,
+  Trash2,
   Unlock,
   Usb,
+  X,
 } from 'lucide-react';
 import { HoldTapModal } from './HoldTapModal';
 import type { KeyboardLayoutDef } from '../data/layouts/types';
@@ -27,6 +38,12 @@ interface KeyboardCanvasProps {
   keymapState: UnifiedKeymapState;
   isLiveConnected: boolean;
   isConnectingTransport: boolean;
+  keyTesterActive: boolean;
+  keyTesterIntercept: boolean;
+  pressedPositions: number[];
+  testedPositions: number[];
+  onToggleKeyTester: (options?: { intercept?: boolean }) => void;
+  onClearTestedPositions: () => void;
   onConnectTransport: () => void;
   onUnlock?: () => void;
   onAssignKey: (layerIndex: number, keyPosition: number, action: UnifiedKeyAction) => Promise<void>;
@@ -36,6 +53,11 @@ interface KeyboardCanvasProps {
     direction: 'cw' | 'ccw',
     action: UnifiedKeyAction,
   ) => Promise<void>;
+  onAddLayer: () => Promise<void>;
+  onRemoveLayer: (layerIndex: number) => Promise<void>;
+  onRenameLayer: (layerId: number, name: string) => Promise<void>;
+  onMoveLayer: (startIndex: number, destIndex: number) => Promise<void>;
+  onSelectPhysicalLayout: (layoutIndex: number) => Promise<void>;
   onSave: () => Promise<void>;
   onDiscard?: () => Promise<void>;
 }
@@ -59,10 +81,21 @@ export function KeyboardCanvas({
   keymapState,
   isLiveConnected,
   isConnectingTransport,
+  keyTesterActive,
+  keyTesterIntercept,
+  pressedPositions,
+  testedPositions,
+  onToggleKeyTester,
+  onClearTestedPositions,
   onConnectTransport,
   onUnlock,
   onAssignKey,
   onAssignEncoder,
+  onAddLayer,
+  onRemoveLayer,
+  onRenameLayer,
+  onMoveLayer,
+  onSelectPhysicalLayout,
   onSave,
   onDiscard,
 }: KeyboardCanvasProps) {
@@ -79,6 +112,9 @@ export function KeyboardCanvas({
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
   const [discarding, setDiscarding] = useState(false);
+  const [layerBusy, setLayerBusy] = useState(false);
+  const [renamingLayer, setRenamingLayer] = useState(false);
+  const [layerDraftName, setLayerDraftName] = useState('');
   const [holdTapMode, setHoldTapMode] = useState<'lt' | 'mt' | null>(null);
   const [authNudgeTicks, setAuthNudgeTicks] = useState(0);
 
@@ -98,6 +134,11 @@ export function KeyboardCanvas({
 
   const safeLayerIdx = Math.min(layerIndex, Math.max(0, keymapState.layers.length - 1));
   const activeLayer = keymapState.layers[safeLayerIdx];
+  const layerMgmtSupported = keymapState.capabilities.supportsLayerMgmt;
+  const physicalLayoutSupported = keymapState.capabilities.supportsPhysicalLayoutSwitch;
+  const keyTesterSupported = keymapState.capabilities.supportsKeyTester;
+  const pressedSet = useMemo(() => new Set(pressedPositions), [pressedPositions]);
+  const testedSet = useMemo(() => new Set(testedPositions), [testedPositions]);
 
   const filteredActions = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -223,6 +264,169 @@ export function KeyboardCanvas({
           >
             <ChevronRight className="h-4 w-4" />
           </button>
+
+          {/* Dynamic Layer Management Controls (greyed out when unsupported, e.g. zmk-vial) */}
+          <div
+            className={`ml-1 flex items-center gap-1 border-l pl-2 ${
+              layerMgmtSupported ? '' : 'opacity-40 grayscale'
+            }`}
+            style={{ borderColor: 'var(--kn-border-subtle)' }}
+            title={!layerMgmtSupported ? t.keymap.layerMgmtUnsupported : undefined}
+          >
+            {renamingLayer && activeLayer ? (
+              <div className="flex items-center gap-1">
+                <input
+                  type="text"
+                  value={layerDraftName}
+                  maxLength={keymapState.layerMgmtMeta?.maxLayerNameLength ?? 16}
+                  onChange={(e) => setLayerDraftName(e.target.value)}
+                  onKeyDown={async (e) => {
+                    if (e.key === 'Enter' && layerDraftName.trim()) {
+                      setLayerBusy(true);
+                      try {
+                        await onRenameLayer(activeLayer.id, layerDraftName.trim());
+                        setRenamingLayer(false);
+                      } finally {
+                        setLayerBusy(false);
+                      }
+                    } else if (e.key === 'Escape') {
+                      setRenamingLayer(false);
+                    }
+                  }}
+                  className="w-24 rounded border px-1.5 py-0.5 text-xs outline-none"
+                  style={{
+                    backgroundColor: 'var(--kn-surface)',
+                    borderColor: 'var(--kn-accent)',
+                    color: 'var(--kn-text)',
+                  }}
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  disabled={layerBusy || !layerDraftName.trim()}
+                  onClick={async () => {
+                    setLayerBusy(true);
+                    try {
+                      await onRenameLayer(activeLayer.id, layerDraftName.trim());
+                      setRenamingLayer(false);
+                    } finally {
+                      setLayerBusy(false);
+                    }
+                  }}
+                  className="cursor-pointer rounded p-1 hover:opacity-80 disabled:opacity-30"
+                  style={{ color: 'var(--kn-success)' }}
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRenamingLayer(false)}
+                  className="cursor-pointer rounded p-1 hover:opacity-80"
+                  style={{ color: 'var(--kn-text-muted)' }}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={!layerMgmtSupported || !isLiveConnected || layerBusy}
+                  onClick={async () => {
+                    setLayerBusy(true);
+                    try {
+                      await onAddLayer();
+                    } finally {
+                      setLayerBusy(false);
+                    }
+                  }}
+                  title={layerMgmtSupported ? t.keymap.addLayer : t.keymap.layerMgmtUnsupported}
+                  className="cursor-pointer rounded p-1 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{ color: 'var(--kn-text-muted)' }}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!layerMgmtSupported || !isLiveConnected || layerBusy || !activeLayer}
+                  onClick={() => {
+                    if (!activeLayer) return;
+                    setLayerDraftName(activeLayer.name);
+                    setRenamingLayer(true);
+                  }}
+                  title={layerMgmtSupported ? t.keymap.renameLayer : t.keymap.layerMgmtUnsupported}
+                  className="cursor-pointer rounded p-1 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{ color: 'var(--kn-text-muted)' }}
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!layerMgmtSupported || !isLiveConnected || layerBusy || safeLayerIdx === 0}
+                  onClick={async () => {
+                    setLayerBusy(true);
+                    try {
+                      await onMoveLayer(safeLayerIdx, safeLayerIdx - 1);
+                      setLayerIndex(Math.max(0, safeLayerIdx - 1));
+                    } finally {
+                      setLayerBusy(false);
+                    }
+                  }}
+                  title={layerMgmtSupported ? t.keymap.moveLayerLeft : t.keymap.layerMgmtUnsupported}
+                  className="cursor-pointer rounded p-1 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{ color: 'var(--kn-text-muted)' }}
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    !layerMgmtSupported ||
+                    !isLiveConnected ||
+                    layerBusy ||
+                    safeLayerIdx >= keymapState.layers.length - 1
+                  }
+                  onClick={async () => {
+                    setLayerBusy(true);
+                    try {
+                      await onMoveLayer(safeLayerIdx, safeLayerIdx + 1);
+                      setLayerIndex(Math.min(keymapState.layers.length - 1, safeLayerIdx + 1));
+                    } finally {
+                      setLayerBusy(false);
+                    }
+                  }}
+                  title={layerMgmtSupported ? t.keymap.moveLayerRight : t.keymap.layerMgmtUnsupported}
+                  className="cursor-pointer rounded p-1 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{ color: 'var(--kn-text-muted)' }}
+                >
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    !layerMgmtSupported ||
+                    !isLiveConnected ||
+                    layerBusy ||
+                    keymapState.layers.length <= 1
+                  }
+                  onClick={async () => {
+                    setLayerBusy(true);
+                    try {
+                      await onRemoveLayer(safeLayerIdx);
+                      setLayerIndex(Math.max(0, safeLayerIdx - 1));
+                    } finally {
+                      setLayerBusy(false);
+                    }
+                  }}
+                  title={layerMgmtSupported ? t.keymap.removeLayer : t.keymap.layerMgmtUnsupported}
+                  className="cursor-pointer rounded p-1 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{ color: 'var(--kn-text-muted)' }}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Right: First-time Keymap Edit Authorization (flashes if user edits before authorizing) */}
@@ -339,6 +543,142 @@ export function KeyboardCanvas({
         </div>
       </div>
 
+      {/* Tools Strip: Physical Layout Switcher & Live Matrix Key Tester */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-6 py-1.5 text-[11px]"
+        style={{
+          backgroundColor: 'var(--kn-bg)',
+          borderColor: 'var(--kn-border-subtle)',
+        }}
+      >
+        {/* Physical Layout Switcher (greyed out when unsupported) */}
+        <div
+          className={`flex items-center gap-2 ${
+            physicalLayoutSupported ? '' : 'opacity-45 grayscale'
+          }`}
+          title={!physicalLayoutSupported ? t.keymap.physicalLayoutUnsupported : undefined}
+        >
+          <LayoutGrid className="h-3.5 w-3.5" style={{ color: 'var(--kn-text-muted)' }} />
+          <span style={{ color: 'var(--kn-text-muted)' }}>{t.keymap.physicalLayoutLabel}</span>
+          <select
+            disabled={
+              !physicalLayoutSupported ||
+              !isLiveConnected ||
+              (keymapState.physicalLayouts?.layouts.length ?? 0) <= 1
+            }
+            value={keymapState.physicalLayouts?.activeIndex ?? 0}
+            onChange={(e) => void onSelectPhysicalLayout(Number(e.target.value))}
+            className="rounded border px-2 py-0.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-70"
+            style={{
+              backgroundColor: 'var(--kn-surface)',
+              borderColor: 'var(--kn-border)',
+              color: 'var(--kn-text)',
+            }}
+          >
+            {keymapState.physicalLayouts?.layouts.length ? (
+              keymapState.physicalLayouts.layouts.map((pl) => (
+                <option key={pl.index} value={pl.index}>
+                  {pl.name} ({pl.keyCount} keys)
+                </option>
+              ))
+            ) : (
+              <option value={0}>
+                {physicalLayoutSupported ? layout.shortName : t.common.unsupported}
+              </option>
+            )}
+          </select>
+          {!physicalLayoutSupported && (
+            <span
+              className="rounded px-1.5 py-0.5 text-[10px]"
+              style={{ backgroundColor: 'var(--kn-surface-2)', color: 'var(--kn-text-quiet)' }}
+            >
+              {t.common.unsupported}
+            </span>
+          )}
+          {physicalLayoutSupported &&
+            (keymapState.physicalLayouts?.layouts.length ?? 0) <= 1 && (
+              <span style={{ color: 'var(--kn-text-quiet)' }}>
+                ({t.keymap.singlePhysicalLayout})
+              </span>
+            )}
+        </div>
+
+        {/* Live Matrix / Input Stream Key Tester (greyed out on zmk-studio) */}
+        <div
+          className={`flex flex-wrap items-center gap-2 ${
+            keyTesterSupported ? '' : 'opacity-45 grayscale'
+          }`}
+          title={!keyTesterSupported ? t.keymap.keyTesterUnsupported : undefined}
+        >
+          <Layers className="hidden h-3 w-3 opacity-0 sm:inline" />
+          <button
+            type="button"
+            disabled={!keyTesterSupported || (keymapState.branch === 'zmk-vial' && !isLiveConnected)}
+            onClick={() => onToggleKeyTester({ intercept: false })}
+            className="flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-0.5 transition disabled:cursor-not-allowed disabled:opacity-50"
+            style={{
+              backgroundColor: keyTesterActive && !keyTesterIntercept ? 'var(--kn-accent)' : 'var(--kn-surface)',
+              borderColor: keyTesterActive && !keyTesterIntercept ? 'var(--kn-accent)' : 'var(--kn-border)',
+              color: keyTesterActive && !keyTesterIntercept ? 'var(--kn-accent-fg)' : 'var(--kn-text)',
+            }}
+          >
+            <Activity className="h-3 w-3" />
+            <span>
+              {keyTesterActive && !keyTesterIntercept
+                ? t.keymap.keyTesterStop
+                : t.keymap.keyTesterStart}
+            </span>
+          </button>
+
+          {keymapState.branch === 'dya' && (
+            <button
+              type="button"
+              disabled={!keyTesterSupported || !keyboard}
+              onClick={() => onToggleKeyTester({ intercept: true })}
+              className="flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 transition disabled:cursor-not-allowed disabled:opacity-50"
+              style={{
+                backgroundColor: keyTesterActive && keyTesterIntercept ? 'var(--kn-accent)' : 'var(--kn-surface)',
+                borderColor: keyTesterActive && keyTesterIntercept ? 'var(--kn-accent)' : 'var(--kn-border)',
+                color: keyTesterActive && keyTesterIntercept ? 'var(--kn-accent-fg)' : 'var(--kn-text-muted)',
+              }}
+              title={t.keymap.keyTesterInterceptHint}
+            >
+              <span>{t.keymap.keyTesterIntercept}</span>
+            </button>
+          )}
+
+          {!keyTesterSupported && (
+            <span
+              className="rounded px-1.5 py-0.5 text-[10px]"
+              style={{ backgroundColor: 'var(--kn-surface-2)', color: 'var(--kn-text-quiet)' }}
+            >
+              {t.common.unsupported}
+            </span>
+          )}
+
+          {(keyTesterActive || testedPositions.length > 0) && keyTesterSupported && (
+            <>
+              <span style={{ color: 'var(--kn-text-muted)' }}>
+                {t.keymap.keyTesterCount(testedPositions.length, layout.keyCount)}
+              </span>
+              <button
+                type="button"
+                onClick={onClearTestedPositions}
+                className="flex cursor-pointer items-center gap-1 rounded border px-1.5 py-0.5 hover:opacity-80"
+                style={{
+                  backgroundColor: 'var(--kn-surface)',
+                  borderColor: 'var(--kn-border)',
+                  color: 'var(--kn-text-muted)',
+                }}
+              >
+                <Eraser className="h-3 w-3" />
+                <span>{t.keymap.keyTesterClear}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
       {/* Center: Spacious Split Keyboard Canvas */}
       <div className="flex flex-1 items-center justify-center overflow-auto px-4 py-5">
         <div
@@ -352,6 +692,8 @@ export function KeyboardCanvas({
           {layout.keys.map((key) => {
             const action = activeLayer?.bindings[key.pos];
             const selected = selectedEncoder === null && selectedKeyPos === key.pos;
+            const isPressed = pressedSet.has(key.pos);
+            const isTested = testedSet.has(key.pos);
             const w = (key.w ?? 1) * KEY_UNIT_PX - KEY_GAP_PX;
             const h = (key.h ?? 1) * KEY_UNIT_PX - KEY_GAP_PX;
             const left = key.x * KEY_UNIT_PX;
@@ -385,15 +727,27 @@ export function KeyboardCanvas({
                   height: `${h}px`,
                   transform,
                   transformOrigin,
-                  backgroundColor: selected
-                    ? 'var(--kn-hover)'
-                    : isTrans
-                      ? 'var(--kn-bg)'
-                      : 'var(--kn-surface)',
-                  borderColor: selected ? 'var(--kn-accent)' : 'var(--kn-border)',
-                  boxShadow: selected
-                    ? '0 0 0 1px var(--kn-accent), var(--kn-key-shadow)'
-                    : 'var(--kn-key-shadow)',
+                  backgroundColor: isPressed
+                    ? 'rgba(72, 187, 120, 0.35)'
+                    : isTested
+                      ? 'rgba(72, 187, 120, 0.12)'
+                      : selected
+                        ? 'var(--kn-hover)'
+                        : isTrans
+                          ? 'var(--kn-bg)'
+                          : 'var(--kn-surface)',
+                  borderColor: isPressed
+                    ? 'var(--kn-success)'
+                    : selected
+                      ? 'var(--kn-accent)'
+                      : isTested
+                        ? 'rgba(72, 187, 120, 0.55)'
+                        : 'var(--kn-border)',
+                  boxShadow: isPressed
+                    ? '0 0 0 2px var(--kn-success), var(--kn-key-shadow)'
+                    : selected
+                      ? '0 0 0 1px var(--kn-accent), var(--kn-key-shadow)'
+                      : 'var(--kn-key-shadow)',
                   color: isTrans
                     ? 'var(--kn-text-quiet)'
                     : isLayerKey

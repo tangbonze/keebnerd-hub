@@ -32,6 +32,7 @@ import {
   decodeVialCombo,
   decodeVialKeymapBuffer,
   decodeVialMacroBuffer,
+  decodeVialMatrixState,
   decodeVialTapDance,
   encodeVialCombo,
   encodeVialMacroBuffer,
@@ -180,5 +181,17 @@ describe('VialProtocolAdapter & Sofle matrix mapping', () => {
     expect(decodedMacros[0].steps[1]).toEqual({ type: 'delay', ms: 300 });
     expect(decodedMacros[0].steps[2]).toMatchObject({ type: 'tap' });
     expect(decodedMacros[1].steps).toEqual([]);
+  });
+
+  it('decodes Vial switch matrix bitmasks into physical key positions', () => {
+    const rsp = new Uint8Array(32);
+    rsp[0] = 0x02;
+    rsp[1] = 0x03;
+    // Sofle: matrixCols=6 => bytesPerRow=1. Row 0 bit 0 -> pos 0, row 5 bit 0 -> pos 11
+    rsp[2] = 0x01;
+    rsp[7] = 0x01;
+    expect(
+      decodeVialMatrixState(rsp, SOFLE_MATRIX_ROWS, SOFLE_MATRIX_COLS, SOFLE_FTV_MATRIX_TO_POS),
+    ).toEqual([0, 11]);
   });
 });
