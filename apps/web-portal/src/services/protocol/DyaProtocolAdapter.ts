@@ -47,6 +47,8 @@ import {
 import { findActionById, qmkCodeToAction, zmkBindingToAction } from './KeycodeCatalog';
 import { ZmkStudioProtocolAdapter } from './ZmkStudioProtocolAdapter';
 import { listDyaTrackballs, saveDyaTrackball, type DyaTrackball } from './DyaTrackballRpc';
+import { readDyaProcessors, saveDyaProcessors, type DyaPointingProcessors } from './DyaProcessorRpc';
+import { Mutex } from 'async-mutex';
 import type {
   UnifiedBleState,
   UnifiedCombo,
@@ -61,6 +63,7 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
   private subsystemIds = new Map<string, number>();
   private unsubInputStream: (() => void) | null = null;
   private pressedTesterPositions = new Set<number>();
+  private readonly pointingMutex = new Mutex();
 
   constructor(preferredVendorId?: number, preferredProductId?: number) {
     super('dya', preferredVendorId, preferredProductId);
@@ -74,13 +77,31 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
   }
 
   async readDyaTrackballs(): Promise<DyaTrackball[]> {
-    const [settings, sensor] = this.trackballSubsystems();
-    return listDyaTrackballs(this.requireConn(), settings, sensor);
+    return this.pointingMutex.runExclusive(() => {
+      const [settings, sensor] = this.trackballSubsystems();
+      return listDyaTrackballs(this.requireConn(), settings, sensor);
+    });
   }
 
   async saveDyaTrackball(before: DyaTrackball, after: DyaTrackball): Promise<DyaTrackball[]> {
-    const [settings, sensor] = this.trackballSubsystems();
-    return saveDyaTrackball(this.requireConn(), settings, sensor, before, after);
+    return this.pointingMutex.runExclusive(() => {
+      const [settings, sensor] = this.trackballSubsystems();
+      return saveDyaTrackball(this.requireConn(), settings, sensor, before, after);
+    });
+  }
+
+  private processorSubsystem(): number {
+    const index = this.subsystemIds.get('cormoran_rip');
+    if (index === undefined) throw new Error('DYA input processor settings are unavailable in this firmware');
+    return index;
+  }
+
+  async readDyaProcessors(): Promise<DyaPointingProcessors> {
+    return this.pointingMutex.runExclusive(() => readDyaProcessors(this.requireConn(), this.processorSubsystem()));
+  }
+
+  async saveDyaProcessors(before: DyaPointingProcessors, after: DyaPointingProcessors): Promise<DyaPointingProcessors> {
+    return this.pointingMutex.runExclusive(() => saveDyaProcessors(this.requireConn(), this.processorSubsystem(), before, after));
   }
 
   override async disconnect(): Promise<void> {

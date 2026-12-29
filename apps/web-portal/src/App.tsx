@@ -8,6 +8,7 @@ import { DynamicMacrosPanel } from './components/DynamicMacrosPanel';
 import { AdvancedPanel } from './components/AdvancedPanel';
 import { TrackballSettings } from './components/TrackballSettings';
 import { DyaTrackballSettings } from './components/DyaTrackballSettings';
+import { DyaProcessorSettings } from './components/DyaProcessorSettings';
 import { FirmwareWorkspace } from './components/FirmwareWorkspace';
 import { SettingsModal } from './components/SettingsModal';
 import { getKeyboardLayout } from './data/layouts';
@@ -17,7 +18,7 @@ import {
   MatrixTesterClient,
   TESTER_MODE_INTERCEPT,
 } from './services/hid/MatrixTesterClient';
-import { FirmwareService } from './services/github/FirmwareService';
+import { FirmwareService, compareSemver, isValidFirmwareSemver } from './services/github/FirmwareService';
 import { VialProtocolAdapter } from './services/protocol/VialProtocolAdapter';
 import { ZmkStudioProtocolAdapter } from './services/protocol/ZmkStudioProtocolAdapter';
 import { DyaProtocolAdapter } from './services/protocol/DyaProtocolAdapter';
@@ -937,7 +938,7 @@ export function App() {
 
         {activeTab === 'trackball' && (
           <div className="flex-1 overflow-y-auto px-6 py-8"><div className="mx-auto max-w-4xl">
-          {currentKeymapState.branch === 'dya' ? <DyaTrackballSettings
+          {currentKeymapState.branch === 'dya' ? <div className="space-y-6"><DyaTrackballSettings
             key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:dya`}
             supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
               /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant))}
@@ -952,7 +953,24 @@ export function App() {
               if (!adapter?.isConnected() || !adapter.saveDyaTrackball) throw new Error('DYA trackball settings unavailable');
               return adapter.saveDyaTrackball(before, after);
             }}
-          /> :
+          />
+          <DyaProcessorSettings
+            key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:processors`}
+            supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
+              /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant))}
+            scrollReady={Boolean(keyboard && isValidFirmwareSemver(keyboard.version) && compareSemver(keyboard.version, '1.0.1') >= 0)}
+            layers={currentKeymapState.layers}
+            onRead={async () => {
+              const adapter = adapterRef.current;
+              if (!adapter?.isConnected() || !adapter.readDyaProcessors) throw new Error('DYA input processor settings unavailable');
+              return adapter.readDyaProcessors();
+            }}
+            onSave={async (before, after) => {
+              const adapter = adapterRef.current;
+              if (!adapter?.isConnected() || !adapter.saveDyaProcessors) throw new Error('DYA input processor settings unavailable');
+              return adapter.saveDyaProcessors(before, after);
+            }}
+          /></div> :
           <TrackballSettings
             key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:${currentKeymapState.branch}`}
             supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
