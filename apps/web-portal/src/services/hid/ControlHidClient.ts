@@ -68,7 +68,6 @@ export function parseControlInfoPacket(data: Uint8Array): ParsedControlInfo {
 
   const protocolVersion = data[1];
   const branch = BRANCH_FROM_CODE[data[2]] ?? 'unknown';
-  const splitRole = ROLE_FROM_CODE[data[3]] ?? 'single';
   const capsByte = data[4];
   const bootloaderCaps: BootloaderCaps = {
     serialDfu: (capsByte & 0x01) !== 0,
@@ -77,6 +76,13 @@ export function parseControlInfoPacket(data: Uint8Array): ParsedControlInfo {
   const version = `${data[5]}.${data[6]}.${data[7]}`;
   const model = decodeNullPaddedAscii(data.subarray(8, 20)) || 'unknown';
   const variant = decodeNullPaddedAscii(data.subarray(20, 28)) || 'oled';
+  // Keyball firmware uses role 1 for its central half. Its layout identifier
+  // specifies which physical half is central; role 1 alone implies left on
+  // older devices and does not distinguish the two Keyball configurations.
+  const splitRole: SplitRole =
+    data[3] === 1 && /^keyball(?:39|44|61)$/i.test(model) && /^(?:rb|db|nb)-(?:oled|nv)$/i.test(variant)
+      ? 'right_central'
+      : ROLE_FROM_CODE[data[3]] ?? 'single';
 
   return {
     protocolVersion,
@@ -127,6 +133,12 @@ export function inferKeyboardHeuristic(
     model = 'silakka54';
   } else if (lower.includes('lily58') || lower.includes('lily')) {
     model = 'lily58';
+  } else if (lower.includes('keyball61')) {
+    model = 'keyball61';
+  } else if (lower.includes('keyball44')) {
+    model = 'keyball44';
+  } else if (lower.includes('keyball39')) {
+    model = 'keyball39';
   }
 
   let branch: FirmwareBranchId = 'unknown';
@@ -147,7 +159,13 @@ export function inferKeyboardHeuristic(
     branch,
     version: '0.0.0',
     splitRole:
-      model === 'sofle' || model === 'corne' || model === 'silakka54' || model === 'lily58'
+      model === 'sofle' ||
+      model === 'corne' ||
+      model === 'silakka54' ||
+      model === 'lily58' ||
+      model === 'keyball39' ||
+      model === 'keyball44' ||
+      model === 'keyball61'
         ? 'left_central'
         : 'single',
     bootloaderCaps: { serialDfu: true, uf2: true },
@@ -198,7 +216,15 @@ async function sendAndAwaitResponse(
   });
 }
 
-export const SUPPORTED_CONTROL_MODELS = new Set(['sofle', 'corne', 'silakka54', 'lily58']);
+export const SUPPORTED_CONTROL_MODELS = new Set([
+  'sofle',
+  'corne',
+  'silakka54',
+  'lily58',
+  'keyball39',
+  'keyball44',
+  'keyball61',
+]);
 
 export function isSupportedControlModel(
   model: string,

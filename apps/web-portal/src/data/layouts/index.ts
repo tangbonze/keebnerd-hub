@@ -1,4 +1,5 @@
 import { CORNE_LAYOUT } from './corne';
+import { KEYBALL39_LAYOUT, KEYBALL44_LAYOUT, KEYBALL61_LAYOUT } from './keyball';
 import { LILY58_LAYOUT } from './lily58';
 import { SILAKKA54_LAYOUT } from './silakka54';
 import { SOFLE_LAYOUT } from './sofle';
@@ -7,6 +8,7 @@ import type { KeyboardLayoutDef, KeyboardModelId, PhysicalKeyDef } from './types
 
 export * from './types';
 export { CORNE_LAYOUT } from './corne';
+export { KEYBALL39_LAYOUT, KEYBALL44_LAYOUT, KEYBALL61_LAYOUT } from './keyball';
 export { LILY58_LAYOUT } from './lily58';
 export { SILAKKA54_LAYOUT } from './silakka54';
 export { SOFLE_LAYOUT } from './sofle';
@@ -16,6 +18,9 @@ export const KEYBOARD_LAYOUTS: Record<KeyboardModelId, KeyboardLayoutDef> = {
   corne: CORNE_LAYOUT,
   silakka54: SILAKKA54_LAYOUT,
   lily58: LILY58_LAYOUT,
+  keyball39: KEYBALL39_LAYOUT,
+  keyball44: KEYBALL44_LAYOUT,
+  keyball61: KEYBALL61_LAYOUT,
 };
 
 export const SUPPORTED_MODEL_IDS: readonly KeyboardModelId[] = [
@@ -23,6 +28,9 @@ export const SUPPORTED_MODEL_IDS: readonly KeyboardModelId[] = [
   'corne',
   'silakka54',
   'lily58',
+  'keyball39',
+  'keyball44',
+  'keyball61',
 ];
 
 export function normalizeModelId(model?: string | null): KeyboardModelId {
@@ -36,11 +44,41 @@ export function normalizeModelId(model?: string | null): KeyboardModelId {
   if (lower.includes('lily58') || lower.includes('lily')) {
     return 'lily58';
   }
+  if (lower.includes('keyball61')) {
+    return 'keyball61';
+  }
+  if (lower.includes('keyball44')) {
+    return 'keyball44';
+  }
+  if (lower.includes('keyball39') || lower.includes('keyball')) {
+    return 'keyball39';
+  }
   return 'sofle';
 }
 
-export function getKeyboardLayout(model?: string | null): KeyboardLayoutDef {
-  return KEYBOARD_LAYOUTS[normalizeModelId(model)];
+export function extractLayoutVariantKey(variant?: string | null): string | null {
+  const lower = (variant || '').toLowerCase();
+  const m = lower.match(/^(rb|lb|db|nb)(?:-|_|$)/);
+  return m ? m[1] : null;
+}
+
+export function getKeyboardLayout(
+  model?: string | null,
+  variant?: string | null,
+): KeyboardLayoutDef {
+  const base = KEYBOARD_LAYOUTS[normalizeModelId(model)];
+  if (!base.variantLayouts) return base;
+  const vKey = extractLayoutVariantKey(variant) ?? 'rb';
+  const ov = base.variantLayouts[vKey];
+  if (!ov) return base;
+  return {
+    ...base,
+    keyCount: ov.keyCount,
+    keys: ov.keys,
+    ftvMatrixToPos: ov.ftvMatrixToPos,
+    posToMatrix: ov.posToMatrix,
+    guidedBoot: ov.guidedBoot,
+  };
 }
 
 /**

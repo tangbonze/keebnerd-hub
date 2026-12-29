@@ -24,7 +24,7 @@ if (process.env.GITHUB_TOKEN) {
   headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 }
 
-function classifyAsset(name) {
+function classifyAsset(name, kbId) {
   const lower = name.toLowerCase();
   const format = lower.endsWith('.zip') ? 'nrf52-dfu-zip' : lower.endsWith('.uf2') ? 'uf2' : null;
   if (!format) return null;
@@ -35,10 +35,24 @@ function classifyAsset(name) {
   else if (lower.includes('right')) role = 'right';
   else if (lower.includes('dongle')) role = 'dongle';
 
+  // Shared multi-model repositories (e.g. zmk-config-keyball): filter model-specific artifacts cleanly
+  if (role !== 'settings_reset' && kbId && kbId.startsWith('keyball')) {
+    if (!lower.startsWith(`${kbId.toLowerCase()}_`)) {
+      return null;
+    }
+  }
+
   let variant = 'all';
   if (role !== 'settings_reset') {
-    if (lower.includes('niceview') || lower.includes('nice_view')) variant = 'niceview';
-    else if (lower.includes('oled')) variant = 'oled';
+    const kbLayoutMatch = lower.match(/_(rb|lb|db|nb)_(?:left|right)_(oled|nv|niceview|nice_view)/);
+    if (kbLayoutMatch) {
+      const disp = kbLayoutMatch[2] === 'oled' ? 'oled' : 'nv';
+      variant = `${kbLayoutMatch[1]}-${disp}`;
+    } else if (lower.includes('niceview') || lower.includes('nice_view')) {
+      variant = 'niceview';
+    } else if (lower.includes('oled')) {
+      variant = 'oled';
+    }
   }
 
   return { format, role, variant };
@@ -120,7 +134,7 @@ async function main() {
       const artifacts = [];
       if (matched) {
         for (const asset of matched.assets || []) {
-          const meta = classifyAsset(asset.name);
+          const meta = classifyAsset(asset.name, kb.id);
           if (!meta) continue;
           const sha256 = asset.digest?.startsWith('sha256:') ? asset.digest.slice(7) : null;
 

@@ -194,6 +194,8 @@ export interface KeymapProtocolAdapter {
   saveKeyOverride?(ko: UnifiedKeyOverride): Promise<void>;
   saveQmkSettings?(settings: UnifiedQmkSettings): Promise<void>;
   resetQmkSettings?(): Promise<void>;
+  readTrackballOptions?(): Promise<number>;
+  writeTrackballOptions?(options: number): Promise<number>;
   switchBleProfile?(index: number): Promise<void>;
   setBleProfileName?(index: number, name: string): Promise<void>;
   unpairBleProfile?(index: number): Promise<void>;

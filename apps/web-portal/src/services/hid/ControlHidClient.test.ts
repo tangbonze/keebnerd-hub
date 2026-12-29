@@ -125,6 +125,43 @@ describe('ControlHidClient', () => {
     );
     expect(lily58.model).toBe('lily58');
     expect(lily58.splitRole).toBe('left_central');
+
+    const keyball61 = inferKeyboardHeuristic(
+      { vendorId: 0x1d50, productId: 0x615e, productName: 'Keyball61 by Keebnerd', opened: false, collections: [] } as unknown as HIDDevice,
+      null,
+    );
+    expect(keyball61.model).toBe('keyball61');
+    expect(keyball61.branch).toBe('zmk-studio');
+
+    const unspecifiedKeyball = inferKeyboardHeuristic(
+      { vendorId: 0x1d50, productId: 0x615e, productName: 'Keyball', opened: false, collections: [] } as unknown as HIDDevice,
+      null,
+    );
+    expect(unspecifiedKeyball.model).toBe('unknown');
+  });
+
+  it('parses Keyball Control HID packets for 39/44/61 with trackball layout variants', () => {
+    const kb44 = parseControlInfoPacket(
+      buildInfoPacket({
+        branch: 3,
+        role: 1,
+        caps: 0x03,
+        major: 1,
+        minor: 0,
+        patch: 0,
+        model: 'keyball44',
+        variant: 'db-oled',
+      }),
+    );
+    expect(kb44.model).toBe('keyball44');
+    expect(kb44.splitRole).toBe('right_central');
+    expect(kb44.variant).toBe('db-oled');
+    expect(kb44.branch).toBe('dya');
+
+    const leftBall = parseControlInfoPacket(
+      buildInfoPacket({ branch: 2, role: 1, caps: 3, major: 1, minor: 0, patch: 0, model: 'keyball61', variant: 'lb-nv' }),
+    );
+    expect(leftBall.splitRole).toBe('left_central');
   });
 
   it('performs WebHID handshake and triggers software DFU reboot', async () => {

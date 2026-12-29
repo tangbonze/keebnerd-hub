@@ -6,7 +6,14 @@ import type {
   UnifiedTapDance,
 } from '../../services/protocol/types';
 
-export type KeyboardModelId = 'sofle' | 'corne' | 'silakka54' | 'lily58';
+export type KeyboardModelId =
+  | 'sofle'
+  | 'corne'
+  | 'silakka54'
+  | 'lily58'
+  | 'keyball39'
+  | 'keyball44'
+  | 'keyball61';
 
 export interface PhysicalKeyDef {
   pos: number;
@@ -36,6 +43,14 @@ export interface GuidedBootHighlight {
   bootPos: number;
 }
 
+export interface VariantLayoutOverride {
+  keyCount: number;
+  keys: readonly PhysicalKeyDef[];
+  ftvMatrixToPos: readonly number[];
+  posToMatrix: ReadonlyMap<number, { row: number; col: number }>;
+  guidedBoot: GuidedBootHighlight;
+}
+
 export interface KeyboardLayoutDef {
   id: KeyboardModelId;
   displayName: string;
@@ -49,6 +64,7 @@ export interface KeyboardLayoutDef {
   encoders: readonly PhysicalEncoderDef[];
   hasEncoders: boolean;
   guidedBoot: GuidedBootHighlight;
+  variantLayouts?: Readonly<Record<string, VariantLayoutOverride>>;
   createPreviewLayers: () => UnifiedLayer[];
   createPreviewCombos: (mode: 'keycode' | 'position') => UnifiedCombo[];
   createPreviewTapDances: () => UnifiedTapDance[];

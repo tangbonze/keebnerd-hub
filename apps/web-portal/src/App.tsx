@@ -6,6 +6,7 @@ import { KeyboardCanvas } from './components/KeyboardCanvas';
 import { CombosPanel } from './components/CombosPanel';
 import { DynamicMacrosPanel } from './components/DynamicMacrosPanel';
 import { AdvancedPanel } from './components/AdvancedPanel';
+import { TrackballSettings } from './components/TrackballSettings';
 import { FirmwareWorkspace } from './components/FirmwareWorkspace';
 import { SettingsModal } from './components/SettingsModal';
 import { getKeyboardLayout } from './data/layouts';
@@ -163,7 +164,7 @@ export function App() {
   }, [accent, accentHex]);
 
   const activeLayout = useMemo(
-    () => getKeyboardLayout(keyboard ? keyboard.model : 'sofle'),
+    () => getKeyboardLayout(keyboard ? keyboard.model : 'sofle', keyboard?.variant),
     [keyboard],
   );
 
@@ -186,7 +187,7 @@ export function App() {
 
       const branch = kb.branch === 'unknown' ? 'zmk-studio' : kb.branch;
       setDetectedBranch(branch);
-      const layout = getKeyboardLayout(kb.model);
+      const layout = getKeyboardLayout(kb.model, kb.variant);
 
       if (branch === 'zmk-vial') {
         const vialDev = await hidClient.findKnownVialDevice();
@@ -931,6 +932,26 @@ export function App() {
             onDeleteTapDance={handleDeleteTapDance}
             onSaveKeyOverride={handleSaveKeyOverride}
           />
+        )}
+
+        {activeTab === 'trackball' && (
+          <div className="flex-1 overflow-y-auto px-6 py-8"><div className="mx-auto max-w-4xl">
+          <TrackballSettings
+            key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:${currentKeymapState.branch}`}
+            supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
+              /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant) &&
+              currentKeymapState.branch === 'zmk-vial')}
+            onRead={async () => {
+              const adapter = adapterRef.current;
+              if (!adapter?.isConnected() || !adapter.readTrackballOptions) throw new Error('Trackball settings unavailable');
+              return adapter.readTrackballOptions();
+            }}
+            onWrite={async (value) => {
+              const adapter = adapterRef.current;
+              if (!adapter?.isConnected() || !adapter.writeTrackballOptions) throw new Error('Trackball settings unavailable');
+              return adapter.writeTrackballOptions(value);
+            }}
+          /></div></div>
         )}
 
         {activeTab === 'advanced' && (

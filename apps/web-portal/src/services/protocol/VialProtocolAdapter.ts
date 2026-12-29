@@ -23,6 +23,8 @@ import { VIAL_HID_USAGE, VIAL_HID_USAGE_PAGE, hasVialHidCollection } from '../hi
 const VIAL_EPSIZE = 32;
 
 const CMD_GET_KEYBOARD_VALUE = 0x02;
+const CMD_SET_KEYBOARD_VALUE = 0x03;
+const ID_LAYOUT_OPTIONS = 0x02;
 const ID_SWITCH_MATRIX_STATE = 0x03;
 const CMD_SET_KEYCODE = 0x05;
 const CMD_GET_MACRO_COUNT = 0x0c;
@@ -382,6 +384,30 @@ export class VialProtocolAdapter implements KeymapProtocolAdapter {
       () => undefined,
     );
     return next;
+  }
+
+  async readTrackballOptions(): Promise<number> {
+    const rsp = await this.transact([CMD_GET_KEYBOARD_VALUE, ID_LAYOUT_OPTIONS]);
+    if (rsp.length < 6 || rsp[0] !== CMD_GET_KEYBOARD_VALUE || rsp[1] !== ID_LAYOUT_OPTIONS) {
+      throw new Error('Trackball settings are not supported by this firmware');
+    }
+    return (((rsp[2] << 24) | (rsp[3] << 16) | (rsp[4] << 8) | rsp[5]) >>> 0);
+  }
+
+  async writeTrackballOptions(options: number): Promise<number> {
+    if (!Number.isInteger(options) || options < 0 || options > 0xffffff) {
+      throw new Error('Invalid trackball settings');
+    }
+    const current = await this.readTrackballOptions();
+    const value = ((current & 0xff000000) | options) >>> 0;
+    const rsp = await this.transact([CMD_SET_KEYBOARD_VALUE, ID_LAYOUT_OPTIONS,
+      (value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255]);
+    if (rsp[0] !== CMD_SET_KEYBOARD_VALUE || rsp[1] !== ID_LAYOUT_OPTIONS) {
+      throw new Error('Firmware rejected trackball settings');
+    }
+    const result = await this.readTrackballOptions();
+    if (result !== value) throw new Error('Trackball settings could not be verified');
+    return result;
   }
 
   async loadState(): Promise<UnifiedKeymapState> {

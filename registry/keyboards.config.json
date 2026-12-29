@@ -140,6 +140,129 @@
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理"
         }
       }
+    },
+    {
+      "id": "keyball39",
+      "displayName": "Keyball39 (nRF52840)",
+      "repo": "tangbonze/zmk-config-keyball",
+      "mcu": "nrf52840",
+      "layoutType": "split",
+      "productMatch": ["Keyball39", "Keyball39 by Keebnerd", "keyball39"],
+      "variants": [
+        { "id": "rb-oled", "label": "Right Ball (39) · OLED" },
+        { "id": "rb-nv", "label": "Right Ball (39) · nice!view" },
+        { "id": "lb-oled", "label": "Left Ball (39) · OLED" },
+        { "id": "lb-nv", "label": "Left Ball (39) · nice!view" },
+        { "id": "db-oled", "label": "Dual Ball (36) · OLED" },
+        { "id": "db-nv", "label": "Dual Ball (36) · nice!view" },
+        { "id": "nb-oled", "label": "No Ball (42) · OLED" },
+        { "id": "nb-nv", "label": "No Ball (42) · nice!view" }
+      ],
+      "branches": {
+        "zmk-vial": {
+          "gitBranch": "zmk-vial",
+          "displayName": "ZMK-Vial",
+          "editor": "vial",
+          "releasePrefix": "vial-",
+          "description": "支持 Vial 实时改键、宏、Tap Dance、Combos 与轨迹球（WebHID + BLE）"
+        },
+        "zmk-studio": {
+          "gitBranch": "zmk-studio",
+          "displayName": "ZMK Studio",
+          "editor": "zmk-studio",
+          "releasePrefix": "studio-",
+          "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）"
+        },
+        "dya": {
+          "gitBranch": "DYA",
+          "displayName": "DYA Studio",
+          "editor": "dya",
+          "releasePrefix": "dya-",
+          "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/宏/组合键/诊断"
+        }
+      }
+    },
+    {
+      "id": "keyball44",
+      "displayName": "Keyball44 (nRF52840)",
+      "repo": "tangbonze/zmk-config-keyball",
+      "mcu": "nrf52840",
+      "layoutType": "split",
+      "productMatch": ["Keyball44", "Keyball44 by Keebnerd", "keyball44"],
+      "variants": [
+        { "id": "rb-oled", "label": "Right Ball (44) · OLED" },
+        { "id": "rb-nv", "label": "Right Ball (44) · nice!view" },
+        { "id": "lb-oled", "label": "Left Ball (44) · OLED" },
+        { "id": "lb-nv", "label": "Left Ball (44) · nice!view" },
+        { "id": "db-oled", "label": "Dual Ball (42) · OLED" },
+        { "id": "db-nv", "label": "Dual Ball (42) · nice!view" },
+        { "id": "nb-oled", "label": "No Ball (46) · OLED" },
+        { "id": "nb-nv", "label": "No Ball (46) · nice!view" }
+      ],
+      "branches": {
+        "zmk-vial": {
+          "gitBranch": "zmk-vial",
+          "displayName": "ZMK-Vial",
+          "editor": "vial",
+          "releasePrefix": "vial-",
+          "description": "支持 Vial 实时改键、宏、Tap Dance、Combos 与轨迹球（WebHID + BLE）"
+        },
+        "zmk-studio": {
+          "gitBranch": "zmk-studio",
+          "displayName": "ZMK Studio",
+          "editor": "zmk-studio",
+          "releasePrefix": "studio-",
+          "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）"
+        },
+        "dya": {
+          "gitBranch": "DYA",
+          "displayName": "DYA Studio",
+          "editor": "dya",
+          "releasePrefix": "dya-",
+          "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/宏/组合键/诊断"
+        }
+      }
+    },
+    {
+      "id": "keyball61",
+      "displayName": "Keyball61 (nRF52840)",
+      "repo": "tangbonze/zmk-config-keyball",
+      "mcu": "nrf52840",
+      "layoutType": "split",
+      "productMatch": ["Keyball61", "Keyball61 by Keebnerd", "keyball61"],
+      "variants": [
+        { "id": "rb-oled", "label": "Right Ball (61) · OLED" },
+        { "id": "rb-nv", "label": "Right Ball (61) · nice!view" },
+        { "id": "lb-oled", "label": "Left Ball (61) · OLED" },
+        { "id": "lb-nv", "label": "Left Ball (61) · nice!view" },
+        { "id": "db-oled", "label": "Dual Ball (58) · OLED" },
+        { "id": "db-nv", "label": "Dual Ball (58) · nice!view" },
+        { "id": "nb-oled", "label": "No Ball (64) · OLED" },
+        { "id": "nb-nv", "label": "No Ball (64) · nice!view" }
+      ],
+      "branches": {
+        "zmk-vial": {
+          "gitBranch": "zmk-vial",
+          "displayName": "ZMK-Vial",
+          "editor": "vial",
+          "releasePrefix": "vial-",
+          "description": "支持 Vial 实时改键、宏、Tap Dance、Combos 与轨迹球（WebHID + BLE）"
+        },
+        "zmk-studio": {
+          "gitBranch": "zmk-studio",
+          "displayName": "ZMK Studio",
+          "editor": "zmk-studio",
+          "releasePrefix": "studio-",
+          "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）"
+        },
+        "dya": {
+          "gitBranch": "DYA",
+          "displayName": "DYA Studio",
+          "editor": "dya",
+          "releasePrefix": "dya-",
+          "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/宏/组合键/诊断"
+        }
+      }
     }
   ]
 }

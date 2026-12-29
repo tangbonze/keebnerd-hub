@@ -203,4 +203,31 @@ describe('FirmwareService', () => {
     // Disconnected -> no update dot
     expect(svc.checkUpdate(null, manifest).hasUpdate).toBe(false);
   });
+
+  it('selects exact Keyball variant and half artifacts cleanly', () => {
+    const svc = new FirmwareService();
+    const branch = {
+      id: 'dya',
+      gitBranch: 'DYA',
+      displayName: 'DYA Studio',
+      editor: 'dya' as const,
+      description: '',
+      latest: '1.0.0',
+      tagName: 'dya-1.0.0',
+      publishedAt: null,
+      releaseUrl: '',
+      artifacts: [
+        { name: 'keyball39_rb_left_oled.uf2', role: 'left' as const, variant: 'rb-oled', format: 'uf2' as const, size: 1, url: './a.uf2', sha256: null },
+        { name: 'keyball39_rb_right_oled.uf2', role: 'right' as const, variant: 'rb-oled', format: 'uf2' as const, size: 1, url: './b.uf2', sha256: null },
+        { name: 'keyball39_lb_left_nv.uf2', role: 'left' as const, variant: 'lb-nv', format: 'uf2' as const, size: 1, url: './c.uf2', sha256: null },
+        { name: 'keyball39_lb_right_nv.uf2', role: 'right' as const, variant: 'lb-nv', format: 'uf2' as const, size: 1, url: './d.uf2', sha256: null },
+        { name: 'settings_reset.uf2', role: 'settings_reset' as const, variant: 'all', format: 'uf2' as const, size: 1, url: './r.uf2', sha256: null },
+      ],
+    };
+
+    expect(svc.selectArtifact(branch, 'right', 'rb-oled', 'uf2')?.name).toBe('keyball39_rb_right_oled.uf2');
+    expect(svc.selectArtifact(branch, 'left', 'lb-nv', 'uf2')?.name).toBe('keyball39_lb_left_nv.uf2');
+    expect(svc.selectArtifact(branch, 'settings_reset', 'lb-nv', 'uf2')?.name).toBe('settings_reset.uf2');
+    expect(svc.selectArtifact(branch, 'right', 'db-oled', 'uf2')).toBeNull();
+  });
 });

@@ -52,7 +52,7 @@ export function FirmwareWorkspace({
   onBeforeFlash,
   onFlashCompleted,
 }: FirmwareWorkspaceProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const firmwareService = useMemo(() => new FirmwareService(), []);
   const hidClient = useMemo(() => new ControlHidClient(), []);
   const adafruitSerialFlasher = useMemo(() => new AdafruitLegacyDfuFlasher(), []);
@@ -91,8 +91,8 @@ export function FirmwareWorkspace({
   const [selectedRole, setSelectedRole] = useState<ArtifactRole>('left');
   const [flashMethod, setFlashMethod] = useState<ArtifactFormat>('uf2');
   const [dfuTriggeredBySoftware, setDfuTriggeredBySoftware] = useState(false);
-  const [rightDone, setRightDone] = useState(false);
-  const [leftDone, setLeftDone] = useState(false);
+  const [peripheralDone, setPeripheralDone] = useState(false);
+  const [centralDone, setCentralDone] = useState(false);
   const [showResetFallback, setShowResetFallback] = useState(false);
   const [progress, setProgress] = useState<FlashProgress | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -122,7 +122,31 @@ export function FirmwareWorkspace({
   }, [selectedKb, selectedVariant]);
 
   const selectedBranch = selectedKb?.branches[selectedBranchId] ?? branchList[0] ?? null;
-  const guideLayout = useMemo(() => getKeyboardLayout(selectedKb?.id ?? selectedKbId), [selectedKb, selectedKbId]);
+  const activeKbId = selectedKb?.id ?? selectedKbId;
+  const centralSide: 'left' | 'right' =
+    activeKbId.startsWith('keyball') && !selectedVariant.startsWith('lb-') ? 'right' : 'left';
+  const peripheralSide: 'left' | 'right' = centralSide === 'right' ? 'left' : 'right';
+  const centralLabel =
+    centralSide === 'right'
+      ? locale === 'zh'
+        ? '右手'
+        : 'Right Half'
+      : locale === 'zh'
+        ? '左手'
+        : 'Left Half';
+  const peripheralLabel =
+    peripheralSide === 'left'
+      ? locale === 'zh'
+        ? '左手'
+        : 'Left Half'
+      : locale === 'zh'
+        ? '右手'
+        : 'Right Half';
+
+  const guideLayout = useMemo(
+    () => getKeyboardLayout(activeKbId, selectedVariant),
+    [activeKbId, selectedVariant],
+  );
   const guideBounds = useMemo(() => {
     const maxX = Math.max(...guideLayout.keys.map((k) => k.x + (k.w ?? 1)));
     const maxY = Math.max(...guideLayout.keys.map((k) => k.y + (k.h ?? 1)));
@@ -146,6 +170,8 @@ export function FirmwareWorkspace({
   const rightArtifact = selectedBranch
     ? firmwareService.selectArtifact(selectedBranch, 'right', selectedVariant, effectiveMethod)
     : null;
+  const peripheralArtifact = centralSide === 'right' ? leftArtifact : rightArtifact;
+  const centralArtifact = centralSide === 'right' ? rightArtifact : leftArtifact;
   const matchedArtifact = selectedBranch
     ? firmwareService.selectArtifact(selectedBranch, selectedRole, selectedVariant, effectiveMethod)
     : null;
@@ -174,8 +200,8 @@ export function FirmwareWorkspace({
         isValidFirmwareSemver(selectedBranch.latest),
     ) && compareSemver(selectedBranch!.latest, keyboard!.version) <= 0;
 
-  const canSoftwareDfuForLeft = Boolean(keyboard?.supportsSoftwareDfu && keyboard.hidDevice);
-  const canSoftwareDfuSingle = selectedRole === 'left' && canSoftwareDfuForLeft;
+  const canSoftwareDfuForCentral = Boolean(keyboard?.supportsSoftwareDfu && keyboard.hidDevice);
+  const canSoftwareDfuSingle = selectedRole === centralSide && canSoftwareDfuForCentral;
 
   const roleLabels: Record<ArtifactRole, string> = {
     left: t.firmware.roles.leftTitle,
@@ -355,7 +381,7 @@ export function FirmwareWorkspace({
     }
   }
 
-  async function handleGuidedEnterLeftDfu() {
+  async function handleGuidedEnterCentralDfu() {
     if (!keyboard?.hidDevice) return;
     setErrorMsg(null);
     setBusy(true);
@@ -381,24 +407,24 @@ export function FirmwareWorkspace({
     }
   }
 
-  async function handleGuidedFlashRight() {
-    const outcome = await flashSpecificArtifact(rightArtifact, false);
+  async function handleGuidedFlashPeripheral() {
+    const outcome = await flashSpecificArtifact(peripheralArtifact, false);
     if (outcome === 'direct') {
-      setRightDone(true);
+      setPeripheralDone(true);
       setProgress(null);
       setStep(3);
     } else if (outcome === 'downloaded') {
-      setRightDone(true);
+      setPeripheralDone(true);
     }
   }
 
-  async function handleGuidedFlashLeft() {
-    const outcome = await flashSpecificArtifact(leftArtifact, false);
+  async function handleGuidedFlashCentral() {
+    const outcome = await flashSpecificArtifact(centralArtifact, false);
     if (outcome === 'direct') {
-      setLeftDone(true);
+      setCentralDone(true);
       setStep(4);
     } else if (outcome === 'downloaded') {
-      setLeftDone(true);
+      setCentralDone(true);
     }
   }
 
@@ -436,8 +462,8 @@ export function FirmwareWorkspace({
     setProgress(null);
     setErrorMsg(null);
     setDfuTriggeredBySoftware(false);
-    setRightDone(false);
-    setLeftDone(false);
+    setPeripheralDone(false);
+    setCentralDone(false);
     setShowResetFallback(false);
   }
 
@@ -445,7 +471,13 @@ export function FirmwareWorkspace({
     progress?.phase === 'completed' || progress?.phase === 'fallback-download';
 
   const stepperLabels =
-    flowMode === 'guided' ? t.firmware.wizard.guidedSteps : t.firmware.wizard.steps;
+    flowMode === 'guided'
+      ? centralSide === 'right'
+        ? locale === 'zh'
+          ? ['1. 选择目标分支', '2. 先刷左手（按键进 DFU）', '3. 再刷右手（自动进 DFU）', '4. 升级完成']
+          : ['1. Target Branch', '2. Left Half (Key)', '3. Right Half (Auto DFU)', '4. Complete']
+        : t.firmware.wizard.guidedSteps
+      : t.firmware.wizard.steps;
 
   return (
     <div className="flex-1 overflow-y-auto px-6 py-8">
@@ -498,9 +530,9 @@ export function FirmwareWorkspace({
             const done =
               flowMode === 'guided'
                 ? step > stepNum ||
-                  (stepNum === 2 && rightDone) ||
-                  (stepNum === 3 && leftDone) ||
-                  (stepNum === 4 && leftDone)
+                  (stepNum === 2 && peripheralDone) ||
+                  (stepNum === 3 && centralDone) ||
+                  (stepNum === 4 && centralDone)
                 : step > stepNum || (stepNum === 4 && isCompleted);
             const reachable = stepNum <= step || (flowMode === 'guided' && stepNum === 2 && Boolean(leftArtifact && rightArtifact));
 
@@ -753,9 +785,23 @@ export function FirmwareWorkspace({
                 style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
               >
                 <div className="space-y-1">
-                  <h2 className="text-sm font-semibold">{t.firmware.wizard.guidedStep2Title}</h2>
+                  <h2 className="text-sm font-semibold">
+                    {activeKbId.startsWith('keyball')
+                      ? locale === 'zh' ? `第 2 步 · 先刷${peripheralLabel}副手` : `Step 2 · Flash ${peripheralLabel} Peripheral First`
+                      : centralSide === 'right'
+                      ? locale === 'zh'
+                        ? '第 2 步 · 先刷左手副手（无需按物理 Reset）'
+                        : 'Step 2 · Flash Left Peripheral First (Zero Reset Button Needed)'
+                      : t.firmware.wizard.guidedStep2Title}
+                  </h2>
                   <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-                    {t.firmware.wizard.guidedStep2WhyOrder}
+                    {activeKbId.startsWith('keyball')
+                      ? locale === 'zh' ? '先更新副手，再连接主手完成升级。' : 'Update the peripheral first, then connect and update the central half.'
+                      : centralSide === 'right'
+                      ? locale === 'zh'
+                        ? '为什么要先刷左手？因为此时左右手仍无线联通，可通过按键或 Reset 刷好左手副手，再切回右手主机通过 0xFF69 自动进 DFU。'
+                        : 'Why Left first? Because your halves are wirelessly paired—update the Left Peripheral first, then move USB back to Right Central for 1-click 0xFF69 DFU.'
+                      : t.firmware.wizard.guidedStep2WhyOrder}
                   </p>
                 </div>
 
@@ -765,7 +811,24 @@ export function FirmwareWorkspace({
                   style={{ backgroundColor: 'var(--kn-surface-2)', borderColor: 'var(--kn-border)' }}
                 >
                   <ol className="space-y-2 text-xs">
-                    {t.firmware.wizard.guidedStep2Checklist.map((line, i) => (
+                    {(activeKbId.startsWith('keyball')
+                      ? locale === 'zh'
+                        ? [`将 USB 数据线连接到${peripheralLabel}副手。`, `通过该控制器的复位方式进入 Bootloader（例如双击 Reset，具体取决于控制器）。`, '选择下方固件并按照界面提示烧录。']
+                        : [`Connect USB to the ${peripheralLabel} peripheral.`, 'Enter its bootloader using the controller’s reset procedure (for example, double-press Reset if supported).', 'Select the firmware below and follow the flashing prompts.']
+                      : centralSide === 'right'
+                      ? locale === 'zh'
+                        ? [
+                            '保持右手电池开机不断电，拔下右手 USB 线并插到左手上。',
+                            '通过层级组合键进入 FUN 层并点按左手 BOOT 键（或双击左手物理 Reset）进入 DFU 盘。',
+                            '看到左手进入 Bootloader 后，点击下方「烧录左手固件」写入即可（无需拆底壳）。',
+                          ]
+                        : [
+                            'Keep the Right half powered ON, unplug USB from Right and plug it into the Left half.',
+                            'Trigger the Left BOOT key on the FUN layer (or double-tap Left Reset) to enter DFU mode.',
+                            'When the Left controller enters Bootloader, click Flash Left Half below.',
+                          ]
+                      : t.firmware.wizard.guidedStep2Checklist
+                    ).map((line, i) => (
                       <li key={i} className="flex items-start gap-2.5">
                         <span
                           className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold"
@@ -783,7 +846,7 @@ export function FirmwareWorkspace({
                 </div>
 
                 {/* Visual Key Guide highlighting LWR, RSE, and Right-half BOOT */}
-                <div
+                {!activeKbId.startsWith('keyball') && <div
                   className="rounded-xl border p-4"
                   style={{ backgroundColor: 'var(--kn-bg)', borderColor: 'var(--kn-border-subtle)' }}
                 >
@@ -863,7 +926,7 @@ export function FirmwareWorkspace({
                       })}
                     </div>
                   </div>
-                </div>
+                </div>}
 
                 {/* Progress Bar (if flashing Right) */}
                 {progress && (
@@ -947,10 +1010,10 @@ export function FirmwareWorkspace({
                         color: 'var(--kn-text-muted)',
                       }}
                     >
-                      {t.firmware.wizard.skipRightBtn}
+                      {locale === 'zh' ? `跳过${peripheralLabel}` : `Skip ${peripheralLabel}`}
                     </button>
 
-                    {rightDone && progress?.phase === 'fallback-download' ? (
+                    {peripheralDone && progress?.phase === 'fallback-download' ? (
                       <button
                         type="button"
                         onClick={() => {
@@ -966,13 +1029,19 @@ export function FirmwareWorkspace({
                     ) : (
                       <button
                         type="button"
-                        disabled={busy || !rightArtifact}
-                        onClick={() => void handleGuidedFlashRight()}
+                        disabled={busy || !peripheralArtifact}
+                        onClick={() => void handleGuidedFlashPeripheral()}
                         className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium disabled:opacity-45"
                         style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
                       >
                         <Rocket className="h-3.5 w-3.5" />
-                        <span>{busy ? t.firmware.flashing : t.firmware.wizard.flashRightBtn}</span>
+                        <span>
+                          {busy
+                            ? t.firmware.flashing
+                            : locale === 'zh'
+                              ? `烧录${peripheralLabel}固件`
+                              : `Flash ${peripheralLabel}`}
+                        </span>
                       </button>
                     )}
                   </div>
@@ -980,40 +1049,50 @@ export function FirmwareWorkspace({
               </div>
             )}
 
-            {/* GUIDED STEP 3: MOVE USB TO LEFT & AUTO-DFU FLASH */}
+            {/* GUIDED STEP 3: MOVE USB TO CENTRAL & AUTO-DFU FLASH */}
             {step === 3 && (
               <div
                 className="space-y-5 rounded-2xl border p-6"
                 style={{ backgroundColor: 'var(--kn-surface)', borderColor: 'var(--kn-border)' }}
               >
                 <div className="space-y-1">
-                  <h2 className="text-sm font-semibold">{t.firmware.wizard.guidedStep3Title}</h2>
+                  <h2 className="text-sm font-semibold">
+                    {centralSide === 'right'
+                      ? locale === 'zh'
+                        ? '第 3 步 · 改插右手主机（0xFF69 自动进 DFU）'
+                        : 'Step 3 · Move USB to Right Central (Auto 0xFF69 DFU)'
+                      : t.firmware.wizard.guidedStep3Title}
+                  </h2>
                   <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
-                    {t.firmware.wizard.guidedStep3Desc}
+                    {centralSide === 'right'
+                      ? locale === 'zh'
+                        ? '将 USB 数据线从左手拔下并插回右手。点击下方烧录按钮，网页会自动通过 0xFF69 进 DFU 并通过串口完成刷写（无需拖 UF2）。'
+                        : 'Unplug USB from Left and plug it back into the Right half. Click below to enter DFU via 0xFF69 and flash over USB Serial.'
+                      : t.firmware.wizard.guidedStep3Desc}
                   </p>
                 </div>
 
-                {/* Live Left Central Detection Badge */}
+                {/* Live Central Detection Badge */}
                 <div
                   className="flex items-center gap-3 rounded-xl border p-4 text-xs"
                   style={{
                     backgroundColor:
-                      dfuTriggeredBySoftware || canSoftwareDfuForLeft
+                      dfuTriggeredBySoftware || canSoftwareDfuForCentral
                         ? 'rgba(104,168,128,0.08)'
                         : 'var(--kn-surface-2)',
                     borderColor:
-                      dfuTriggeredBySoftware || canSoftwareDfuForLeft
+                      dfuTriggeredBySoftware || canSoftwareDfuForCentral
                         ? 'var(--kn-success)'
                         : 'var(--kn-border)',
                   }}
                 >
                   <span
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                      dfuTriggeredBySoftware || canSoftwareDfuForLeft ? '' : 'animate-pulse'
+                      dfuTriggeredBySoftware || canSoftwareDfuForCentral ? '' : 'animate-pulse'
                     }`}
                     style={{
                       backgroundColor:
-                        dfuTriggeredBySoftware || canSoftwareDfuForLeft
+                        dfuTriggeredBySoftware || canSoftwareDfuForCentral
                           ? 'var(--kn-success)'
                           : 'var(--kn-warning)',
                     }}
@@ -1022,16 +1101,22 @@ export function FirmwareWorkspace({
                     className="font-medium"
                     style={{
                       color:
-                        dfuTriggeredBySoftware || canSoftwareDfuForLeft
+                        dfuTriggeredBySoftware || canSoftwareDfuForCentral
                           ? 'var(--kn-success)'
                           : 'var(--kn-text-muted)',
                     }}
                   >
                     {dfuTriggeredBySoftware
-                      ? t.firmware.wizard.leftDfuReadyNote
-                      : canSoftwareDfuForLeft
-                        ? t.firmware.wizard.leftReadyBadge
-                        : t.firmware.wizard.leftWaitingBadge}
+                      ? locale === 'zh'
+                        ? `${centralLabel}已进入 DFU 模式 —— 点击下方按钮选择串口即可直接烧录。`
+                        : `${centralLabel} is in DFU mode — click below to pick its Serial Port and flash.`
+                      : canSoftwareDfuForCentral
+                        ? locale === 'zh'
+                          ? `已识别到${centralLabel}主机（0xFF69 自动进 DFU 就绪）`
+                          : `${centralLabel} Central Connected (0xFF69 Auto DFU Ready)`
+                        : locale === 'zh'
+                          ? `等待${centralLabel} USB 插回识别（若已手动进 DFU 也可直接点烧录）...`
+                          : `Waiting for ${centralLabel} Central USB reconnection (or click Flash if already in DFU)...`}
                   </span>
                 </div>
 
@@ -1075,7 +1160,7 @@ export function FirmwareWorkspace({
                     <span>{t.firmware.wizard.prevStep}</span>
                   </button>
 
-                  {leftDone && progress?.phase === 'fallback-download' ? (
+                  {centralDone && progress?.phase === 'fallback-download' ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -1092,11 +1177,11 @@ export function FirmwareWorkspace({
                   ) : (
                     <button
                       type="button"
-                      disabled={busy || !leftArtifact}
+                      disabled={busy || !centralArtifact}
                       onClick={() =>
-                        void (canSoftwareDfuForLeft && !dfuTriggeredBySoftware
-                          ? handleGuidedEnterLeftDfu()
-                          : handleGuidedFlashLeft())
+                        void (canSoftwareDfuForCentral && !dfuTriggeredBySoftware
+                          ? handleGuidedEnterCentralDfu()
+                          : handleGuidedFlashCentral())
                       }
                       className="flex cursor-pointer items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-medium disabled:opacity-45"
                       style={{ backgroundColor: 'var(--kn-accent)', color: 'var(--kn-accent-fg)' }}
@@ -1105,9 +1190,11 @@ export function FirmwareWorkspace({
                       <span>
                         {busy
                           ? t.firmware.flashing
-                          : canSoftwareDfuForLeft && !dfuTriggeredBySoftware
-                            ? t.firmware.wizard.flashLeftAutoBtn
-                            : t.firmware.wizard.flashLeftDirectBtn}
+                          : canSoftwareDfuForCentral && !dfuTriggeredBySoftware
+                            ? locale === 'zh' ? `1. 自动进入 ${centralLabel} DFU` : `1. Enter ${centralLabel} DFU`
+                            : locale === 'zh'
+                              ? `2. 选择 DFU 串口并烧录${centralLabel}`
+                              : `Select DFU Port & Flash ${centralLabel}`}
                       </span>
                     </button>
                   )}
@@ -1136,18 +1223,22 @@ export function FirmwareWorkspace({
                     className="flex items-center justify-between rounded-xl border p-3.5"
                     style={{ backgroundColor: 'var(--kn-surface-2)', borderColor: 'var(--kn-border)' }}
                   >
-                    <span>{rightArtifact?.name ?? 'Right Half'}</span>
+                    <span>{peripheralArtifact?.name ?? peripheralLabel}</span>
                     <span className="font-semibold" style={{ color: 'var(--kn-success)' }}>
-                      {rightDone ? t.firmware.wizard.rightFlashedTag : t.firmware.wizard.skipRightBtn}
+                      {peripheralDone
+                        ? `${peripheralLabel} OK`
+                        : locale === 'zh'
+                          ? `跳过${peripheralLabel}`
+                          : `Skip ${peripheralLabel}`}
                     </span>
                   </div>
                   <div
                     className="flex items-center justify-between rounded-xl border p-3.5"
                     style={{ backgroundColor: 'var(--kn-surface-2)', borderColor: 'var(--kn-border)' }}
                   >
-                    <span>{leftArtifact?.name ?? 'Left Half'}</span>
+                    <span>{centralArtifact?.name ?? centralLabel}</span>
                     <span className="font-semibold" style={{ color: 'var(--kn-success)' }}>
-                      {t.firmware.wizard.leftFlashedTag}
+                      {`${centralLabel} OK`}
                     </span>
                   </div>
                 </div>
@@ -1233,15 +1324,33 @@ export function FirmwareWorkspace({
                       [
                         {
                           id: 'left',
-                          title: t.firmware.roles.leftTitle,
-                          sub: keyboard?.supportsSoftwareDfu
-                            ? t.firmware.roles.leftSubDfu
-                            : t.firmware.roles.leftSubManual,
+                          title:
+                            centralSide === 'left'
+                              ? t.firmware.roles.leftTitle
+                              : locale === 'zh'
+                                ? '左手（从机）'
+                                : 'Left Peripheral',
+                          sub:
+                            centralSide === 'left'
+                              ? keyboard?.supportsSoftwareDfu
+                                ? t.firmware.roles.leftSubDfu
+                                : t.firmware.roles.leftSubManual
+                              : t.firmware.roles.rightSub,
                         },
                         {
                           id: 'right',
-                          title: t.firmware.roles.rightTitle,
-                          sub: t.firmware.roles.rightSub,
+                          title:
+                            centralSide === 'right'
+                              ? locale === 'zh'
+                                ? '右手（主机）'
+                                : 'Right Central'
+                              : t.firmware.roles.rightTitle,
+                          sub:
+                            centralSide === 'right'
+                              ? keyboard?.supportsSoftwareDfu
+                                ? t.firmware.roles.leftSubDfu
+                                : t.firmware.roles.leftSubManual
+                              : t.firmware.roles.rightSub,
                         },
                         {
                           id: 'settings_reset',
@@ -1282,7 +1391,7 @@ export function FirmwareWorkspace({
                   </div>
                 </div>
 
-                {selectedRole === 'right' && (
+                {selectedRole === peripheralSide && (
                   <div
                     className="flex items-start gap-2.5 rounded-xl border p-3.5 text-xs"
                     style={{

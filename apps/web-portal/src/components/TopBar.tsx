@@ -15,7 +15,7 @@ interface TopBarProps {
   onOpenSettings: () => void;
 }
 
-const TAB_IDS: WorkspaceTab[] = ['keymap', 'combos', 'macros', 'advanced', 'firmware'];
+const TAB_IDS: WorkspaceTab[] = ['keymap', 'combos', 'macros', 'trackball', 'advanced', 'firmware'];
 
 export function TopBar({
   keyboard,
@@ -78,7 +78,9 @@ export function TopBar({
           const active = activeTab === tabId;
           const unsupported =
             (tabId === 'combos' && !combosSupported) ||
-            (tabId === 'macros' && !macrosTabSupported);
+            (tabId === 'macros' && !macrosTabSupported) ||
+            (tabId === 'trackball' && !(keyboard?.identifiedBy === 'control-hid' && keyboard.branch === 'zmk-vial' &&
+              /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant)));
           return (
             <div key={tabId} className="flex items-center">
               {idx > 0 && (

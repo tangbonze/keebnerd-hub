@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CORNE_LAYOUT, resolveActiveLayoutKeys } from './index';
+import { CORNE_LAYOUT, getKeyboardLayout, resolveActiveLayoutKeys } from './index';
 import type { UnifiedPhysicalKeyAttr } from '../../services/protocol/types';
 
 function makeZmkKey(
@@ -83,5 +83,22 @@ describe('resolveActiveLayoutKeys', () => {
     expect(rightInnerThumb.r).toBe(-24);
     expect(rightInnerThumb.x).toBe(6.7);
     expect(rightInnerThumb.rx).toBe(7.7);
+  });
+
+  it('resolves all Keyball39/44/61 trackball layout variants accurately', () => {
+    expect(getKeyboardLayout('keyball39', 'rb-oled').keyCount).toBe(39);
+    expect(getKeyboardLayout('keyball39', 'lb-nv').keyCount).toBe(39);
+    expect(getKeyboardLayout('keyball39', 'db-oled').keyCount).toBe(36);
+    expect(getKeyboardLayout('keyball39', 'nb-nv').keyCount).toBe(42);
+
+    expect(getKeyboardLayout('keyball44', 'rb-oled').keyCount).toBe(44);
+    expect(getKeyboardLayout('keyball44', 'lb-oled').keyCount).toBe(44);
+    expect(getKeyboardLayout('keyball44', 'db-nv').keyCount).toBe(42);
+    expect(getKeyboardLayout('keyball44', 'nb-oled').keyCount).toBe(46);
+
+    expect(getKeyboardLayout('keyball61', 'rb-oled').keyCount).toBe(61);
+    expect(getKeyboardLayout('keyball61', 'lb-oled').keyCount).toBe(61);
+    expect(getKeyboardLayout('keyball61', 'db-oled').keyCount).toBe(58);
+    expect(getKeyboardLayout('keyball61', 'nb-nv').keyCount).toBe(64);
   });
 });

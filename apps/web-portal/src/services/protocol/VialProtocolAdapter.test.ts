@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   SOFLE_FTV_MATRIX_TO_POS,
   SOFLE_MATRIX_COLS,
@@ -37,7 +37,28 @@ import {
   encodeVialCombo,
   encodeVialMacroBuffer,
   encodeVialTapDance,
+  VialProtocolAdapter,
 } from './VialProtocolAdapter';
+
+describe('Vial trackball options', () => {
+  it('preserves unrelated layout bits, sends big-endian values, and verifies the write', async () => {
+    const adapter = new VialProtocolAdapter();
+    const transact = vi.spyOn(adapter as unknown as { transact: (payload: number[]) => Promise<Uint8Array> }, 'transact');
+    transact.mockResolvedValueOnce(Uint8Array.from([2, 2, 0xab, 0, 0, 1]));
+    transact.mockResolvedValueOnce(Uint8Array.from([3, 2]));
+    transact.mockResolvedValueOnce(Uint8Array.from([2, 2, 0xab, 0x12, 0x34, 0x56]));
+    await expect(adapter.writeTrackballOptions(0x123456)).resolves.toBe(0xab123456);
+    expect(transact.mock.calls[1][0]).toEqual([3, 2, 0xab, 0x12, 0x34, 0x56]);
+  });
+
+  it('rejects unrecognized replies without writing', async () => {
+    const adapter = new VialProtocolAdapter();
+    const transact = vi.spyOn(adapter as unknown as { transact: (payload: number[]) => Promise<Uint8Array> }, 'transact');
+    transact.mockResolvedValue(Uint8Array.from([0xff, 2, 0, 0, 0, 0]));
+    await expect(adapter.writeTrackballOptions(1)).rejects.toThrow();
+    expect(transact).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('VialProtocolAdapter & Sofle matrix mapping', () => {
   it('decodes big-endian Vial flat buffer using ftv_matrix_to_pos', () => {
