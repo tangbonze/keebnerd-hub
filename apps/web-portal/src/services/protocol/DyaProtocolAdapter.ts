@@ -46,6 +46,7 @@ import {
 } from './DyaCustomRpc';
 import { findActionById, qmkCodeToAction, zmkBindingToAction } from './KeycodeCatalog';
 import { ZmkStudioProtocolAdapter } from './ZmkStudioProtocolAdapter';
+import { listDyaTrackballs, saveDyaTrackball, type DyaTrackball } from './DyaTrackballRpc';
 import type {
   UnifiedBleState,
   UnifiedCombo,
@@ -63,6 +64,23 @@ export class DyaProtocolAdapter extends ZmkStudioProtocolAdapter {
 
   constructor(preferredVendorId?: number, preferredProductId?: number) {
     super('dya', preferredVendorId, preferredProductId);
+  }
+
+  private trackballSubsystems(): [number, number] {
+    const settings = this.subsystemIds.get('cormoran_custom_settings');
+    const sensor = this.subsystemIds.get('cormoran__pmw3610');
+    if (settings === undefined || sensor === undefined) throw new Error('DYA trackball settings are unavailable in this firmware');
+    return [settings, sensor];
+  }
+
+  async readDyaTrackballs(): Promise<DyaTrackball[]> {
+    const [settings, sensor] = this.trackballSubsystems();
+    return listDyaTrackballs(this.requireConn(), settings, sensor);
+  }
+
+  async saveDyaTrackball(before: DyaTrackball, after: DyaTrackball): Promise<DyaTrackball[]> {
+    const [settings, sensor] = this.trackballSubsystems();
+    return saveDyaTrackball(this.requireConn(), settings, sensor, before, after);
   }
 
   override async disconnect(): Promise<void> {

@@ -7,6 +7,7 @@ import { CombosPanel } from './components/CombosPanel';
 import { DynamicMacrosPanel } from './components/DynamicMacrosPanel';
 import { AdvancedPanel } from './components/AdvancedPanel';
 import { TrackballSettings } from './components/TrackballSettings';
+import { DyaTrackballSettings } from './components/DyaTrackballSettings';
 import { FirmwareWorkspace } from './components/FirmwareWorkspace';
 import { SettingsModal } from './components/SettingsModal';
 import { getKeyboardLayout } from './data/layouts';
@@ -936,6 +937,22 @@ export function App() {
 
         {activeTab === 'trackball' && (
           <div className="flex-1 overflow-y-auto px-6 py-8"><div className="mx-auto max-w-4xl">
+          {currentKeymapState.branch === 'dya' ? <DyaTrackballSettings
+            key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:dya`}
+            supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
+              /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant))}
+            variant={keyboard?.variant ?? ''}
+            onRead={async () => {
+              const adapter = adapterRef.current;
+              if (!adapter?.isConnected() || !adapter.readDyaTrackballs) throw new Error('DYA trackball settings unavailable');
+              return adapter.readDyaTrackballs();
+            }}
+            onSave={async (before, after) => {
+              const adapter = adapterRef.current;
+              if (!adapter?.isConnected() || !adapter.saveDyaTrackball) throw new Error('DYA trackball settings unavailable');
+              return adapter.saveDyaTrackball(before, after);
+            }}
+          /> :
           <TrackballSettings
             key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:${currentKeymapState.branch}`}
             supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
@@ -951,7 +968,8 @@ export function App() {
               if (!adapter?.isConnected() || !adapter.writeTrackballOptions) throw new Error('Trackball settings unavailable');
               return adapter.writeTrackballOptions(value);
             }}
-          /></div></div>
+          />}
+          </div></div>
         )}
 
         {activeTab === 'advanced' && (

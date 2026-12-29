@@ -1,4 +1,5 @@
 import type { FirmwareBranchId } from '../../types/keyboard';
+import type { DyaTrackball } from './DyaTrackballRpc';
 
 export interface UnifiedCapabilities {
   hasEncoders: boolean;
@@ -196,6 +197,8 @@ export interface KeymapProtocolAdapter {
   resetQmkSettings?(): Promise<void>;
   readTrackballOptions?(): Promise<number>;
   writeTrackballOptions?(options: number): Promise<number>;
+  readDyaTrackballs?(): Promise<DyaTrackball[]>;
+  saveDyaTrackball?(before: DyaTrackball, after: DyaTrackball): Promise<DyaTrackball[]>;
   switchBleProfile?(index: number): Promise<void>;
   setBleProfileName?(index: number, name: string): Promise<void>;
   unpairBleProfile?(index: number): Promise<void>;

@@ -79,7 +79,7 @@ export function TopBar({
           const unsupported =
             (tabId === 'combos' && !combosSupported) ||
             (tabId === 'macros' && !macrosTabSupported) ||
-            (tabId === 'trackball' && !(keyboard?.identifiedBy === 'control-hid' && keyboard.branch === 'zmk-vial' &&
+            (tabId === 'trackball' && !(keyboard?.identifiedBy === 'control-hid' && (keyboard.branch === 'zmk-vial' || keyboard.branch === 'dya') &&
               /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant)));
           return (
             <div key={tabId} className="flex items-center">
