@@ -111,7 +111,7 @@ describe('FirmwareService', () => {
     const payload = new TextEncoder().encode('mirrored-or-fallback').buffer;
     const expectedHash = await sha256Hex(payload);
 
-    const fetchMock = vi.fn(async (url: string) => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
       if (url.startsWith('./firmware/')) {
         return new Response('Not Found', { status: 404 });
       }
