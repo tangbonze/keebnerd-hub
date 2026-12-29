@@ -132,6 +132,37 @@ function putLeUint32(val: number): number[] {
   return [val & 0xff, (val >>> 8) & 0xff, (val >>> 16) & 0xff, (val >>> 24) & 0xff];
 }
 
+/**
+ * USB VID/PID filters for known nRF52840 bootloader (DFU / UF2) devices.
+ * Excludes running ZMK keyboards (e.g. 0x1d50:0x615e) and unrelated serial ports
+ * (Bluetooth virtual COM ports, USB-UART bridges, debug probes) from the browser picker.
+ */
+export const BOOTLOADER_SERIAL_FILTERS: SerialPortFilter[] = [
+  // nice!nano v1/v2 & Pro Micro / SuperMini / nologo nRF52840 clones
+  { usbVendorId: 0x239a, usbProductId: 0x00b3 },
+  // nRFMicro
+  { usbVendorId: 0x1209, usbProductId: 0x5284 },
+  // BlueMicro nRF52840
+  { usbVendorId: 0x1d50, usbProductId: 0x6160 },
+  // Seeed XIAO nRF52840 / Sense
+  { usbVendorId: 0x2886, usbProductId: 0x0044 },
+  { usbVendorId: 0x2886, usbProductId: 0x0045 },
+  // Adafruit Feather nRF52840 Express / pca10059 / mdk_nrf52840_dongle
+  { usbVendorId: 0x239a, usbProductId: 0x0029 },
+  { usbVendorId: 0x239a, usbProductId: 0x002a },
+  // Adafruit Feather nRF52840 Sense
+  { usbVendorId: 0x239a, usbProductId: 0x0087 },
+  { usbVendorId: 0x239a, usbProductId: 0x0088 },
+  // Adafruit ItsyBitsy nRF52840 Express
+  { usbVendorId: 0x239a, usbProductId: 0x0051 },
+  { usbVendorId: 0x239a, usbProductId: 0x0052 },
+  // SparkFun nRF52840 MicroMod
+  { usbVendorId: 0x1b4f, usbProductId: 0x0022 },
+  { usbVendorId: 0x1b4f, usbProductId: 0x0023 },
+  // Nordic Semiconductor Open DFU Bootloader
+  { usbVendorId: 0x1915, usbProductId: 0x521f },
+];
+
 export class NrfSerialFlasher {
   private reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
   private rxBuffer: number[] = [];
@@ -141,7 +172,7 @@ export class NrfSerialFlasher {
       throw new Error('当前浏览器不支持 WebSerial API，请使用桌面版 Chrome 或 Edge。');
     }
     return navigator.serial.requestPort({
-      filters: [{ usbVendorId: 0x239a }, { usbVendorId: 0x1915 }],
+      filters: BOOTLOADER_SERIAL_FILTERS,
     });
   }
 

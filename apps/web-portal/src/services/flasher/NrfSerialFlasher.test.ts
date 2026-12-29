@@ -1,6 +1,13 @@
 import JSZip from 'jszip';
-import { describe, expect, it } from 'vitest';
-import { crc32, parseNrfDfuPackage, slipDecode, slipEncode } from './NrfSerialFlasher';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  BOOTLOADER_SERIAL_FILTERS,
+  NrfSerialFlasher,
+  crc32,
+  parseNrfDfuPackage,
+  slipDecode,
+  slipEncode,
+} from './NrfSerialFlasher';
 import { isUf2Buffer } from './Uf2Flasher';
 
 describe('NrfSerialFlasher & Uf2Flasher primitives', () => {
@@ -43,5 +50,19 @@ describe('NrfSerialFlasher & Uf2Flasher primitives', () => {
     view.setUint32(4, 0x9e5d5157, true);
     expect(isUf2Buffer(valid)).toBe(true);
     expect(isUf2Buffer(new ArrayBuffer(100))).toBe(false);
+  });
+
+  it('passes bootloader VID/PID filters to navigator.serial.requestPort', async () => {
+    const mockPort = {} as SerialPort;
+    const requestPort = vi.fn(async () => mockPort);
+    vi.stubGlobal('navigator', { serial: { requestPort, getPorts: async () => [] } });
+
+    try {
+      const flasher = new NrfSerialFlasher();
+      await flasher.requestBootloaderPort();
+      expect(requestPort).toHaveBeenCalledWith({ filters: BOOTLOADER_SERIAL_FILTERS });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -1,4 +1,4 @@
-import { slipDecode, slipEncode } from './NrfSerialFlasher';
+import { BOOTLOADER_SERIAL_FILTERS, slipDecode, slipEncode } from './NrfSerialFlasher';
 import { isUf2Buffer } from './Uf2Flasher';
 import type { FlashProgress } from '../../types/keyboard';
 
@@ -145,7 +145,9 @@ export class AdafruitLegacyDfuFlasher {
     if (typeof navigator === 'undefined' || !navigator.serial) {
       throw new Error('当前浏览器不支持 WebSerial API，请使用桌面版 Chrome 或 Edge。');
     }
-    return navigator.serial.requestPort();
+    return navigator.serial.requestPort({
+      filters: BOOTLOADER_SERIAL_FILTERS,
+    });
   }
 
   async flashUf2(

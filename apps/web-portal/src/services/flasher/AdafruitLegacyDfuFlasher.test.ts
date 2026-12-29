@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { slipDecode, slipEncode } from './NrfSerialFlasher';
+import { describe, expect, it, vi } from 'vitest';
+import { BOOTLOADER_SERIAL_FILTERS, slipDecode, slipEncode } from './NrfSerialFlasher';
 import {
   AdafruitLegacyDfuFlasher,
   buildAdafruitInitPacket,
@@ -118,5 +118,27 @@ describe('AdafruitLegacyDfuFlasher', () => {
     expect(closed).toBe(true);
     // START (retry once after resync = 2) + INIT + DATA (300B -> 1 frame) + STOP = 5 frames
     expect(sentFrames.length).toBe(5);
+  });
+
+  it('filters WebSerial port picker to known nRF52840 bootloader VID/PIDs only', async () => {
+    const mockPort = {} as SerialPort;
+    const requestPort = vi.fn(async () => mockPort);
+    vi.stubGlobal('navigator', { serial: { requestPort, getPorts: async () => [] } });
+
+    try {
+      const flasher = new AdafruitLegacyDfuFlasher();
+      const port = await flasher.requestBootloaderPort();
+      expect(port).toBe(mockPort);
+      expect(requestPort).toHaveBeenCalledWith({ filters: BOOTLOADER_SERIAL_FILTERS });
+      expect(
+        BOOTLOADER_SERIAL_FILTERS.some((f) => f.usbVendorId === 0x239a && f.usbProductId === 0x00b3),
+      ).toBe(true);
+      expect(
+        BOOTLOADER_SERIAL_FILTERS.some((f) => f.usbVendorId === 0x1d50 && f.usbProductId === 0x615e),
+      ).toBe(false);
+      expect(BOOTLOADER_SERIAL_FILTERS.every((f) => f.usbVendorId && f.usbProductId)).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
