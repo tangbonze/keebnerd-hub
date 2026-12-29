@@ -133,14 +133,29 @@ export class FirmwareService {
     );
   }
 
-  private async fetchWithTimeout(url: string, timeoutMs = 25000): Promise<Response> {
+  private async fetchWithTimeout(
+    url: string,
+    timeoutMs = 25000,
+    noCache = false,
+  ): Promise<Response> {
     const controller = new AbortController();
     const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
     try {
-      return await fetch(url, { signal: controller.signal });
+      return await fetch(url, {
+        signal: controller.signal,
+        ...(noCache ? { cache: 'no-cache' as const } : {}),
+      });
     } finally {
       globalThis.clearTimeout(timer);
     }
+  }
+
+  private withCacheBustIfRelative(rawUrl: string, sha256: string | null): string {
+    if (!sha256 || rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+      return rawUrl;
+    }
+    const sep = rawUrl.includes('?') ? '&' : '?';
+    return `${rawUrl}${sep}sha=${encodeURIComponent(sha256.slice(0, 12))}`;
   }
 
   async downloadAndVerify(
@@ -154,9 +169,11 @@ export class FirmwareService {
     let lastError: unknown;
     let res: Response | null = null;
     for (const raw of candidates) {
-      const resolved = resolveProxiedUrl(raw, corsProxyBaseUrl);
+      const isRelative = !raw.startsWith('http://') && !raw.startsWith('https://');
+      const busted = this.withCacheBustIfRelative(raw, artifact.sha256);
+      const resolved = resolveProxiedUrl(busted, corsProxyBaseUrl);
       try {
-        const attempt = await this.fetchWithTimeout(resolved);
+        const attempt = await this.fetchWithTimeout(resolved, 25000, isRelative);
         if (attempt.ok) {
           res = attempt;
           break;

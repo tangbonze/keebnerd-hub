@@ -133,6 +133,10 @@ describe('FirmwareService', () => {
 
     expect(buf.byteLength).toBe(payload.byteLength);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `./firmware/sofle/zmk-vial/sofle.uf2?sha=${expectedHash.slice(0, 12)}`,
+    );
+    expect((fetchMock.mock.calls[0]?.[1] as RequestInit | undefined)?.cache).toBe('no-cache');
     vi.unstubAllGlobals();
   });
 
