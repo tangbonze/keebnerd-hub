@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T15:26:30.119Z",
+  "generatedAt": "2026-12-29T05:12:15.296Z",
   "corsProxyBaseUrl": "",
   "keyboards": {
     "sofle": {
@@ -31,10 +31,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）",
-          "latest": "1.1.2",
-          "tagName": "zmk-vial-v1.1.2",
-          "publishedAt": "2026-12-28T14:36:03Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/zmk-vial-v1.1.2",
+          "latest": "1.1.3",
+          "tagName": "zmk-vial-v1.1.3",
+          "publishedAt": "2026-12-29T05:10:01Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/zmk-vial-v1.1.3",
           "artifacts": [
             {
               "name": "settings_reset.uf2",
@@ -43,7 +43,7 @@
               "format": "uf2",
               "size": 105472,
               "url": "./firmware/sofle/zmk-vial/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.2/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.3/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             },
             {
@@ -53,18 +53,18 @@
               "format": "uf2",
               "size": 868864,
               "url": "./firmware/sofle/zmk-vial/sofle_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.2/sofle_left_niceview.uf2",
-              "sha256": "02cdeec69112bb2cd14e9f42e2d6666a3bc6c817f4879dd1183608daeb094ef0"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.3/sofle_left_niceview.uf2",
+              "sha256": "ef207c1dc3a453d6db493731aae02f64a2eb1042795bbd40e6be2c04952e188e"
             },
             {
               "name": "sofle_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 813056,
+              "size": 815616,
               "url": "./firmware/sofle/zmk-vial/sofle_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.2/sofle_left_oled.uf2",
-              "sha256": "3715262e07aae7560bfbb8e9af83873022c644550cb61dbc09411707ec7d386c"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.3/sofle_left_oled.uf2",
+              "sha256": "9fa30fbbd4bf5bfdf1216a68fca18742b9022c2c1b6419f872c194bc96e3c8bc"
             },
             {
               "name": "sofle_right_niceview.uf2",
@@ -73,7 +73,7 @@
               "format": "uf2",
               "size": 648192,
               "url": "./firmware/sofle/zmk-vial/sofle_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.2/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.3/sofle_right_niceview.uf2",
               "sha256": "f6f6991af7a00279967c70c044e393f34fea4b3d1365e15370e43d765f553ca2"
             },
             {
@@ -83,7 +83,7 @@
               "format": "uf2",
               "size": 662016,
               "url": "./firmware/sofle/zmk-vial/sofle_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.2/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.3/sofle_right_oled.uf2",
               "sha256": "17f0637178243118199f4175fdf5ed621e6d5ad2125fbeac1f07acf230365883"
             }
           ]
@@ -94,10 +94,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.1.1",
-          "tagName": "zmk-studio-v1.1.1",
-          "publishedAt": "2026-12-28T14:01:27Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/zmk-studio-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "zmk-studio-v1.1.2",
+          "publishedAt": "2026-12-29T05:10:12Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/zmk-studio-v1.1.2",
           "artifacts": [
             {
               "name": "settings_reset.uf2",
@@ -106,7 +106,7 @@
               "format": "uf2",
               "size": 92672,
               "url": "./firmware/sofle/zmk-studio/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.1/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.2/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             },
             {
@@ -116,18 +116,18 @@
               "format": "uf2",
               "size": 756224,
               "url": "./firmware/sofle/zmk-studio/sofle_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.1/sofle_left_niceview.uf2",
-              "sha256": "330daba0ef11753debe44c4de101b1454bbe66be0b52e77f38e1a0e911307f5b"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.2/sofle_left_niceview.uf2",
+              "sha256": "a5cd974f9fe85415afed1eeae56d99f28996498bec81661f5876c10e147185aa"
             },
             {
               "name": "sofle_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 699392,
+              "size": 701952,
               "url": "./firmware/sofle/zmk-studio/sofle_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.1/sofle_left_oled.uf2",
-              "sha256": "ef2d8c46138743278f459519c878d727c0d3693a94511a73f603b435940028bf"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.2/sofle_left_oled.uf2",
+              "sha256": "d065c5a4429732b2b2ef16e0a78e4c9fe85f50ff829e10b061f835012d4bda19"
             },
             {
               "name": "sofle_right_niceview.uf2",
@@ -136,7 +136,7 @@
               "format": "uf2",
               "size": 541184,
               "url": "./firmware/sofle/zmk-studio/sofle_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.1/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.2/sofle_right_niceview.uf2",
               "sha256": "d1e74c4d4dc032d041d7d4e3695bf4b83d944e2a0450590f791f49a2615e57a0"
             },
             {
@@ -146,7 +146,7 @@
               "format": "uf2",
               "size": 552448,
               "url": "./firmware/sofle/zmk-studio/sofle_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.1/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.2/sofle_right_oled.uf2",
               "sha256": "e685608b4fe79e29defaf3d71dff3544ba588378f36bce4c0bc83f27e238f910"
             }
           ]
@@ -157,10 +157,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持编码器/宏/组合键/诊断实时调校",
-          "latest": "1.1.2",
-          "tagName": "DYA-v1.1.2",
-          "publishedAt": "2026-12-28T15:13:24Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/DYA-v1.1.2",
+          "latest": "1.1.3",
+          "tagName": "DYA-v1.1.3",
+          "publishedAt": "2026-12-29T05:10:26Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/DYA-v1.1.3",
           "artifacts": [
             {
               "name": "settings_reset.uf2",
@@ -169,7 +169,7 @@
               "format": "uf2",
               "size": 108032,
               "url": "./firmware/sofle/dya/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.3/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             },
             {
@@ -179,18 +179,18 @@
               "format": "uf2",
               "size": 1085952,
               "url": "./firmware/sofle/dya/sofle_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/sofle_left_niceview.uf2",
-              "sha256": "6a51dc2d650847031f455b40ff4f92fa80284624e7424fe4f7e4b96bbefa5b06"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.3/sofle_left_niceview.uf2",
+              "sha256": "f9784520657e56cd7dc7c005e0d00a97db62ab662b16f5bd8bba6a0092ed22ef"
             },
             {
               "name": "sofle_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 1034240,
+              "size": 1036800,
               "url": "./firmware/sofle/dya/sofle_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/sofle_left_oled.uf2",
-              "sha256": "740869be8656233cfebe73aea7a23b164d81cf46fce633e336c268fb5d7c23d0"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.3/sofle_left_oled.uf2",
+              "sha256": "460cff27eacddabada525cf1dc70094a5aa3c2a85ea38f017104d3239b93ec2d"
             },
             {
               "name": "sofle_right_niceview.uf2",
@@ -199,7 +199,7 @@
               "format": "uf2",
               "size": 694272,
               "url": "./firmware/sofle/dya/sofle_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.3/sofle_right_niceview.uf2",
               "sha256": "c8852f95af4e61a3a3bd2182240889207ff3d299c0be5216ba33ad520273ec1d"
             },
             {
@@ -209,7 +209,7 @@
               "format": "uf2",
               "size": 708096,
               "url": "./firmware/sofle/dya/sofle_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.2/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.3/sofle_right_oled.uf2",
               "sha256": "982d25087d23c96f39f309abfd3ac055eed00353e9056cde684e6fff35e8986f"
             }
           ]
@@ -245,10 +245,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）",
-          "latest": "1.1.2",
-          "tagName": "zmk-vial-v1.1.2",
-          "publishedAt": "2026-12-28T14:36:20Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-vial-v1.1.2",
+          "latest": "1.1.3",
+          "tagName": "zmk-vial-v1.1.3",
+          "publishedAt": "2026-12-29T05:10:36Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-vial-v1.1.3",
           "artifacts": [
             {
               "name": "corne_left_niceview.uf2",
@@ -257,18 +257,18 @@
               "format": "uf2",
               "size": 858624,
               "url": "./firmware/corne/zmk-vial/corne_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.2/corne_left_niceview.uf2",
-              "sha256": "ab63548a27fc3a3f7c376ea0a7b762dd36bf63ac0677e04208b805768d9680a5"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.3/corne_left_niceview.uf2",
+              "sha256": "8453e59afb6fe4ebaa099d5f4aa817e59d5803eafc9b2a9e3336e33da08b880c"
             },
             {
               "name": "corne_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 802816,
+              "size": 805376,
               "url": "./firmware/corne/zmk-vial/corne_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.2/corne_left_oled.uf2",
-              "sha256": "b23bd0ef362b3b653c89277a97888b352059ced4b6df0869a0a3fac41a98b9ae"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.3/corne_left_oled.uf2",
+              "sha256": "be826b5dd75989211ce409ea8ae0777e22e8e367908fec91a72b713371258c80"
             },
             {
               "name": "corne_right_niceview.uf2",
@@ -277,7 +277,7 @@
               "format": "uf2",
               "size": 646656,
               "url": "./firmware/corne/zmk-vial/corne_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.2/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.3/corne_right_niceview.uf2",
               "sha256": "b41f7719b9f5132aedb48c78bf8654a5d90d02056384a88f576dafe332235501"
             },
             {
@@ -287,7 +287,7 @@
               "format": "uf2",
               "size": 660480,
               "url": "./firmware/corne/zmk-vial/corne_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.2/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.3/corne_right_oled.uf2",
               "sha256": "33746bf24c8730702955a201399d43582dfbf6d8c01bca0ef09ebe5a9419940e"
             },
             {
@@ -297,7 +297,7 @@
               "format": "uf2",
               "size": 105472,
               "url": "./firmware/corne/zmk-vial/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.2/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.3/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             }
           ]
@@ -308,10 +308,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.1.1",
-          "tagName": "zmk-studio-v1.1.1",
-          "publishedAt": "2026-12-28T14:02:45Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-studio-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "zmk-studio-v1.1.2",
+          "publishedAt": "2026-12-29T05:10:47Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-studio-v1.1.2",
           "artifacts": [
             {
               "name": "corne_left_niceview.uf2",
@@ -320,18 +320,18 @@
               "format": "uf2",
               "size": 750592,
               "url": "./firmware/corne/zmk-studio/corne_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.1/corne_left_niceview.uf2",
-              "sha256": "e19775b064d9c619d9f50a8d606ed9dd4c1ad7f4091b793378a04b34e5a73b9c"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.2/corne_left_niceview.uf2",
+              "sha256": "3a5e3aca56c4d2ee7b2d41b62b3c4a20178a07285adbbb61dcf3741550078b26"
             },
             {
               "name": "corne_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 694272,
+              "size": 696832,
               "url": "./firmware/corne/zmk-studio/corne_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.1/corne_left_oled.uf2",
-              "sha256": "991962b18f19d148c7176cba9a400a3f08dcf120ff0225c11733cc51a727616b"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.2/corne_left_oled.uf2",
+              "sha256": "05b5e63aa57d543e3887436646e5613026477b21fc7a941b3b65df767e3de539"
             },
             {
               "name": "corne_right_niceview.uf2",
@@ -340,7 +340,7 @@
               "format": "uf2",
               "size": 539648,
               "url": "./firmware/corne/zmk-studio/corne_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.1/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.2/corne_right_niceview.uf2",
               "sha256": "85188836a45f45a1515173ac85fa47ef2aebf6d23c952019a28fab039e079a8e"
             },
             {
@@ -350,7 +350,7 @@
               "format": "uf2",
               "size": 550912,
               "url": "./firmware/corne/zmk-studio/corne_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.1/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.2/corne_right_oled.uf2",
               "sha256": "859ce1d363a797c3c408f66e17e23076273035419d17867ab2afa2d151738f33"
             },
             {
@@ -360,7 +360,7 @@
               "format": "uf2",
               "size": 92672,
               "url": "./firmware/corne/zmk-studio/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.1/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.2/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -371,10 +371,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.2",
-          "tagName": "DYA-v1.1.2",
-          "publishedAt": "2026-12-28T15:13:37Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/DYA-v1.1.2",
+          "latest": "1.1.3",
+          "tagName": "DYA-v1.1.3",
+          "publishedAt": "2026-12-29T05:11:04Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/DYA-v1.1.3",
           "artifacts": [
             {
               "name": "corne_left_niceview.uf2",
@@ -383,18 +383,18 @@
               "format": "uf2",
               "size": 1070080,
               "url": "./firmware/corne/dya/corne_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/corne_left_niceview.uf2",
-              "sha256": "ce8ea3890465d479619b6a7c6dbb3347668c36fb5b14e4df8ffd1f8311c51425"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.3/corne_left_niceview.uf2",
+              "sha256": "ebf1c9c70a35bbeb8563354f601203629b4aff182c4445d230b2ba54faecfd32"
             },
             {
               "name": "corne_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 1017856,
+              "size": 1020928,
               "url": "./firmware/corne/dya/corne_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/corne_left_oled.uf2",
-              "sha256": "a76fc9bcccd480d79300368e7e0e5214948539263982a0a62e6e5b7b9cf42608"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.3/corne_left_oled.uf2",
+              "sha256": "a2c114344db818d20b4334948b6c14494987b8db00c122b48cc81dc4ae52be42"
             },
             {
               "name": "corne_right_niceview.uf2",
@@ -403,7 +403,7 @@
               "format": "uf2",
               "size": 692736,
               "url": "./firmware/corne/dya/corne_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.3/corne_right_niceview.uf2",
               "sha256": "aa221cd5231b9630558d709e2949231a1d4b60c5fb2ad90db0d76563f820ec2f"
             },
             {
@@ -413,7 +413,7 @@
               "format": "uf2",
               "size": 706560,
               "url": "./firmware/corne/dya/corne_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.3/corne_right_oled.uf2",
               "sha256": "0c560555c3de6278fc35f5822aec0d5aec73b70e22a8b566e1a8f5a4ca138697"
             },
             {
@@ -423,7 +423,7 @@
               "format": "uf2",
               "size": 108032,
               "url": "./firmware/corne/dya/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.2/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.3/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
@@ -608,10 +608,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）",
-          "latest": "1.1.1",
-          "tagName": "zmk-vial-v1.1.1",
-          "publishedAt": "2026-12-28T14:37:01Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/zmk-vial-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "zmk-vial-v1.1.2",
+          "publishedAt": "2026-12-29T05:01:54Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/zmk-vial-v1.1.2",
           "artifacts": [
             {
               "name": "lily58_left_niceview.uf2",
@@ -620,18 +620,18 @@
               "format": "uf2",
               "size": 866816,
               "url": "./firmware/lily58/zmk-vial/lily58_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.1/lily58_left_niceview.uf2",
-              "sha256": "7a6be2a97093a352849dcffd961c52a1409fb0efc068c4eecccaf5aad7aef37d"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.2/lily58_left_niceview.uf2",
+              "sha256": "e4a5f01404337942f2cfcda56599725ccf0634e3d9c82a989c21bb49e4f77b8f"
             },
             {
               "name": "lily58_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 811008,
+              "size": 813568,
               "url": "./firmware/lily58/zmk-vial/lily58_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.1/lily58_left_oled.uf2",
-              "sha256": "875c85794ad5fdb0218b4c41ade30f30a3212673f286cbff1a74980afbcde5a5"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.2/lily58_left_oled.uf2",
+              "sha256": "bcbf7a5b6c3afeca092dc7c6793a0ccf5bb682be84f4e364dab9cc554a529e4c"
             },
             {
               "name": "lily58_right_niceview.uf2",
@@ -640,7 +640,7 @@
               "format": "uf2",
               "size": 648704,
               "url": "./firmware/lily58/zmk-vial/lily58_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.1/lily58_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.2/lily58_right_niceview.uf2",
               "sha256": "ce37f561d708cae5d15c18b12322006cc3ac76e04b70161170bbb343016920be"
             },
             {
@@ -650,7 +650,7 @@
               "format": "uf2",
               "size": 662528,
               "url": "./firmware/lily58/zmk-vial/lily58_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.1/lily58_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.2/lily58_right_oled.uf2",
               "sha256": "e6401ad6dc4dd1baf0b72c8183d68233ab89a3f57a1a8fb66e2b9942066bf7b2"
             },
             {
@@ -660,7 +660,7 @@
               "format": "uf2",
               "size": 105472,
               "url": "./firmware/lily58/zmk-vial/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.1/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.2/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             }
           ]
@@ -671,10 +671,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.1.1",
-          "tagName": "zmk-studio-v1.1.1",
-          "publishedAt": "2026-12-28T14:37:30Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/zmk-studio-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "zmk-studio-v1.1.2",
+          "publishedAt": "2026-12-29T05:02:07Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/zmk-studio-v1.1.2",
           "artifacts": [
             {
               "name": "lily58_left_niceview.uf2",
@@ -683,18 +683,18 @@
               "format": "uf2",
               "size": 755200,
               "url": "./firmware/lily58/zmk-studio/lily58_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.1/lily58_left_niceview.uf2",
-              "sha256": "3ca57b38654c2e3a8dcf0143d00732a5ea88d4746347ea9a4bae007077c06fcc"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.2/lily58_left_niceview.uf2",
+              "sha256": "eddb956997c3de2fb23cfa79f25b975703c181142739a377af24a5affead3aa4"
             },
             {
               "name": "lily58_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 698368,
+              "size": 700928,
               "url": "./firmware/lily58/zmk-studio/lily58_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.1/lily58_left_oled.uf2",
-              "sha256": "83be9d95b500417f3b470dd180ba30114225b52f6b8048bee0a2236d590cd9b4"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.2/lily58_left_oled.uf2",
+              "sha256": "ae8c13efeb833fc89f50a6be020e59e7d2590041e06819d6d5fb239c94b96cf8"
             },
             {
               "name": "lily58_right_niceview.uf2",
@@ -703,7 +703,7 @@
               "format": "uf2",
               "size": 541696,
               "url": "./firmware/lily58/zmk-studio/lily58_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.1/lily58_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.2/lily58_right_niceview.uf2",
               "sha256": "76b67c37fc8c6681214f085bfc80e41c33e8a29550b99026d9b9947145600b05"
             },
             {
@@ -713,7 +713,7 @@
               "format": "uf2",
               "size": 552960,
               "url": "./firmware/lily58/zmk-studio/lily58_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.1/lily58_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.2/lily58_right_oled.uf2",
               "sha256": "67c2376904fabdeb4d0813dbbe993105255874db91b0ece5e00ca0f6c995bd4e"
             },
             {
@@ -723,7 +723,7 @@
               "format": "uf2",
               "size": 92672,
               "url": "./firmware/lily58/zmk-studio/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.1/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.2/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -734,10 +734,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.3",
-          "tagName": "DYA-v1.1.3",
-          "publishedAt": "2026-12-28T15:25:41Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/DYA-v1.1.3",
+          "latest": "1.1.4",
+          "tagName": "DYA-v1.1.4",
+          "publishedAt": "2026-12-29T05:02:24Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/DYA-v1.1.4",
           "artifacts": [
             {
               "name": "lily58_left_niceview.uf2",
@@ -746,18 +746,18 @@
               "format": "uf2",
               "size": 1073664,
               "url": "./firmware/lily58/dya/lily58_left_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/lily58_left_niceview.uf2",
-              "sha256": "d0f36497739ce627c9fe9c35167f6eab5e54c3eb0814b97f6b2153dd2b858b3f"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.4/lily58_left_niceview.uf2",
+              "sha256": "624c62b03e0d80e361434d4dbd55a921ec5ff289bf46d9637d317af9f4df8475"
             },
             {
               "name": "lily58_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 1021440,
+              "size": 1024512,
               "url": "./firmware/lily58/dya/lily58_left_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/lily58_left_oled.uf2",
-              "sha256": "02dc7d2ea049e05c9edba8337276fad7b9aaefcc4e62a16217fa73ea0a6809f1"
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.4/lily58_left_oled.uf2",
+              "sha256": "775d52cfb1238415e148d88fda428f50924f25656bb8347b5171bb495a840197"
             },
             {
               "name": "lily58_right_niceview.uf2",
@@ -766,7 +766,7 @@
               "format": "uf2",
               "size": 694272,
               "url": "./firmware/lily58/dya/lily58_right_niceview.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/lily58_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.4/lily58_right_niceview.uf2",
               "sha256": "b79d4c9d1c3fe50ea1d69eb67a5365d48ba60b2a909c64444c34f512f8b2b0f2"
             },
             {
@@ -776,7 +776,7 @@
               "format": "uf2",
               "size": 708608,
               "url": "./firmware/lily58/dya/lily58_right_oled.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/lily58_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.4/lily58_right_oled.uf2",
               "sha256": "a2edfbb37914d859a63be5cf19e2404e348da58c5be933e263a2ff804029f8eb"
             },
             {
@@ -786,7 +786,7 @@
               "format": "uf2",
               "size": 108032,
               "url": "./firmware/lily58/dya/settings_reset.uf2",
-              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.3/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.4/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
