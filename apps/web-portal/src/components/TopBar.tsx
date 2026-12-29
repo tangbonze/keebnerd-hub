@@ -80,7 +80,8 @@ export function TopBar({
             (tabId === 'combos' && !combosSupported) ||
             (tabId === 'macros' && !macrosTabSupported) ||
             (tabId === 'trackball' && !(keyboard?.identifiedBy === 'control-hid' && (keyboard.branch === 'zmk-vial' || keyboard.branch === 'dya') &&
-              /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant)));
+              ((/^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant)) ||
+                (keyboard.model === 'hpd' && keyboard.variant === 'standard'))));
           return (
             <div key={tabId} className="flex items-center">
               {idx > 0 && (

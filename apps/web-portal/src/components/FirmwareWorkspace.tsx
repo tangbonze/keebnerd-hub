@@ -124,7 +124,9 @@ export function FirmwareWorkspace({
   const selectedBranch = selectedKb?.branches[selectedBranchId] ?? branchList[0] ?? null;
   const activeKbId = selectedKb?.id ?? selectedKbId;
   const centralSide: 'left' | 'right' =
-    activeKbId.startsWith('keyball') && !selectedVariant.startsWith('lb-') ? 'right' : 'left';
+    (activeKbId.startsWith('keyball') && !selectedVariant.startsWith('lb-')) || activeKbId === 'hpd'
+      ? 'right'
+      : 'left';
   const peripheralSide: 'left' | 'right' = centralSide === 'right' ? 'left' : 'right';
   const centralLabel =
     centralSide === 'right'

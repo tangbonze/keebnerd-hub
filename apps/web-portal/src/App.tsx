@@ -8,7 +8,6 @@ import { DynamicMacrosPanel } from './components/DynamicMacrosPanel';
 import { AdvancedPanel } from './components/AdvancedPanel';
 import { TrackballSettings } from './components/TrackballSettings';
 import { DyaTrackballSettings } from './components/DyaTrackballSettings';
-import { DyaProcessorSettings } from './components/DyaProcessorSettings';
 import { FirmwareWorkspace } from './components/FirmwareWorkspace';
 import { SettingsModal } from './components/SettingsModal';
 import { getKeyboardLayout } from './data/layouts';
@@ -938,75 +937,78 @@ export function App() {
 
         {activeTab === 'trackball' && (
           <div className="flex-1 overflow-y-auto px-6 py-8"><div className="mx-auto max-w-4xl">
-          {currentKeymapState.branch === 'dya' ? <div className="space-y-6"><DyaTrackballSettings
-            key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:dya`}
-            supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
-              /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant))}
-            variant={keyboard?.variant ?? ''}
-            onRead={async () => {
-              const adapter = adapterRef.current;
-              if (!adapter?.isConnected() || !adapter.readDyaTrackballs) throw new Error('DYA trackball settings unavailable');
-              return adapter.readDyaTrackballs();
-            }}
-            onSave={async (before, after) => {
-              const adapter = adapterRef.current;
-              if (!adapter?.isConnected() || !adapter.saveDyaTrackball) throw new Error('DYA trackball settings unavailable');
-              return adapter.saveDyaTrackball(before, after);
-            }}
-          />
-          <DyaProcessorSettings
-            key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:processors`}
-            supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
-              /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant))}
-            scrollReady={Boolean(keyboard && isValidFirmwareSemver(keyboard.version) && compareSemver(keyboard.version, '1.0.1') >= 0)}
-            trackballModeReady={Boolean(
-              currentKeymapState.dyaDetails?.hasTrackballMode &&
-              keyboard &&
-              isValidFirmwareSemver(keyboard.version) &&
-              compareSemver(keyboard.version, '1.1.0') >= 0,
-            )}
-            layers={currentKeymapState.layers}
-            onRead={async () => {
-              const adapter = adapterRef.current;
-              if (!adapter?.isConnected() || !adapter.readDyaProcessors) throw new Error('DYA input processor settings unavailable');
-              return adapter.readDyaProcessors();
-            }}
-            onSave={async (before, after) => {
-              const adapter = adapterRef.current;
-              if (!adapter?.isConnected() || !adapter.saveDyaProcessors) throw new Error('DYA input processor settings unavailable');
-              return adapter.saveDyaProcessors(before, after);
-            }}
-            onReadTrackballMode={async () => {
-              const adapter = adapterRef.current;
-              if (!adapter?.isConnected() || !adapter.readDyaTrackballMode) {
-                throw new Error('DYA Scroll/Snip mode settings unavailable');
-              }
-              return adapter.readDyaTrackballMode();
-            }}
-            onSaveTrackballMode={async (before, after) => {
-              const adapter = adapterRef.current;
-              if (!adapter?.isConnected() || !adapter.saveDyaTrackballMode) {
-                throw new Error('DYA Scroll/Snip mode settings unavailable');
-              }
-              return adapter.saveDyaTrackballMode(before, after);
-            }}
-          /></div> :
-          <TrackballSettings
-            key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:${currentKeymapState.branch}`}
-            supported={Boolean(liveState && keyboard?.identifiedBy === 'control-hid' &&
-              /^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant) &&
-              currentKeymapState.branch === 'zmk-vial')}
-            onRead={async () => {
-              const adapter = adapterRef.current;
-              if (!adapter?.isConnected() || !adapter.readTrackballOptions) throw new Error('Trackball settings unavailable');
-              return adapter.readTrackballOptions();
-            }}
-            onWrite={async (value) => {
-              const adapter = adapterRef.current;
-              if (!adapter?.isConnected() || !adapter.writeTrackballOptions) throw new Error('Trackball settings unavailable');
-              return adapter.writeTrackballOptions(value);
-            }}
-          />}
+          {(() => {
+            const isTrackballHardware = Boolean(
+              liveState &&
+              keyboard?.identifiedBy === 'control-hid' &&
+              ((/^keyball(?:39|44|61)$/.test(keyboard.model) && /^(rb|lb|db)-(oled|nv)$/.test(keyboard.variant)) ||
+                (keyboard.model === 'hpd' && keyboard.variant === 'standard')),
+            );
+            return currentKeymapState.branch === 'dya' ? (
+              <DyaTrackballSettings
+                key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:dya`}
+                supported={isTrackballHardware}
+                variant={keyboard?.variant ?? ''}
+                scrollReady={Boolean(keyboard && isValidFirmwareSemver(keyboard.version) && compareSemver(keyboard.version, '1.0.1') >= 0)}
+                trackballModeReady={Boolean(
+                  currentKeymapState.dyaDetails?.hasTrackballMode &&
+                  keyboard &&
+                  isValidFirmwareSemver(keyboard.version) &&
+                  compareSemver(keyboard.version, '1.1.0') >= 0,
+                )}
+                layers={currentKeymapState.layers}
+                onRead={async () => {
+                  const adapter = adapterRef.current;
+                  if (!adapter?.isConnected() || !adapter.readDyaTrackballs) throw new Error('DYA trackball settings unavailable');
+                  return adapter.readDyaTrackballs();
+                }}
+                onSave={async (before, after) => {
+                  const adapter = adapterRef.current;
+                  if (!adapter?.isConnected() || !adapter.saveDyaTrackball) throw new Error('DYA trackball settings unavailable');
+                  return adapter.saveDyaTrackball(before, after);
+                }}
+                onReadProcessors={async () => {
+                  const adapter = adapterRef.current;
+                  if (!adapter?.isConnected() || !adapter.readDyaProcessors) throw new Error('DYA input processor settings unavailable');
+                  return adapter.readDyaProcessors();
+                }}
+                onSaveProcessors={async (before, after) => {
+                  const adapter = adapterRef.current;
+                  if (!adapter?.isConnected() || !adapter.saveDyaProcessors) throw new Error('DYA input processor settings unavailable');
+                  return adapter.saveDyaProcessors(before, after);
+                }}
+                onReadTrackballMode={async () => {
+                  const adapter = adapterRef.current;
+                  if (!adapter?.isConnected() || !adapter.readDyaTrackballMode) {
+                    throw new Error('DYA Scroll/Snip mode settings unavailable');
+                  }
+                  return adapter.readDyaTrackballMode();
+                }}
+                onSaveTrackballMode={async (before, after) => {
+                  const adapter = adapterRef.current;
+                  if (!adapter?.isConnected() || !adapter.saveDyaTrackballMode) {
+                    throw new Error('DYA Scroll/Snip mode settings unavailable');
+                  }
+                  return adapter.saveDyaTrackballMode(before, after);
+                }}
+              />
+            ) : (
+              <TrackballSettings
+                key={`${keyboard?.id ?? 'none'}:${keyboard?.variant ?? ''}:${currentKeymapState.branch}`}
+                supported={Boolean(isTrackballHardware && currentKeymapState.branch === 'zmk-vial')}
+                onRead={async () => {
+                  const adapter = adapterRef.current;
+                  if (!adapter?.isConnected() || !adapter.readTrackballOptions) throw new Error('Trackball settings unavailable');
+                  return adapter.readTrackballOptions();
+                }}
+                onWrite={async (value) => {
+                  const adapter = adapterRef.current;
+                  if (!adapter?.isConnected() || !adapter.writeTrackballOptions) throw new Error('Trackball settings unavailable');
+                  return adapter.writeTrackballOptions(value);
+                }}
+              />
+            );
+          })()}
           </div></div>
         )}
 

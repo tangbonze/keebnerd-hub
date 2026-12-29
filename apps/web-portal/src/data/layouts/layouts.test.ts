@@ -101,4 +101,14 @@ describe('resolveActiveLayoutKeys', () => {
     expect(getKeyboardLayout('keyball61', 'db-oled').keyCount).toBe(58);
     expect(getKeyboardLayout('keyball61', 'nb-nv').keyCount).toBe(64);
   });
+
+  it('resolves HPD 61-key right-ball layout with encoder and boot guide', () => {
+    const hpd = getKeyboardLayout('hpd', 'standard');
+    expect(hpd.id).toBe('hpd');
+    expect(hpd.keyCount).toBe(61);
+    expect(hpd.hasEncoders).toBe(true);
+    expect(hpd.encoders).toHaveLength(1);
+    expect(hpd.keys).toHaveLength(61);
+    expect(hpd.guidedBoot).toEqual({ lowerPos: 59, raisePos: 48, bootPos: 50 });
+  });
 });
