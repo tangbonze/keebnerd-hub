@@ -78,4 +78,21 @@ describe('DYA trackball custom settings', () => {
     const before = { source: 1, id: 'a12f', cpi: 600, invertX: false, invertY: false, swapXY: false };
     await expect(saveDyaTrackball(conn, 4, 9, before, { ...before, cpi: 1200 }, 0)).rejects.toThrow('could not be verified');
   });
+
+  it('accepts a verified peripheral write after the updated value is observed', async () => {
+    let listener: ((event: CustomNotificationWire) => void) | undefined;
+    const conn = {
+      onCustomNotification: (fn: typeof listener) => { listener = fn; return () => { listener = undefined; }; },
+      callCustomSubsystem: async (_index: number, payload: Uint8Array) => {
+        if (payload[0] === 10) {
+          for (const [key, value] of [['cpi', 1200], ['invert_x', false], ['invert_y', false], ['swap_xy', false]] as const) {
+            listener?.({ subsystemIndex: 4, payload: notification(1, `${key}@a12f`, value) });
+          }
+        }
+        return Uint8Array.from([18, 0]);
+      },
+    } as unknown as MuxStudioConnection;
+    const before = { source: 1, id: 'a12f', cpi: 600, invertX: false, invertY: false, swapXY: false };
+    await expect(saveDyaTrackball(conn, 4, 9, before, { ...before, cpi: 1200 }, 0)).resolves.toEqual([{ ...before, cpi: 1200 }]);
+  });
 });
