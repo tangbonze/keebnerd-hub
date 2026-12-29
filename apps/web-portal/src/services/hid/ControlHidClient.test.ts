@@ -249,4 +249,31 @@ describe('ControlHidClient', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('identifies HPD as right_central in both heuristic and Control HID parsing', () => {
+    const hpdHeuristic = inferKeyboardHeuristic(
+      { vendorId: 0x1d50, productId: 0x615e, productName: 'HPD by Keebnerd', opened: false, collections: [] } as unknown as HIDDevice,
+    );
+    expect(hpdHeuristic.model).toBe('hpd');
+    expect(hpdHeuristic.splitRole).toBe('right_central');
+    expect(hpdHeuristic.variant).toBe('standard');
+
+    const hpdInfo = parseControlInfoPacket(
+      buildInfoPacket({
+        branch: 3,
+        role: 1,
+        caps: 3,
+        major: 1,
+        minor: 0,
+        patch: 0,
+        model: 'hpd',
+        variant: 'standard',
+      }),
+    );
+    expect(hpdInfo.model).toBe('hpd');
+    expect(hpdInfo.branch).toBe('dya');
+    expect(hpdInfo.variant).toBe('standard');
+    expect(hpdInfo.splitRole).toBe('right_central');
+    expect(hpdInfo.version).toBe('1.0.0');
+  });
 });

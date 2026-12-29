@@ -13,7 +13,8 @@ export type KeyboardModelId =
   | 'lily58'
   | 'keyball39'
   | 'keyball44'
-  | 'keyball61';
+  | 'keyball61'
+  | 'hpd';
 
 export interface PhysicalKeyDef {
   pos: number;

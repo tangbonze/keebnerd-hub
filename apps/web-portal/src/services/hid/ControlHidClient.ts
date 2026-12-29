@@ -80,7 +80,9 @@ export function parseControlInfoPacket(data: Uint8Array): ParsedControlInfo {
   // specifies which physical half is central; role 1 alone implies left on
   // older devices and does not distinguish the two Keyball configurations.
   const splitRole: SplitRole =
-    data[3] === 1 && /^keyball(?:39|44|61)$/i.test(model) && /^(?:rb|db|nb)-(?:oled|nv)$/i.test(variant)
+    data[3] === 1 &&
+    (model.toLowerCase() === 'hpd' ||
+      (/^keyball(?:39|44|61)$/i.test(model) && /^(?:rb|db|nb)-(?:oled|nv)$/i.test(variant)))
       ? 'right_central'
       : ROLE_FROM_CODE[data[3]] ?? 'single';
 
@@ -139,6 +141,8 @@ export function inferKeyboardHeuristic(
     model = 'keyball44';
   } else if (lower.includes('keyball39')) {
     model = 'keyball39';
+  } else if (lower.includes('hpd')) {
+    model = 'hpd';
   }
 
   let branch: FirmwareBranchId = 'unknown';
@@ -155,19 +159,21 @@ export function inferKeyboardHeuristic(
   return {
     id: `${device.vendorId.toString(16)}:${device.productId.toString(16)}:${productName}`,
     model,
-    variant: 'oled',
+    variant: model === 'hpd' || model === 'silakka54' ? 'standard' : 'oled',
     branch,
     version: '0.0.0',
     splitRole:
-      model === 'sofle' ||
-      model === 'corne' ||
-      model === 'silakka54' ||
-      model === 'lily58' ||
-      model === 'keyball39' ||
-      model === 'keyball44' ||
-      model === 'keyball61'
-        ? 'left_central'
-        : 'single',
+      model === 'hpd'
+        ? 'right_central'
+        : model === 'sofle' ||
+            model === 'corne' ||
+            model === 'silakka54' ||
+            model === 'lily58' ||
+            model === 'keyball39' ||
+            model === 'keyball44' ||
+            model === 'keyball61'
+          ? 'left_central'
+          : 'single',
     bootloaderCaps: { serialDfu: true, uf2: true },
     productName,
     vendorId: device.vendorId,
@@ -224,6 +230,7 @@ export const SUPPORTED_CONTROL_MODELS = new Set([
   'keyball39',
   'keyball44',
   'keyball61',
+  'hpd',
 ]);
 
 export function isSupportedControlModel(

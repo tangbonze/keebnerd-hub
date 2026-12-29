@@ -263,6 +263,40 @@
           "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/宏/组合键/诊断"
         }
       }
+    },
+    {
+      "id": "hpd",
+      "displayName": "HPD (nRF52840 · Trackball)",
+      "repo": "tangbonze/zmk-config-hpd",
+      "mcu": "nrf52840",
+      "layoutType": "split",
+      "productMatch": ["HPD", "HPD by Keebnerd", "hpd"],
+      "variants": [
+        { "id": "standard", "label": "Standard (Right Trackball · Left Encoder)" }
+      ],
+      "branches": {
+        "zmk-vial": {
+          "gitBranch": "zmk-vial",
+          "displayName": "ZMK-Vial",
+          "editor": "vial",
+          "releasePrefix": "vial-",
+          "description": "支持 Vial 实时改键、宏、Tap Dance、Combos、编码器、RGB 与轨迹球（WebHID + BLE）"
+        },
+        "zmk-studio": {
+          "gitBranch": "zmk-studio",
+          "displayName": "ZMK Studio",
+          "editor": "zmk-studio",
+          "releasePrefix": "studio-",
+          "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）"
+        },
+        "dya": {
+          "gitBranch": "DYA",
+          "displayName": "DYA Studio",
+          "editor": "dya",
+          "releasePrefix": "dya-",
+          "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/逐层编码器/宏/组合键/诊断"
+        }
+      }
     }
   ]
 }
