@@ -106,7 +106,7 @@ export function TrackballSettings({ supported, onRead, onWrite }: Props) {
       {/* 1. Pointer speed */}
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <h3 className="text-sm font-semibold">
-          {zh ? '1. 轨迹球速度' : '1. Trackball speed'}
+          {zh ? '轨迹球速度' : 'Trackball speed'}
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {select(zh ? '指针速度倍率' : 'Pointer speed multiplier', 9, 7, [
@@ -125,7 +125,7 @@ export function TrackballSettings({ supported, onRead, onWrite }: Props) {
       {/* 2. Auto mouse layer */}
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <h3 className="text-sm font-semibold">
-          {zh ? '2. 自动鼠标层' : '2. Auto mouse layer'}
+          {zh ? '自动鼠标层' : 'Auto mouse layer'}
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {select(zh ? '自动鼠标层' : 'Auto mouse layer', 20, 15, layerOptions)}
@@ -141,7 +141,7 @@ export function TrackballSettings({ supported, onRead, onWrite }: Props) {
       {/* 3. Sniping */}
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <h3 className="text-sm font-semibold">
-          {zh ? '3. Sniping（精确模式）' : '3. Sniping'}
+          {zh ? 'Sniping（精确模式）' : 'Sniping'}
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {select(zh ? '精确模式层' : 'Sniping layer', 12, 15, layerOptions)}
@@ -157,7 +157,7 @@ export function TrackballSettings({ supported, onRead, onWrite }: Props) {
       {/* 4. Scroll */}
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <h3 className="text-sm font-semibold">
-          {zh ? '4. Scroll（滚轮模式）' : '4. Scroll'}
+          {zh ? 'Scroll（滚轮模式）' : 'Scroll'}
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {select(zh ? '滚轮层' : 'Scroll layer', 16, 15, layerOptions)}
@@ -173,7 +173,7 @@ export function TrackballSettings({ supported, onRead, onWrite }: Props) {
       {/* 5. Orientation */}
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <h3 className="text-sm font-semibold">
-          {zh ? '5. 方向设置' : '5. Orientation'}
+          {zh ? '方向设置' : 'Orientation'}
         </h3>
         <div className="flex flex-wrap gap-6 pt-1">
           {[

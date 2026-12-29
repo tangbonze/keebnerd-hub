@@ -241,7 +241,7 @@ export function DyaTrackballSettings({
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">
-            {zh ? '1. 轨迹球速度' : '1. Trackball speed'}
+            {zh ? '轨迹球速度' : 'Trackball speed'}
           </h3>
           <button
             disabled={!supported || anyBusy}
@@ -304,7 +304,7 @@ export function DyaTrackballSettings({
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">
-            {zh ? '2. 自动鼠标层' : '2. Auto mouse layer'}
+            {zh ? '自动鼠标层' : 'Auto mouse layer'}
           </h3>
           <div className="flex gap-2">
             <button
@@ -405,7 +405,7 @@ export function DyaTrackballSettings({
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">
-            {zh ? '3. Sniping（精确模式）' : '3. Sniping'}
+            {zh ? 'Sniping（精确模式）' : 'Sniping'}
           </h3>
           <div className="flex gap-2">
             <button
@@ -515,7 +515,7 @@ export function DyaTrackballSettings({
       {/* 4. Scroll */}
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <h3 className="text-sm font-semibold">
-          {zh ? '4. Scroll（滚轮模式）' : '4. Scroll'}
+          {zh ? 'Scroll（滚轮模式）' : 'Scroll'}
         </h3>
         {!scrollReady && (
           <p role="status" className="text-xs" style={{ color: 'var(--kn-warning)' }}>
@@ -679,7 +679,7 @@ export function DyaTrackballSettings({
       {/* 5. Orientation */}
       <section className="rounded-2xl border p-5 space-y-3" style={cardStyle}>
         <h3 className="text-sm font-semibold">
-          {zh ? '5. 方向设置' : '5. Orientation'}
+          {zh ? '方向设置' : 'Orientation'}
         </h3>
         {drafts.length === 0 ? (
           <p className="text-xs" style={{ color: 'var(--kn-text-muted)' }}>
