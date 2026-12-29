@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T08:08:27.742Z",
+  "generatedAt": "2026-12-29T09:09:04.856Z",
   "corsProxyBaseUrl": "",
   "keyboards": {
     "sofle": {
@@ -31,10 +31,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）",
-          "latest": "1.1.4",
-          "tagName": "zmk-vial-v1.1.4",
-          "publishedAt": "2026-12-29T05:34:46Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/zmk-vial-v1.1.4",
+          "latest": "1.1.5",
+          "tagName": "zmk-vial-v1.1.5",
+          "publishedAt": "2026-12-29T08:53:23Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/zmk-vial-v1.1.5",
           "artifacts": [
             {
               "name": "settings_reset.uf2",
@@ -42,7 +42,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 105472,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.4/settings_reset.uf2",
+              "url": "./firmware/sofle/zmk-vial/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.5/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             },
             {
@@ -51,8 +52,9 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 868864,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.4/sofle_left_niceview.uf2",
-              "sha256": "b418be89ee37f4c7d8c71a2e2dfd9b8621ae3edc880728a6e7c58d20733709a8"
+              "url": "./firmware/sofle/zmk-vial/sofle_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.5/sofle_left_niceview.uf2",
+              "sha256": "3a0fe1cb67d531c51dd3693348e4ccbfd5ca09cdb3ccd806a3fa7545f6e55fa5"
             },
             {
               "name": "sofle_left_oled.uf2",
@@ -60,8 +62,9 @@
               "variant": "oled",
               "format": "uf2",
               "size": 813056,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.4/sofle_left_oled.uf2",
-              "sha256": "05c68ab8a79fb6d126fa72161fed9d1c95a08fc81a42eddd02be6d40683f60a9"
+              "url": "./firmware/sofle/zmk-vial/sofle_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.5/sofle_left_oled.uf2",
+              "sha256": "a74c9705f1db79bf25219a928a9e1031bc560702ccbca7a7566e25d93f3a5585"
             },
             {
               "name": "sofle_right_niceview.uf2",
@@ -69,7 +72,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 648192,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.4/sofle_right_niceview.uf2",
+              "url": "./firmware/sofle/zmk-vial/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.5/sofle_right_niceview.uf2",
               "sha256": "f6f6991af7a00279967c70c044e393f34fea4b3d1365e15370e43d765f553ca2"
             },
             {
@@ -78,7 +82,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 662016,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.4/sofle_right_oled.uf2",
+              "url": "./firmware/sofle/zmk-vial/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-vial-v1.1.5/sofle_right_oled.uf2",
               "sha256": "17f0637178243118199f4175fdf5ed621e6d5ad2125fbeac1f07acf230365883"
             }
           ]
@@ -89,10 +94,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.1.3",
-          "tagName": "zmk-studio-v1.1.3",
-          "publishedAt": "2026-12-29T05:34:15Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/zmk-studio-v1.1.3",
+          "latest": "1.1.4",
+          "tagName": "zmk-studio-v1.1.4",
+          "publishedAt": "2026-12-29T08:52:50Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/zmk-studio-v1.1.4",
           "artifacts": [
             {
               "name": "settings_reset.uf2",
@@ -100,7 +105,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.3/settings_reset.uf2",
+              "url": "./firmware/sofle/zmk-studio/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.4/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             },
             {
@@ -109,8 +115,9 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 756224,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.3/sofle_left_niceview.uf2",
-              "sha256": "07a35df172bbb28354a4c5018eab3f9ee9a3d4de9cc8c09d958c7baea2eb4abc"
+              "url": "./firmware/sofle/zmk-studio/sofle_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.4/sofle_left_niceview.uf2",
+              "sha256": "afff5f4ad4ff1955cc134b4c960a3e7ab93dfe1991bebb839d9de259e7ef766e"
             },
             {
               "name": "sofle_left_oled.uf2",
@@ -118,8 +125,9 @@
               "variant": "oled",
               "format": "uf2",
               "size": 699392,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.3/sofle_left_oled.uf2",
-              "sha256": "fc6ca36cefcba10b132082702a8223e003959ce898b62ebdf4818ee0ef77645f"
+              "url": "./firmware/sofle/zmk-studio/sofle_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.4/sofle_left_oled.uf2",
+              "sha256": "3ceefe9f2d099f69d332d90f98334c0418976eb99378ba3ede2cbe79b3cb09cd"
             },
             {
               "name": "sofle_right_niceview.uf2",
@@ -127,7 +135,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 541184,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.3/sofle_right_niceview.uf2",
+              "url": "./firmware/sofle/zmk-studio/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.4/sofle_right_niceview.uf2",
               "sha256": "d1e74c4d4dc032d041d7d4e3695bf4b83d944e2a0450590f791f49a2615e57a0"
             },
             {
@@ -136,7 +145,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 552448,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.3/sofle_right_oled.uf2",
+              "url": "./firmware/sofle/zmk-studio/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/zmk-studio-v1.1.4/sofle_right_oled.uf2",
               "sha256": "e685608b4fe79e29defaf3d71dff3544ba588378f36bce4c0bc83f27e238f910"
             }
           ]
@@ -147,10 +157,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持编码器/宏/组合键/诊断实时调校",
-          "latest": "1.1.4",
-          "tagName": "DYA-v1.1.4",
-          "publishedAt": "2026-12-29T05:34:29Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/DYA-v1.1.4",
+          "latest": "1.1.5",
+          "tagName": "DYA-v1.1.5",
+          "publishedAt": "2026-12-29T08:53:07Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/tag/DYA-v1.1.5",
           "artifacts": [
             {
               "name": "settings_reset.uf2",
@@ -158,7 +168,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 108032,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.4/settings_reset.uf2",
+              "url": "./firmware/sofle/dya/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.5/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             },
             {
@@ -167,8 +178,9 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 1085952,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.4/sofle_left_niceview.uf2",
-              "sha256": "40f04c7fec8883ec775e9451d4b11842f3786a65117b2d3cda6b7d821c5cdc88"
+              "url": "./firmware/sofle/dya/sofle_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.5/sofle_left_niceview.uf2",
+              "sha256": "df9075673ff06a71712edf5ca8cd10d7b3dd09750161a4f442b3ca4bc78f2c04"
             },
             {
               "name": "sofle_left_oled.uf2",
@@ -176,8 +188,9 @@
               "variant": "oled",
               "format": "uf2",
               "size": 1034240,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.4/sofle_left_oled.uf2",
-              "sha256": "bf7ddef74d475f55058e2fe853ad743a5a9495da969b921f9b7dd943bb417af0"
+              "url": "./firmware/sofle/dya/sofle_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.5/sofle_left_oled.uf2",
+              "sha256": "bef3a6cf5495504f09d1830a9b88f8d1f5b30e88a7f8e9f184fd63433dadb768"
             },
             {
               "name": "sofle_right_niceview.uf2",
@@ -185,7 +198,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 694272,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.4/sofle_right_niceview.uf2",
+              "url": "./firmware/sofle/dya/sofle_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.5/sofle_right_niceview.uf2",
               "sha256": "c8852f95af4e61a3a3bd2182240889207ff3d299c0be5216ba33ad520273ec1d"
             },
             {
@@ -194,7 +208,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 708096,
-              "url": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.4/sofle_right_oled.uf2",
+              "url": "./firmware/sofle/dya/sofle_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-sofle/releases/download/DYA-v1.1.5/sofle_right_oled.uf2",
               "sha256": "982d25087d23c96f39f309abfd3ac055eed00353e9056cde684e6fff35e8986f"
             }
           ]
@@ -230,10 +245,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）",
-          "latest": "1.1.4",
-          "tagName": "zmk-vial-v1.1.4",
-          "publishedAt": "2026-12-29T05:35:29Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-vial-v1.1.4",
+          "latest": "1.1.5",
+          "tagName": "zmk-vial-v1.1.5",
+          "publishedAt": "2026-12-29T08:54:11Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-vial-v1.1.5",
           "artifacts": [
             {
               "name": "corne_left_niceview.uf2",
@@ -241,8 +256,9 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 858624,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.4/corne_left_niceview.uf2",
-              "sha256": "0d2305ea0b8607e92815707e43145994225bb60a618ef9e80df271e4caddf352"
+              "url": "./firmware/corne/zmk-vial/corne_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.5/corne_left_niceview.uf2",
+              "sha256": "6eaae77b237f8f7ef794e7d4a08f86f147cb2e0f17a2a30f8976960fa5849f2e"
             },
             {
               "name": "corne_left_oled.uf2",
@@ -250,8 +266,9 @@
               "variant": "oled",
               "format": "uf2",
               "size": 802816,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.4/corne_left_oled.uf2",
-              "sha256": "7490160f202e13a6a16a8621fd5488615e1932a4987e952e66c5a3472bf5039b"
+              "url": "./firmware/corne/zmk-vial/corne_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.5/corne_left_oled.uf2",
+              "sha256": "99e7fb911bed9f52692585accde442d8d6e81aa5cd82d1db254d53065e964414"
             },
             {
               "name": "corne_right_niceview.uf2",
@@ -259,7 +276,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 646656,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.4/corne_right_niceview.uf2",
+              "url": "./firmware/corne/zmk-vial/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.5/corne_right_niceview.uf2",
               "sha256": "b41f7719b9f5132aedb48c78bf8654a5d90d02056384a88f576dafe332235501"
             },
             {
@@ -268,7 +286,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 660480,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.4/corne_right_oled.uf2",
+              "url": "./firmware/corne/zmk-vial/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.5/corne_right_oled.uf2",
               "sha256": "33746bf24c8730702955a201399d43582dfbf6d8c01bca0ef09ebe5a9419940e"
             },
             {
@@ -277,7 +296,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 105472,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.4/settings_reset.uf2",
+              "url": "./firmware/corne/zmk-vial/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-vial-v1.1.5/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             }
           ]
@@ -288,10 +308,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.1.3",
-          "tagName": "zmk-studio-v1.1.3",
-          "publishedAt": "2026-12-29T05:35:00Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-studio-v1.1.3",
+          "latest": "1.1.4",
+          "tagName": "zmk-studio-v1.1.4",
+          "publishedAt": "2026-12-29T08:53:38Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/zmk-studio-v1.1.4",
           "artifacts": [
             {
               "name": "corne_left_niceview.uf2",
@@ -299,8 +319,9 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 750592,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.3/corne_left_niceview.uf2",
-              "sha256": "1112207c42cb9c452f5544337f382ff7cdc5c42c0855570610e3631e57e2f5b0"
+              "url": "./firmware/corne/zmk-studio/corne_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.4/corne_left_niceview.uf2",
+              "sha256": "2de13f781a0d8787ebb1399c84a6a8697d0696a9fccdde3b0d7198206c4df47c"
             },
             {
               "name": "corne_left_oled.uf2",
@@ -308,8 +329,9 @@
               "variant": "oled",
               "format": "uf2",
               "size": 694272,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.3/corne_left_oled.uf2",
-              "sha256": "3da2f027b0f22ffb015fd169a6728da1c79e28b1c4ac775e9661754f9aa076ad"
+              "url": "./firmware/corne/zmk-studio/corne_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.4/corne_left_oled.uf2",
+              "sha256": "cdb91aca5f8fafc6520de904fd8216b4b6f5087de773c43df4cc8c5bf417529d"
             },
             {
               "name": "corne_right_niceview.uf2",
@@ -317,7 +339,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 539648,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.3/corne_right_niceview.uf2",
+              "url": "./firmware/corne/zmk-studio/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.4/corne_right_niceview.uf2",
               "sha256": "85188836a45f45a1515173ac85fa47ef2aebf6d23c952019a28fab039e079a8e"
             },
             {
@@ -326,7 +349,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 550912,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.3/corne_right_oled.uf2",
+              "url": "./firmware/corne/zmk-studio/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.4/corne_right_oled.uf2",
               "sha256": "859ce1d363a797c3c408f66e17e23076273035419d17867ab2afa2d151738f33"
             },
             {
@@ -335,7 +359,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.3/settings_reset.uf2",
+              "url": "./firmware/corne/zmk-studio/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/zmk-studio-v1.1.4/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -346,10 +371,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.4",
-          "tagName": "DYA-v1.1.4",
-          "publishedAt": "2026-12-29T05:35:14Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/DYA-v1.1.4",
+          "latest": "1.1.5",
+          "tagName": "DYA-v1.1.5",
+          "publishedAt": "2026-12-29T08:53:55Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-corne/releases/tag/DYA-v1.1.5",
           "artifacts": [
             {
               "name": "corne_left_niceview.uf2",
@@ -357,8 +382,9 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 1070080,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.4/corne_left_niceview.uf2",
-              "sha256": "a603b3231f1ad16c1904b4b42cb627c602d658255f65e5660f0ce10a00747c2b"
+              "url": "./firmware/corne/dya/corne_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.5/corne_left_niceview.uf2",
+              "sha256": "944efac40bd1af05190b03ee86942b8246e14bfb36dcf7edc8c5172599acfd04"
             },
             {
               "name": "corne_left_oled.uf2",
@@ -366,8 +392,9 @@
               "variant": "oled",
               "format": "uf2",
               "size": 1017856,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.4/corne_left_oled.uf2",
-              "sha256": "6c909090cee38ed81dc0dd8756d81e38b866e7769284cd85f464c41cb75de233"
+              "url": "./firmware/corne/dya/corne_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.5/corne_left_oled.uf2",
+              "sha256": "7e6e32c587944f7deaa7feda9e7de3ee8ddd287cc133ba545c0d22291b3dc122"
             },
             {
               "name": "corne_right_niceview.uf2",
@@ -375,7 +402,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 692736,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.4/corne_right_niceview.uf2",
+              "url": "./firmware/corne/dya/corne_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.5/corne_right_niceview.uf2",
               "sha256": "aa221cd5231b9630558d709e2949231a1d4b60c5fb2ad90db0d76563f820ec2f"
             },
             {
@@ -384,7 +412,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 706560,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.4/corne_right_oled.uf2",
+              "url": "./firmware/corne/dya/corne_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.5/corne_right_oled.uf2",
               "sha256": "0c560555c3de6278fc35f5822aec0d5aec73b70e22a8b566e1a8f5a4ca138697"
             },
             {
@@ -393,7 +422,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 108032,
-              "url": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.4/settings_reset.uf2",
+              "url": "./firmware/corne/dya/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-corne/releases/download/DYA-v1.1.5/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
@@ -425,10 +455,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID）",
-          "latest": "1.1.1",
-          "tagName": "zmk-vial-v1.1.1",
-          "publishedAt": "2026-12-28T14:36:29Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/tag/zmk-vial-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "zmk-vial-v1.1.2",
+          "publishedAt": "2026-12-29T08:55:34Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/tag/zmk-vial-v1.1.2",
           "artifacts": [
             {
               "name": "silakka54-b-left-central-facedown-mcu-F-vial.uf2",
@@ -436,8 +466,9 @@
               "variant": "all",
               "format": "uf2",
               "size": 483840,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-vial-v1.1.1/silakka54-b-left-central-facedown-mcu-F-vial.uf2",
-              "sha256": "e38a9272f47e947fbec81aade0048fc2535baa70a231277364acab4c521903ee"
+              "url": "./firmware/silakka54/zmk-vial/silakka54-b-left-central-facedown-mcu-F-vial.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-vial-v1.1.2/silakka54-b-left-central-facedown-mcu-F-vial.uf2",
+              "sha256": "a4539812023266d2b5ba2ca295ca45aae1d6863616c375abba4b69cd454e3e05"
             },
             {
               "name": "silakka54-b-right-peripheral-facedown-mcu-B-vial.uf2",
@@ -445,7 +476,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 343040,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-vial-v1.1.1/silakka54-b-right-peripheral-facedown-mcu-B-vial.uf2",
+              "url": "./firmware/silakka54/zmk-vial/silakka54-b-right-peripheral-facedown-mcu-B-vial.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-vial-v1.1.2/silakka54-b-right-peripheral-facedown-mcu-B-vial.uf2",
               "sha256": "29d058edb880dadf47859bfd9747c4816493fe77cf6cc4e00c3342cbe4f7b83c"
             },
             {
@@ -454,7 +486,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-vial-v1.1.1/silakka54-b-settings-reset.uf2",
+              "url": "./firmware/silakka54/zmk-vial/silakka54-b-settings-reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-vial-v1.1.2/silakka54-b-settings-reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -465,10 +498,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.1.1",
-          "tagName": "zmk-studio-v1.1.1",
-          "publishedAt": "2026-12-28T14:36:49Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/tag/zmk-studio-v1.1.1",
+          "latest": "1.1.2",
+          "tagName": "zmk-studio-v1.1.2",
+          "publishedAt": "2026-12-29T08:55:08Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/tag/zmk-studio-v1.1.2",
           "artifacts": [
             {
               "name": "silakka54-b-left-central-facedown-mcu-F-studio-unlocked.uf2",
@@ -476,8 +509,9 @@
               "variant": "all",
               "format": "uf2",
               "size": 490496,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-studio-v1.1.1/silakka54-b-left-central-facedown-mcu-F-studio-unlocked.uf2",
-              "sha256": "9750f929b5abb6899bce7338e2b5166591eb5bb829c406c47d67882d22e75e5c"
+              "url": "./firmware/silakka54/zmk-studio/silakka54-b-left-central-facedown-mcu-F-studio-unlocked.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-studio-v1.1.2/silakka54-b-left-central-facedown-mcu-F-studio-unlocked.uf2",
+              "sha256": "11455a1a24af64502eed55d023f00dec739a09fe33aa8c8b44632038d4157380"
             },
             {
               "name": "silakka54-b-right-peripheral-facedown-mcu-B.uf2",
@@ -485,7 +519,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 343040,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-studio-v1.1.1/silakka54-b-right-peripheral-facedown-mcu-B.uf2",
+              "url": "./firmware/silakka54/zmk-studio/silakka54-b-right-peripheral-facedown-mcu-B.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-studio-v1.1.2/silakka54-b-right-peripheral-facedown-mcu-B.uf2",
               "sha256": "29d058edb880dadf47859bfd9747c4816493fe77cf6cc4e00c3342cbe4f7b83c"
             },
             {
@@ -494,7 +529,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-studio-v1.1.1/silakka54-b-settings-reset.uf2",
+              "url": "./firmware/silakka54/zmk-studio/silakka54-b-settings-reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/zmk-studio-v1.1.2/silakka54-b-settings-reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -505,10 +541,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.2",
-          "tagName": "DYA-v1.1.2",
-          "publishedAt": "2026-12-28T15:13:47Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/tag/DYA-v1.1.2",
+          "latest": "1.1.3",
+          "tagName": "DYA-v1.1.3",
+          "publishedAt": "2026-12-29T08:55:22Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/tag/DYA-v1.1.3",
           "artifacts": [
             {
               "name": "silakka54-b-left-central-facedown-mcu-F-dya.uf2",
@@ -516,8 +552,9 @@
               "variant": "all",
               "format": "uf2",
               "size": 742400,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.2/silakka54-b-left-central-facedown-mcu-F-dya.uf2",
-              "sha256": "84075be30896e2a273acecb1f6fb13667ec7d7f1465ccd2a701e4fa6cf6e07de"
+              "url": "./firmware/silakka54/dya/silakka54-b-left-central-facedown-mcu-F-dya.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.3/silakka54-b-left-central-facedown-mcu-F-dya.uf2",
+              "sha256": "ba6f9155c412db23b5381d9a303d16b578c1f67a06bb5389e72999ae2c57c89a"
             },
             {
               "name": "silakka54-b-right-peripheral-facedown-mcu-B-dya.uf2",
@@ -525,7 +562,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 430592,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.2/silakka54-b-right-peripheral-facedown-mcu-B-dya.uf2",
+              "url": "./firmware/silakka54/dya/silakka54-b-right-peripheral-facedown-mcu-B-dya.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.3/silakka54-b-right-peripheral-facedown-mcu-B-dya.uf2",
               "sha256": "bb96aec15ee4fd6323365c511d416edb75500dac340709042b28a84261d9f9bc"
             },
             {
@@ -534,7 +572,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 108032,
-              "url": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.2/silakka54-b-settings-reset.uf2",
+              "url": "./firmware/silakka54/dya/silakka54-b-settings-reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-silakka54/releases/download/DYA-v1.1.3/silakka54-b-settings-reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
@@ -569,10 +608,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）",
-          "latest": "1.1.3",
-          "tagName": "zmk-vial-v1.1.3",
-          "publishedAt": "2026-12-29T05:36:13Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/zmk-vial-v1.1.3",
+          "latest": "1.1.4",
+          "tagName": "zmk-vial-v1.1.4",
+          "publishedAt": "2026-12-29T08:54:58Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/zmk-vial-v1.1.4",
           "artifacts": [
             {
               "name": "lily58_left_niceview.uf2",
@@ -580,8 +619,9 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 866816,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.3/lily58_left_niceview.uf2",
-              "sha256": "acb464625a7c53b639262f815e25c2de2f605cf7e7e104e601d50dee4fcb6fc3"
+              "url": "./firmware/lily58/zmk-vial/lily58_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.4/lily58_left_niceview.uf2",
+              "sha256": "e7d6f15c82c3afbd30c0420a68f78bb16bf89dad42a102e6aa7975a137949e39"
             },
             {
               "name": "lily58_left_oled.uf2",
@@ -589,8 +629,9 @@
               "variant": "oled",
               "format": "uf2",
               "size": 811008,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.3/lily58_left_oled.uf2",
-              "sha256": "0d25df884019313e176702394978a5fc2a93669f6a0b65d756faf069326e6153"
+              "url": "./firmware/lily58/zmk-vial/lily58_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.4/lily58_left_oled.uf2",
+              "sha256": "c989e680d9a947d6e5f894d6fb023d333eae11088f377bbabfd838f1e841707c"
             },
             {
               "name": "lily58_right_niceview.uf2",
@@ -598,7 +639,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 648704,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.3/lily58_right_niceview.uf2",
+              "url": "./firmware/lily58/zmk-vial/lily58_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.4/lily58_right_niceview.uf2",
               "sha256": "ce37f561d708cae5d15c18b12322006cc3ac76e04b70161170bbb343016920be"
             },
             {
@@ -607,7 +649,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 662528,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.3/lily58_right_oled.uf2",
+              "url": "./firmware/lily58/zmk-vial/lily58_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.4/lily58_right_oled.uf2",
               "sha256": "e6401ad6dc4dd1baf0b72c8183d68233ab89a3f57a1a8fb66e2b9942066bf7b2"
             },
             {
@@ -616,7 +659,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 105472,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.3/settings_reset.uf2",
+              "url": "./firmware/lily58/zmk-vial/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-vial-v1.1.4/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             }
           ]
@@ -627,10 +671,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.1.3",
-          "tagName": "zmk-studio-v1.1.3",
-          "publishedAt": "2026-12-29T05:35:43Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/zmk-studio-v1.1.3",
+          "latest": "1.1.4",
+          "tagName": "zmk-studio-v1.1.4",
+          "publishedAt": "2026-12-29T08:54:26Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/zmk-studio-v1.1.4",
           "artifacts": [
             {
               "name": "lily58_left_niceview.uf2",
@@ -638,8 +682,9 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 755200,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.3/lily58_left_niceview.uf2",
-              "sha256": "1cb37d0cb504fb6ca94c6fb2cb259df6af883d7b489b594cd51bb1f9f2567a9a"
+              "url": "./firmware/lily58/zmk-studio/lily58_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.4/lily58_left_niceview.uf2",
+              "sha256": "49854083abcca1288dba0bc6cc0c74521cc04c4e5b9f302710c959942a49a1a6"
             },
             {
               "name": "lily58_left_oled.uf2",
@@ -647,8 +692,9 @@
               "variant": "oled",
               "format": "uf2",
               "size": 698368,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.3/lily58_left_oled.uf2",
-              "sha256": "4d54eca8a1d5f08fda4b54faf28411385777f901c62c8a3906095df6cc860009"
+              "url": "./firmware/lily58/zmk-studio/lily58_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.4/lily58_left_oled.uf2",
+              "sha256": "711aaef18f11582596f14679931757b8ace357344db17b5df7a8c5d8a5833ff7"
             },
             {
               "name": "lily58_right_niceview.uf2",
@@ -656,7 +702,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 541696,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.3/lily58_right_niceview.uf2",
+              "url": "./firmware/lily58/zmk-studio/lily58_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.4/lily58_right_niceview.uf2",
               "sha256": "76b67c37fc8c6681214f085bfc80e41c33e8a29550b99026d9b9947145600b05"
             },
             {
@@ -665,7 +712,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 552960,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.3/lily58_right_oled.uf2",
+              "url": "./firmware/lily58/zmk-studio/lily58_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.4/lily58_right_oled.uf2",
               "sha256": "67c2376904fabdeb4d0813dbbe993105255874db91b0ece5e00ca0f6c995bd4e"
             },
             {
@@ -674,7 +722,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.3/settings_reset.uf2",
+              "url": "./firmware/lily58/zmk-studio/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/zmk-studio-v1.1.4/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -685,10 +734,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持运行时宏/组合键/诊断/分体电量代理",
-          "latest": "1.1.5",
-          "tagName": "DYA-v1.1.5",
-          "publishedAt": "2026-12-29T05:35:58Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/DYA-v1.1.5",
+          "latest": "1.1.6",
+          "tagName": "DYA-v1.1.6",
+          "publishedAt": "2026-12-29T08:54:41Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/tag/DYA-v1.1.6",
           "artifacts": [
             {
               "name": "lily58_left_niceview.uf2",
@@ -696,17 +745,19 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 1073664,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.5/lily58_left_niceview.uf2",
-              "sha256": "d5d7d12dca42f9eb6a7db7e4c78caaab58d264e7f2c7123d5b0df700e4775d1a"
+              "url": "./firmware/lily58/dya/lily58_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.6/lily58_left_niceview.uf2",
+              "sha256": "f0e46335fc1c5aaf22516372c0805c823471ae332445e839695c2ea2d2c243e4"
             },
             {
               "name": "lily58_left_oled.uf2",
               "role": "left",
               "variant": "oled",
               "format": "uf2",
-              "size": 1021440,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.5/lily58_left_oled.uf2",
-              "sha256": "14a6f2eb44f8efcfc46c7e7b2bee34d9f271c84199725b8076a19dd01fbab654"
+              "size": 1021952,
+              "url": "./firmware/lily58/dya/lily58_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.6/lily58_left_oled.uf2",
+              "sha256": "9c8aafdc317f18ab065b610f632cfaaf66bda58ce93cf94a0d277ec91ac947fe"
             },
             {
               "name": "lily58_right_niceview.uf2",
@@ -714,7 +765,8 @@
               "variant": "niceview",
               "format": "uf2",
               "size": 694272,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.5/lily58_right_niceview.uf2",
+              "url": "./firmware/lily58/dya/lily58_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.6/lily58_right_niceview.uf2",
               "sha256": "b79d4c9d1c3fe50ea1d69eb67a5365d48ba60b2a909c64444c34f512f8b2b0f2"
             },
             {
@@ -723,7 +775,8 @@
               "variant": "oled",
               "format": "uf2",
               "size": 708608,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.5/lily58_right_oled.uf2",
+              "url": "./firmware/lily58/dya/lily58_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.6/lily58_right_oled.uf2",
               "sha256": "a2edfbb37914d859a63be5cf19e2404e348da58c5be933e263a2ff804029f8eb"
             },
             {
@@ -732,7 +785,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 108032,
-              "url": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.5/settings_reset.uf2",
+              "url": "./firmware/lily58/dya/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-lily58/releases/download/DYA-v1.1.6/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
@@ -791,10 +845,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance、Combos 与轨迹球（WebHID + BLE）",
-          "latest": "1.0.0",
-          "tagName": "vial-1.0.0",
-          "publishedAt": "2026-12-29T07:35:49Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/vial-1.0.0",
+          "latest": "1.0.1",
+          "tagName": "zmk-vial-v1.0.1",
+          "publishedAt": "2026-12-29T09:00:35Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/zmk-vial-v1.0.1",
           "artifacts": [
             {
               "name": "keyball39_db_left_niceview.uf2",
@@ -802,7 +856,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 648704,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_db_left_niceview.uf2",
+              "url": "./firmware/keyball39/zmk-vial/keyball39_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_db_left_niceview.uf2",
               "sha256": "9e30ca1983a1ea7f8cf1346cc61986dbd203858f7d965bf6d16466d5ed360348"
             },
             {
@@ -811,7 +866,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 605184,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_db_left_oled.uf2",
+              "url": "./firmware/keyball39/zmk-vial/keyball39_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_db_left_oled.uf2",
               "sha256": "d0e282396c5d85e542d17aa900b75d15df68c73946b87f2def286e8f71a74960"
             },
             {
@@ -819,9 +875,10 @@
               "role": "right",
               "variant": "db-nv",
               "format": "uf2",
-              "size": 861696,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_db_right_niceview.uf2",
-              "sha256": "e17d9ae8f2a35040dc72ecae19536f7f7a666e06797f72fe24b866bb8079da9d"
+              "size": 862208,
+              "url": "./firmware/keyball39/zmk-vial/keyball39_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_db_right_niceview.uf2",
+              "sha256": "661d97021227ddfc922ee7d5647f52054ad49553b4e612f6004f0b7742dcc741"
             },
             {
               "name": "keyball39_db_right_oled.uf2",
@@ -829,8 +886,9 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 815104,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_db_right_oled.uf2",
-              "sha256": "95ca37ed11765eaf22026d8bc88233694dad8c4aeff7f725aee50583d32f3193"
+              "url": "./firmware/keyball39/zmk-vial/keyball39_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_db_right_oled.uf2",
+              "sha256": "0249ab3236f8d70cdb9955334376426ae990339df8303f86196a9ca12b01f0c8"
             },
             {
               "name": "keyball39_lb_left_niceview.uf2",
@@ -838,8 +896,9 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 863744,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_lb_left_niceview.uf2",
-              "sha256": "adb98f07f3f3dbbeb66572070e9fccb9eef29216c8e0c6a7f607baba7690ce58"
+              "url": "./firmware/keyball39/zmk-vial/keyball39_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_lb_left_niceview.uf2",
+              "sha256": "6435659a2d054f3b367682487ece4cd57d99d941d4e888c0ddfd097eff290213"
             },
             {
               "name": "keyball39_lb_left_oled.uf2",
@@ -847,8 +906,9 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 816640,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_lb_left_oled.uf2",
-              "sha256": "671de05d981566ac2ad6dbda8e69aab512be42d89f5aa81bcbde6453ecfcacd7"
+              "url": "./firmware/keyball39/zmk-vial/keyball39_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_lb_left_oled.uf2",
+              "sha256": "620a512244b96b18571f658ee9ca6737f944598c33899877225d4efd5ae250c3"
             },
             {
               "name": "keyball39_lb_right_niceview.uf2",
@@ -856,7 +916,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 642048,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_lb_right_niceview.uf2",
+              "url": "./firmware/keyball39/zmk-vial/keyball39_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_lb_right_niceview.uf2",
               "sha256": "e981ad16d8b6a148a6752a62df5a9825e92b4734dd1782ef0e81bb5cd1b7d92a"
             },
             {
@@ -865,7 +926,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 590848,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_lb_right_oled.uf2",
+              "url": "./firmware/keyball39/zmk-vial/keyball39_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_lb_right_oled.uf2",
               "sha256": "93138316e569aaaf1da3fcfa1375cb07bf663cf75d5cdd00d3091e3ef7c3b2d7"
             },
             {
@@ -874,7 +936,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 642048,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_nb_left_niceview.uf2",
+              "url": "./firmware/keyball39/zmk-vial/keyball39_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_nb_left_niceview.uf2",
               "sha256": "c7a777ccf58af75e29293104a03cacaeed54974a7ad1963f17ce9b32ca94eaf5"
             },
             {
@@ -883,7 +946,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 591360,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_nb_left_oled.uf2",
+              "url": "./firmware/keyball39/zmk-vial/keyball39_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_nb_left_oled.uf2",
               "sha256": "2b6da25d775f9e841efbb48b8af3a429fc06f84e6e23d3bb1d1e9c0dec57cd4a"
             },
             {
@@ -891,9 +955,10 @@
               "role": "right",
               "variant": "nb-nv",
               "format": "uf2",
-              "size": 853504,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_nb_right_niceview.uf2",
-              "sha256": "85010fa9d2a92c17723695d1622a296afcd51199933824be43e3da344b57457d"
+              "size": 854016,
+              "url": "./firmware/keyball39/zmk-vial/keyball39_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_nb_right_niceview.uf2",
+              "sha256": "becac9f5a3f86a151892266fb0326011f06bcdffd6b5cca74d5966b4f5424737"
             },
             {
               "name": "keyball39_nb_right_oled.uf2",
@@ -901,8 +966,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 799232,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_nb_right_oled.uf2",
-              "sha256": "9b6919b073dbb682c82992825d2ebb6110fe6697abfeb515a200c0015bb02aa9"
+              "url": "./firmware/keyball39/zmk-vial/keyball39_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_nb_right_oled.uf2",
+              "sha256": "76639ef49bfa7ac726e267b4890fdabc95b8b6ff94331a3f50cd2efa1b9b1ab6"
             },
             {
               "name": "keyball39_rb_left_niceview.uf2",
@@ -910,7 +976,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 642048,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_rb_left_niceview.uf2",
+              "url": "./firmware/keyball39/zmk-vial/keyball39_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_rb_left_niceview.uf2",
               "sha256": "6d750f4c015dcadde95b042654cd769ba50b494ae1f0026e5921aa4eccb1e2c6"
             },
             {
@@ -919,7 +986,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 590848,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_rb_left_oled.uf2",
+              "url": "./firmware/keyball39/zmk-vial/keyball39_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_rb_left_oled.uf2",
               "sha256": "b66a604fab1d65c64ffce1033283d10dcd3c925e78356a4e09a35f9bae91822d"
             },
             {
@@ -928,8 +996,9 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 863744,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_rb_right_niceview.uf2",
-              "sha256": "e5fd477297d3e924bbb22e9dbe32071933e636b58f28ee8c763d040d8de882df"
+              "url": "./firmware/keyball39/zmk-vial/keyball39_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_rb_right_niceview.uf2",
+              "sha256": "f15d4468d7e2f73bb915b40514353c78860c87e8e50795b87ef2140710cb5dab"
             },
             {
               "name": "keyball39_rb_right_oled.uf2",
@@ -937,8 +1006,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 816640,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball39_rb_right_oled.uf2",
-              "sha256": "0e4395fc47e212a71537e3e8c2f31298b0c0c48f5013fc9e5068dcf93a467063"
+              "url": "./firmware/keyball39/zmk-vial/keyball39_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball39_rb_right_oled.uf2",
+              "sha256": "46f3bc1ca2b2c4251b65a96fae9fde5ebe26454f1c6734f93b35b98868ebed60"
             },
             {
               "name": "settings_reset.uf2",
@@ -946,7 +1016,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 105472,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/settings_reset.uf2",
+              "url": "./firmware/keyball39/zmk-vial/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             }
           ]
@@ -957,10 +1028,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.0.0",
-          "tagName": "studio-1.0.0",
-          "publishedAt": "2026-12-29T07:35:46Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/studio-1.0.0",
+          "latest": "1.0.1",
+          "tagName": "zmk-studio-v1.0.1",
+          "publishedAt": "2026-12-29T08:56:46Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/zmk-studio-v1.0.1",
           "artifacts": [
             {
               "name": "keyball39_db_left_niceview.uf2",
@@ -968,7 +1039,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 543232,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_db_left_niceview.uf2",
+              "url": "./firmware/keyball39/zmk-studio/keyball39_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_db_left_niceview.uf2",
               "sha256": "253d5f0133dd06207903c3ef76d85e724f3550a4991b6e799cb97b042818a455"
             },
             {
@@ -977,7 +1049,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 498688,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_db_left_oled.uf2",
+              "url": "./firmware/keyball39/zmk-studio/keyball39_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_db_left_oled.uf2",
               "sha256": "645546100deb851e8f65539f5cbda24ea81dee8b76b6e2c8f14f342ba8f8d564"
             },
             {
@@ -986,8 +1059,9 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 756224,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_db_right_niceview.uf2",
-              "sha256": "f6674503e61bc11fa619a26a6f79467dd6794a9a14e6a0de2135ba4d47e4dda9"
+              "url": "./firmware/keyball39/zmk-studio/keyball39_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_db_right_niceview.uf2",
+              "sha256": "0c6d303c650ec717c64eddc304e139a2a0ba93ee8f9175d9537e8e1bb8b33d68"
             },
             {
               "name": "keyball39_db_right_oled.uf2",
@@ -995,8 +1069,9 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 708096,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_db_right_oled.uf2",
-              "sha256": "56d03d8064e025b914daf5285bb93de3e522f026b736d9111660f7ec04ac035a"
+              "url": "./firmware/keyball39/zmk-studio/keyball39_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_db_right_oled.uf2",
+              "sha256": "cc72b67e46d56108b3ace9c6a658d33fbc112abd053e7f316de97b05c3d04ade"
             },
             {
               "name": "keyball39_lb_left_niceview.uf2",
@@ -1004,8 +1079,9 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 754688,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_lb_left_niceview.uf2",
-              "sha256": "44856e388b3717c32ceb6761170d471cdfd2b7544333a6df78c88dee9c002fc7"
+              "url": "./firmware/keyball39/zmk-studio/keyball39_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_lb_left_niceview.uf2",
+              "sha256": "ca84ca9082ee2fcff485d7deaf447a9ec6f404ac2b7abb30244db51934311379"
             },
             {
               "name": "keyball39_lb_left_oled.uf2",
@@ -1013,8 +1089,9 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 706560,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_lb_left_oled.uf2",
-              "sha256": "2ca191111f40cbf9aabb03d628827a410950c62378dd811dc51c8c4d270defb2"
+              "url": "./firmware/keyball39/zmk-studio/keyball39_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_lb_left_oled.uf2",
+              "sha256": "804605fbe6b7f16ecfc940be8db94c82c39f6626786b7a0c0cbd584edd9bd13d"
             },
             {
               "name": "keyball39_lb_right_niceview.uf2",
@@ -1022,7 +1099,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 536064,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_lb_right_niceview.uf2",
+              "url": "./firmware/keyball39/zmk-studio/keyball39_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_lb_right_niceview.uf2",
               "sha256": "8cbeb669adf25518d17e522c558e46f06c80427458c32a16df1015afd3777ce5"
             },
             {
@@ -1031,7 +1109,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 483840,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_lb_right_oled.uf2",
+              "url": "./firmware/keyball39/zmk-studio/keyball39_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_lb_right_oled.uf2",
               "sha256": "ed8335ade4b314ddd00ead261ba6568e6ba5a1c8fb041b7c23b89a2f2e77c081"
             },
             {
@@ -1040,7 +1119,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 536064,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_nb_left_niceview.uf2",
+              "url": "./firmware/keyball39/zmk-studio/keyball39_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_nb_left_niceview.uf2",
               "sha256": "aacb6bcf197115b73a18c4f52da7a7eb58b60b5d54f60afcd75243c298f58fce"
             },
             {
@@ -1049,7 +1129,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 483840,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_nb_left_oled.uf2",
+              "url": "./firmware/keyball39/zmk-studio/keyball39_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_nb_left_oled.uf2",
               "sha256": "fa5b002b8c02e656025f83126413370774919e5b2fd55c340e080298eb530b22"
             },
             {
@@ -1058,8 +1139,9 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 748032,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_nb_right_niceview.uf2",
-              "sha256": "3ab8bbf24c3b947a0fc7db127ce4f3e7e79c02c3128ccd733607333016e17459"
+              "url": "./firmware/keyball39/zmk-studio/keyball39_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_nb_right_niceview.uf2",
+              "sha256": "8b0c596f21ec8dd86c68b03fa903a24bf5b0b1a2a27cc61d3fe61c5aec33077b"
             },
             {
               "name": "keyball39_nb_right_oled.uf2",
@@ -1067,8 +1149,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 692224,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_nb_right_oled.uf2",
-              "sha256": "da7f98198a9eb5bbd1961b0971f234253c4ce20c46869d78677670edbaaf3529"
+              "url": "./firmware/keyball39/zmk-studio/keyball39_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_nb_right_oled.uf2",
+              "sha256": "ea9b4c11c5edaf6ae9c4538c09c1f11b0c304110bf24e114a1b646a29d4fe852"
             },
             {
               "name": "keyball39_rb_left_niceview.uf2",
@@ -1076,7 +1159,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 536064,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_rb_left_niceview.uf2",
+              "url": "./firmware/keyball39/zmk-studio/keyball39_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_rb_left_niceview.uf2",
               "sha256": "76bbac95b11140bd2cd19d5eeec799fb28c6e65337461b61e45d6a10696c7f55"
             },
             {
@@ -1085,7 +1169,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 483840,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_rb_left_oled.uf2",
+              "url": "./firmware/keyball39/zmk-studio/keyball39_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_rb_left_oled.uf2",
               "sha256": "631fc8434c2bf177b737170d4003024a58d3c3f96c24da95d14843ce6e991be4"
             },
             {
@@ -1094,8 +1179,9 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 754688,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_rb_right_niceview.uf2",
-              "sha256": "0f99c1d95e92b8e486fb6d09fbb0d1b1e8dd63446d2cb78131f092cd6bb321e1"
+              "url": "./firmware/keyball39/zmk-studio/keyball39_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_rb_right_niceview.uf2",
+              "sha256": "469e3fcf85726b25fd6fb03f36dd86e4cfc2e07192d38a69f3584c9abdd4f52b"
             },
             {
               "name": "keyball39_rb_right_oled.uf2",
@@ -1103,8 +1189,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 706560,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball39_rb_right_oled.uf2",
-              "sha256": "ce6767354950fdd8c67255f816a073ad5be786261f0bae718cc9b66494bb9eb4"
+              "url": "./firmware/keyball39/zmk-studio/keyball39_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball39_rb_right_oled.uf2",
+              "sha256": "cb1d7c608be3f802eac09ff365fef1c5246da4d350dfa238ad8f7c1fc7c77e83"
             },
             {
               "name": "settings_reset.uf2",
@@ -1112,7 +1199,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/settings_reset.uf2",
+              "url": "./firmware/keyball39/zmk-studio/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -1123,10 +1211,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/宏/组合键/诊断",
-          "latest": "1.0.1",
-          "tagName": "dya-1.0.1",
-          "publishedAt": "2026-12-29T08:08:19Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/dya-1.0.1",
+          "latest": "1.0.2",
+          "tagName": "DYA-v1.0.2",
+          "publishedAt": "2026-12-29T08:59:08Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/DYA-v1.0.2",
           "artifacts": [
             {
               "name": "keyball39_db_left_niceview.uf2",
@@ -1134,7 +1222,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 750080,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_db_left_niceview.uf2",
+              "url": "./firmware/keyball39/dya/keyball39_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_db_left_niceview.uf2",
               "sha256": "d04a7d841b81d825175931ecb0a7d39710bae5a1259ae41086dbd0c85762c2f7"
             },
             {
@@ -1143,7 +1232,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 706560,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_db_left_oled.uf2",
+              "url": "./firmware/keyball39/dya/keyball39_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_db_left_oled.uf2",
               "sha256": "8969b682796e98c0b134a15e55021b825100733ff050f8f77fc122c866a5310d"
             },
             {
@@ -1151,9 +1241,10 @@
               "role": "right",
               "variant": "db-nv",
               "format": "uf2",
-              "size": 1178624,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_db_right_niceview.uf2",
-              "sha256": "844a34ee01fcdc266e467bc017fab4885b6ac9a8efcfbd04be46c1f5b2ed2db1"
+              "size": 1179136,
+              "url": "./firmware/keyball39/dya/keyball39_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_db_right_niceview.uf2",
+              "sha256": "fef761b0710f97cba56dc8feced1b83ca382f5198c24629c868de9e975135279"
             },
             {
               "name": "keyball39_db_right_oled.uf2",
@@ -1161,17 +1252,19 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 1136128,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_db_right_oled.uf2",
-              "sha256": "458d6826d34136f0e4427aca3a14af8e69f38269f47ecdbf7775e13fe87ad786"
+              "url": "./firmware/keyball39/dya/keyball39_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_db_right_oled.uf2",
+              "sha256": "5d2b164ac20ed4e8793718e9d40074d54071c9024dac77a7bc14dab7b1c86065"
             },
             {
               "name": "keyball39_lb_left_niceview.uf2",
               "role": "left",
               "variant": "lb-nv",
               "format": "uf2",
-              "size": 1177088,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_lb_left_niceview.uf2",
-              "sha256": "3124782479d10db6cf81c06fea6e10602f376be93f9ecc1f99f40424fd570acb"
+              "size": 1177600,
+              "url": "./firmware/keyball39/dya/keyball39_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_lb_left_niceview.uf2",
+              "sha256": "1adb385370dc3a8d1a1a99e09c4c9e7adeb83c657483708663a9727f3883b22a"
             },
             {
               "name": "keyball39_lb_left_oled.uf2",
@@ -1179,8 +1272,9 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 1134592,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_lb_left_oled.uf2",
-              "sha256": "b0283f6a4efde4b678443c48c33a962419dac63edba4ba9c9effd2188b2b4280"
+              "url": "./firmware/keyball39/dya/keyball39_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_lb_left_oled.uf2",
+              "sha256": "f8286aed29ad7b41715fcfe4ce5c5e7fe53cac1338dbd368b88ac6c756ed61e5"
             },
             {
               "name": "keyball39_lb_right_niceview.uf2",
@@ -1188,7 +1282,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 716800,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_lb_right_niceview.uf2",
+              "url": "./firmware/keyball39/dya/keyball39_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_lb_right_niceview.uf2",
               "sha256": "5316da0b23b1a31f8e39e23b86bee184892f546095489ed99ed6ca497241c71a"
             },
             {
@@ -1197,7 +1292,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 666112,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_lb_right_oled.uf2",
+              "url": "./firmware/keyball39/dya/keyball39_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_lb_right_oled.uf2",
               "sha256": "886664f48fd3e3b6f794314cd771b221b8a2870851e1cc2bd182425c5d0563e1"
             },
             {
@@ -1206,7 +1302,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 717312,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_nb_left_niceview.uf2",
+              "url": "./firmware/keyball39/dya/keyball39_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_nb_left_niceview.uf2",
               "sha256": "eb8f668da3b51d2b272464121245fc2315441fc1b8e70085f1a2bf6144e060fa"
             },
             {
@@ -1215,7 +1312,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 666112,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_nb_left_oled.uf2",
+              "url": "./firmware/keyball39/dya/keyball39_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_nb_left_oled.uf2",
               "sha256": "54963c2ef624c82855fd45d662bc885bc78b05144af2dfd8e9d03349070bafe4"
             },
             {
@@ -1224,8 +1322,9 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 1102336,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_nb_right_niceview.uf2",
-              "sha256": "1523208104f5ccf704bf2b68f7b33ed2350b96410efa4f1b7e3f4da540bbf1d8"
+              "url": "./firmware/keyball39/dya/keyball39_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_nb_right_niceview.uf2",
+              "sha256": "e112418744cc88864ebd686c2e46358a34a133ddab6d4d9e67e6c03c1bed8be2"
             },
             {
               "name": "keyball39_nb_right_oled.uf2",
@@ -1233,8 +1332,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 1051648,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_nb_right_oled.uf2",
-              "sha256": "8f05424102df8677f3ee2a67a01cbea947fee2fcf9917341364713db83f5da13"
+              "url": "./firmware/keyball39/dya/keyball39_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_nb_right_oled.uf2",
+              "sha256": "3b5ef1e1d07532ef70390a1699e2d2a0bb6add8a1bddd668bb3eb009231ee0b5"
             },
             {
               "name": "keyball39_rb_left_niceview.uf2",
@@ -1242,7 +1342,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 716800,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_rb_left_niceview.uf2",
+              "url": "./firmware/keyball39/dya/keyball39_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_rb_left_niceview.uf2",
               "sha256": "b1e4011453c47a5190d0cd53db08a9be4c3f01fc50e207dd83831e165dcf1ad0"
             },
             {
@@ -1251,7 +1352,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 666112,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_rb_left_oled.uf2",
+              "url": "./firmware/keyball39/dya/keyball39_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_rb_left_oled.uf2",
               "sha256": "4a47505b32c6076f6b6eeacc5d9e2bfbf896284bb9de41be1b773610bc2c973a"
             },
             {
@@ -1259,9 +1361,10 @@
               "role": "right",
               "variant": "rb-nv",
               "format": "uf2",
-              "size": 1177088,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_rb_right_niceview.uf2",
-              "sha256": "54467d979810bae697ad306a056aacfb02093f344a3fd994d53ce38110a25059"
+              "size": 1177600,
+              "url": "./firmware/keyball39/dya/keyball39_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_rb_right_niceview.uf2",
+              "sha256": "fc375dde6914a7c310aff3696e7b8f8470988dadbde1395383ffb32951594753"
             },
             {
               "name": "keyball39_rb_right_oled.uf2",
@@ -1269,8 +1372,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 1134592,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball39_rb_right_oled.uf2",
-              "sha256": "b4d386c09e17d075958124468840f767052f7c62755ca8ba022518075b2ccaa9"
+              "url": "./firmware/keyball39/dya/keyball39_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball39_rb_right_oled.uf2",
+              "sha256": "872c7fd024f986655177f8fd07a5ab7244be5062131d57b0b9108f96d18e990f"
             },
             {
               "name": "settings_reset.uf2",
@@ -1278,7 +1382,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 108032,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/settings_reset.uf2",
+              "url": "./firmware/keyball39/dya/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
@@ -1337,10 +1442,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance、Combos 与轨迹球（WebHID + BLE）",
-          "latest": "1.0.0",
-          "tagName": "vial-1.0.0",
-          "publishedAt": "2026-12-29T07:35:49Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/vial-1.0.0",
+          "latest": "1.0.1",
+          "tagName": "zmk-vial-v1.0.1",
+          "publishedAt": "2026-12-29T09:00:35Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/zmk-vial-v1.0.1",
           "artifacts": [
             {
               "name": "keyball44_db_left_niceview.uf2",
@@ -1348,7 +1453,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 648704,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_db_left_niceview.uf2",
+              "url": "./firmware/keyball44/zmk-vial/keyball44_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_db_left_niceview.uf2",
               "sha256": "2460b039b87b6830f03d877d76de7a2f3484d899f92d4cd315d16997ae7dff36"
             },
             {
@@ -1357,7 +1463,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 605184,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_db_left_oled.uf2",
+              "url": "./firmware/keyball44/zmk-vial/keyball44_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_db_left_oled.uf2",
               "sha256": "2a8b7340c7a2ddfb69b6e2a439628a38e86fe3b80adf562018eb40761b12a067"
             },
             {
@@ -1366,8 +1473,9 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 864768,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_db_right_niceview.uf2",
-              "sha256": "7e3a88973ef784d6109003e42dab3cf198fb9498c5c86eb8c1e946da8ec5952d"
+              "url": "./firmware/keyball44/zmk-vial/keyball44_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_db_right_niceview.uf2",
+              "sha256": "ab3984b2abef17d761f2b8742f96768e02ec20e86be6b0c22aff82408f45750f"
             },
             {
               "name": "keyball44_db_right_oled.uf2",
@@ -1375,8 +1483,9 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 817664,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_db_right_oled.uf2",
-              "sha256": "92769c1407ac0526d80d0dc609a8c42ddd1e367de492c48aa812bfd829b8bcb7"
+              "url": "./firmware/keyball44/zmk-vial/keyball44_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_db_right_oled.uf2",
+              "sha256": "5d6bf53368d042bde1884b974394555f1a77a99af27fb45fc4df80a0efe14391"
             },
             {
               "name": "keyball44_lb_left_niceview.uf2",
@@ -1384,8 +1493,9 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 865792,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_lb_left_niceview.uf2",
-              "sha256": "76b3834b813aaf8e59568221e10ba8f2437dde3b13fb02d74d8b1cf9c9ebc6c8"
+              "url": "./firmware/keyball44/zmk-vial/keyball44_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_lb_left_niceview.uf2",
+              "sha256": "2b6f985940f7654d27ea1d9515bba5733911c6c4cca380fa3a3f6e2d7aff846b"
             },
             {
               "name": "keyball44_lb_left_oled.uf2",
@@ -1393,8 +1503,9 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 818688,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_lb_left_oled.uf2",
-              "sha256": "14db0f5a4939cfc46bfcee6c72a5d0dbb93f5fb09e3090f7fe4656f3e5fe3bcb"
+              "url": "./firmware/keyball44/zmk-vial/keyball44_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_lb_left_oled.uf2",
+              "sha256": "1249325fa6bcc0f1dd1ebf3872ac8c221953002afbd6ab70f419450df9b736b1"
             },
             {
               "name": "keyball44_lb_right_niceview.uf2",
@@ -1402,7 +1513,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 642560,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_lb_right_niceview.uf2",
+              "url": "./firmware/keyball44/zmk-vial/keyball44_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_lb_right_niceview.uf2",
               "sha256": "482b583e09f9229ea0346c4c52e3a3fc40cdb7415dab126d2857c3e7ae402552"
             },
             {
@@ -1411,7 +1523,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 591360,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_lb_right_oled.uf2",
+              "url": "./firmware/keyball44/zmk-vial/keyball44_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_lb_right_oled.uf2",
               "sha256": "94ce0ff30163bc7516bb6aeb440b15b905b698b5582191551f5ef2f0e3660326"
             },
             {
@@ -1420,7 +1533,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 642560,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_nb_left_niceview.uf2",
+              "url": "./firmware/keyball44/zmk-vial/keyball44_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_nb_left_niceview.uf2",
               "sha256": "2b8887e6273279dcbdbf1eef42bd239d70adfc8d99923274dc5a1c45162a223d"
             },
             {
@@ -1429,7 +1543,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 591360,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_nb_left_oled.uf2",
+              "url": "./firmware/keyball44/zmk-vial/keyball44_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_nb_left_oled.uf2",
               "sha256": "15b63b77a26be4023333effabf3476a5e31e73922518d15f9f1526e50729bff3"
             },
             {
@@ -1438,8 +1553,9 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 855552,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_nb_right_niceview.uf2",
-              "sha256": "57c79de1a24fa0ca319901b00b0a7b7869e87a5a33a9701d718bdeffc593fea6"
+              "url": "./firmware/keyball44/zmk-vial/keyball44_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_nb_right_niceview.uf2",
+              "sha256": "34b300d1b1180d9d73185ba6af00f67ceae74b8f6bac5f5855a38c07f60ec2f3"
             },
             {
               "name": "keyball44_nb_right_oled.uf2",
@@ -1447,8 +1563,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 800768,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_nb_right_oled.uf2",
-              "sha256": "3c37e7e7a21bf7c1ca4456905005bc1c7b71cb8fc3da653477f0f2f04eaecb03"
+              "url": "./firmware/keyball44/zmk-vial/keyball44_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_nb_right_oled.uf2",
+              "sha256": "d53e4be1047ea21c492978d45403d5ce5046bedb32605f1a6cccb737fbca150a"
             },
             {
               "name": "keyball44_rb_left_niceview.uf2",
@@ -1456,7 +1573,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 642560,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_rb_left_niceview.uf2",
+              "url": "./firmware/keyball44/zmk-vial/keyball44_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_rb_left_niceview.uf2",
               "sha256": "67cc70540fe17f037dd00f649311ca6930edf363a837e8c07c4a8ff394e68a5b"
             },
             {
@@ -1465,7 +1583,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 591360,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_rb_left_oled.uf2",
+              "url": "./firmware/keyball44/zmk-vial/keyball44_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_rb_left_oled.uf2",
               "sha256": "d98f6ad84d62ef92c962bfca4944e25051ec83d329d6d3a82edab93b9e8e58f4"
             },
             {
@@ -1474,8 +1593,9 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 865792,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_rb_right_niceview.uf2",
-              "sha256": "78bf9da383146ecbf9e161647baecc0328ff1e6e22d6e1bcc080ac40b34d8b61"
+              "url": "./firmware/keyball44/zmk-vial/keyball44_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_rb_right_niceview.uf2",
+              "sha256": "4aea3746a39ee46c95ade1e9d56f060e930666aac730831cf9078371a7a04487"
             },
             {
               "name": "keyball44_rb_right_oled.uf2",
@@ -1483,8 +1603,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 818688,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball44_rb_right_oled.uf2",
-              "sha256": "380a5cd854622db5f96abb25500d9e403f6e9e614ab904560be626ea501f0b99"
+              "url": "./firmware/keyball44/zmk-vial/keyball44_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball44_rb_right_oled.uf2",
+              "sha256": "b29b47cb2fbb8e8ce588955ae3817553e181c2ca131bdcaeb46760793d6a9178"
             },
             {
               "name": "settings_reset.uf2",
@@ -1492,7 +1613,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 105472,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/settings_reset.uf2",
+              "url": "./firmware/keyball44/zmk-vial/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             }
           ]
@@ -1503,10 +1625,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.0.0",
-          "tagName": "studio-1.0.0",
-          "publishedAt": "2026-12-29T07:35:46Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/studio-1.0.0",
+          "latest": "1.0.1",
+          "tagName": "zmk-studio-v1.0.1",
+          "publishedAt": "2026-12-29T08:56:46Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/zmk-studio-v1.0.1",
           "artifacts": [
             {
               "name": "keyball44_db_left_niceview.uf2",
@@ -1514,7 +1636,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 543232,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_db_left_niceview.uf2",
+              "url": "./firmware/keyball44/zmk-studio/keyball44_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_db_left_niceview.uf2",
               "sha256": "d1a19c87973bf1364af3cfd653850fb1acbcac5ef4e0dae796e06d9f5ebbc3f0"
             },
             {
@@ -1523,7 +1646,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 499200,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_db_left_oled.uf2",
+              "url": "./firmware/keyball44/zmk-studio/keyball44_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_db_left_oled.uf2",
               "sha256": "6def46eab01d3417d2a3ce67401b3ff07c459098aeaac6277e7ca2e8a636589b"
             },
             {
@@ -1532,8 +1656,9 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 757760,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_db_right_niceview.uf2",
-              "sha256": "ef72527e6a16a0f4f3081562fa830bdb59e93a9c9229e1c95df6d806ac790950"
+              "url": "./firmware/keyball44/zmk-studio/keyball44_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_db_right_niceview.uf2",
+              "sha256": "d1963c8296e98ae75ab601bec6c2570bd5683066fcb878fe0799a7c5f3c94d1f"
             },
             {
               "name": "keyball44_db_right_oled.uf2",
@@ -1541,17 +1666,19 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 709632,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_db_right_oled.uf2",
-              "sha256": "f140a6ad4399aaf611bced6c6d61a6756afe0814a37a71b72bfd13b637cea389"
+              "url": "./firmware/keyball44/zmk-studio/keyball44_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_db_right_oled.uf2",
+              "sha256": "a794cbbca154d6c05296740c297c4a4c90fe339e7ac6847435dc143c1f268c71"
             },
             {
               "name": "keyball44_lb_left_niceview.uf2",
               "role": "left",
               "variant": "lb-nv",
               "format": "uf2",
-              "size": 755712,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_lb_left_niceview.uf2",
-              "sha256": "a10498ad00b69a940b9839e3802fe025ed470483d0fbebbb427c8db078946e27"
+              "size": 756224,
+              "url": "./firmware/keyball44/zmk-studio/keyball44_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_lb_left_niceview.uf2",
+              "sha256": "0c3d92ee79b819c15350e6d55c8961d143a9d29396c452ac797701f76550f6fe"
             },
             {
               "name": "keyball44_lb_left_oled.uf2",
@@ -1559,8 +1686,9 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 708096,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_lb_left_oled.uf2",
-              "sha256": "389a6b2f3aa50eb665e1e5a71c4160d663046ac64b2ed2074007969f3217b293"
+              "url": "./firmware/keyball44/zmk-studio/keyball44_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_lb_left_oled.uf2",
+              "sha256": "9d19030c01cdfb54e71cdad645cbf65cd2fa50cf882a6b0961697209cf474e03"
             },
             {
               "name": "keyball44_lb_right_niceview.uf2",
@@ -1568,7 +1696,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 536064,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_lb_right_niceview.uf2",
+              "url": "./firmware/keyball44/zmk-studio/keyball44_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_lb_right_niceview.uf2",
               "sha256": "b594713e863b3881204030073f30adb3b41beafa28bfaad5f0df2c1bf27bcabf"
             },
             {
@@ -1577,7 +1706,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 483840,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_lb_right_oled.uf2",
+              "url": "./firmware/keyball44/zmk-studio/keyball44_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_lb_right_oled.uf2",
               "sha256": "640d7f4c89d6fe6c50b7a6cc28eac06748f706c2c2d709df799cedff0eb413f0"
             },
             {
@@ -1586,7 +1716,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 536064,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_nb_left_niceview.uf2",
+              "url": "./firmware/keyball44/zmk-studio/keyball44_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_nb_left_niceview.uf2",
               "sha256": "55368fb6c33f1f164b1dfa1fdb282784f47e8532fb908b36d928004ca44b3961"
             },
             {
@@ -1595,7 +1726,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 483840,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_nb_left_oled.uf2",
+              "url": "./firmware/keyball44/zmk-studio/keyball44_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_nb_left_oled.uf2",
               "sha256": "7edea422c7fd5e2aa5da79512aeb3e3de66a6c4786d181d4da5ef92b3af4b807"
             },
             {
@@ -1604,8 +1736,9 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 749056,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_nb_right_niceview.uf2",
-              "sha256": "3e9e083b53f747a97ca781cbd40763802bd5dcf0603f57d591cc375db63423bf"
+              "url": "./firmware/keyball44/zmk-studio/keyball44_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_nb_right_niceview.uf2",
+              "sha256": "17bc1795ae329b4ed2398a935e2d31a73b855f3616d6972150017bca46b290fc"
             },
             {
               "name": "keyball44_nb_right_oled.uf2",
@@ -1613,8 +1746,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 693248,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_nb_right_oled.uf2",
-              "sha256": "c6e9c4c734f265c879a8bcf5438387ebb6cfa13d0eead59a4e092dcb863760f9"
+              "url": "./firmware/keyball44/zmk-studio/keyball44_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_nb_right_oled.uf2",
+              "sha256": "0be03725dedafb4dc354afd729ca7324e855cf3d02ec4bb80ab014cd8b771cd6"
             },
             {
               "name": "keyball44_rb_left_niceview.uf2",
@@ -1622,7 +1756,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 536064,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_rb_left_niceview.uf2",
+              "url": "./firmware/keyball44/zmk-studio/keyball44_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_rb_left_niceview.uf2",
               "sha256": "5af3c90bfb79b6e7b158679d6a134cf45fde02a5a395a9e659c05186fa0dee43"
             },
             {
@@ -1631,7 +1766,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 483840,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_rb_left_oled.uf2",
+              "url": "./firmware/keyball44/zmk-studio/keyball44_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_rb_left_oled.uf2",
               "sha256": "3ee9beb41deea10216973316dc3cb6da93378003eae44a60f7253d92f40c884a"
             },
             {
@@ -1639,9 +1775,10 @@
               "role": "right",
               "variant": "rb-nv",
               "format": "uf2",
-              "size": 755712,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_rb_right_niceview.uf2",
-              "sha256": "e2ed00904957c7e2b320e78a29279ff3968598b3b1aa07fca2b589878e2c4615"
+              "size": 756224,
+              "url": "./firmware/keyball44/zmk-studio/keyball44_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_rb_right_niceview.uf2",
+              "sha256": "9ad3f2c854ba792b39456750ffc477b7800ac720465f019027f7bb71768f12bb"
             },
             {
               "name": "keyball44_rb_right_oled.uf2",
@@ -1649,8 +1786,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 708096,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball44_rb_right_oled.uf2",
-              "sha256": "5c608dc832a29058968c9ebba6da70081f839388ab66b8146d6d7d70647bf39c"
+              "url": "./firmware/keyball44/zmk-studio/keyball44_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball44_rb_right_oled.uf2",
+              "sha256": "42bf0c2d1f6469860cbe6e0e72ab4255770bd8781f523b7df0f0ef9471c0749c"
             },
             {
               "name": "settings_reset.uf2",
@@ -1658,7 +1796,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/settings_reset.uf2",
+              "url": "./firmware/keyball44/zmk-studio/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -1669,10 +1808,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/宏/组合键/诊断",
-          "latest": "1.0.1",
-          "tagName": "dya-1.0.1",
-          "publishedAt": "2026-12-29T08:08:19Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/dya-1.0.1",
+          "latest": "1.0.2",
+          "tagName": "DYA-v1.0.2",
+          "publishedAt": "2026-12-29T08:59:08Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/DYA-v1.0.2",
           "artifacts": [
             {
               "name": "keyball44_db_left_niceview.uf2",
@@ -1680,7 +1819,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 750080,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_db_left_niceview.uf2",
+              "url": "./firmware/keyball44/dya/keyball44_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_db_left_niceview.uf2",
               "sha256": "c23f015d6244532698ad3aae526d760d4df912931176140ebf8cd39d7ff4e89b"
             },
             {
@@ -1689,7 +1829,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 706560,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_db_left_oled.uf2",
+              "url": "./firmware/keyball44/dya/keyball44_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_db_left_oled.uf2",
               "sha256": "f81f9bb7c66e671de2239c24f8c8980866eac938526e3b1833058e876151a9df"
             },
             {
@@ -1698,8 +1839,9 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 1180160,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_db_right_niceview.uf2",
-              "sha256": "4521971939511da0cba9867a59ba215fbf588ce24fa3671170b00a0c964de6cc"
+              "url": "./firmware/keyball44/dya/keyball44_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_db_right_niceview.uf2",
+              "sha256": "897576a44115d0b82c41f112ebf8bee6d4d8357fb0152df36449a91c6ca87a69"
             },
             {
               "name": "keyball44_db_right_oled.uf2",
@@ -1707,17 +1849,19 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 1137152,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_db_right_oled.uf2",
-              "sha256": "5285c83f58b5bea1edd398f0e99d054bf2394a00cd49c51fbedf352a565fa684"
+              "url": "./firmware/keyball44/dya/keyball44_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_db_right_oled.uf2",
+              "sha256": "6912e0f739d847a118ca4ad5fe0c39e82c3024d4dcd43c4441360d8cbf447e6d"
             },
             {
               "name": "keyball44_lb_left_niceview.uf2",
               "role": "left",
               "variant": "lb-nv",
               "format": "uf2",
-              "size": 1178112,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_lb_left_niceview.uf2",
-              "sha256": "822fcae0a271b799cf03cc22d04d14052684497b928ed20a9a2193f7a725f56b"
+              "size": 1178624,
+              "url": "./firmware/keyball44/dya/keyball44_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_lb_left_niceview.uf2",
+              "sha256": "fa0941f84934cff7bdab06db32511f47d826239574fad32cbd884a57d0180bf0"
             },
             {
               "name": "keyball44_lb_left_oled.uf2",
@@ -1725,8 +1869,9 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 1135616,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_lb_left_oled.uf2",
-              "sha256": "58d5669e35e47ab92e2e6bd804761abc9d5c873070e0032142ff6ab57953a6ca"
+              "url": "./firmware/keyball44/dya/keyball44_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_lb_left_oled.uf2",
+              "sha256": "f783141f27c2dbee063a50b370f55bcb932d0b54002f09eaec7b8fa08c94e479"
             },
             {
               "name": "keyball44_lb_right_niceview.uf2",
@@ -1734,7 +1879,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 717312,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_lb_right_niceview.uf2",
+              "url": "./firmware/keyball44/dya/keyball44_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_lb_right_niceview.uf2",
               "sha256": "aaa97128d3f658adf499f5bdf8d672606f63eb6c5325d4961f01220275b2a883"
             },
             {
@@ -1743,7 +1889,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 666112,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_lb_right_oled.uf2",
+              "url": "./firmware/keyball44/dya/keyball44_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_lb_right_oled.uf2",
               "sha256": "41f59f51f0ef4aba7dfa130acda5c83a516f52ab4463d0c008bded35a71e4002"
             },
             {
@@ -1752,7 +1899,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 717312,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_nb_left_niceview.uf2",
+              "url": "./firmware/keyball44/dya/keyball44_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_nb_left_niceview.uf2",
               "sha256": "a056f2f19a114442b02b799e3936760a69af1cd43a5b67a4ba5130af99055e77"
             },
             {
@@ -1761,7 +1909,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 666112,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_nb_left_oled.uf2",
+              "url": "./firmware/keyball44/dya/keyball44_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_nb_left_oled.uf2",
               "sha256": "9e3145dc1ae238c1a4146d80600942cae0bfab3cdec2611444c958aab076bf15"
             },
             {
@@ -1769,9 +1918,10 @@
               "role": "right",
               "variant": "nb-nv",
               "format": "uf2",
-              "size": 1102848,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_nb_right_niceview.uf2",
-              "sha256": "6ec445ab0d68eaf3b937defab4b674091f0084f60a86a869b4c4b5b64cac665c"
+              "size": 1103360,
+              "url": "./firmware/keyball44/dya/keyball44_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_nb_right_niceview.uf2",
+              "sha256": "fe2d6fa0a36e31d2c2a490c72b41fb7925220ceb3680cb68e4606e7396c7123a"
             },
             {
               "name": "keyball44_nb_right_oled.uf2",
@@ -1779,8 +1929,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 1052672,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_nb_right_oled.uf2",
-              "sha256": "2015716bb1ef8f8a3d7c9122080e47742ac1b193eb80330a51b17317b32554f3"
+              "url": "./firmware/keyball44/dya/keyball44_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_nb_right_oled.uf2",
+              "sha256": "0d5f624bd98cff43009272e6c6b90919ee95e8b9233660d7913530665bd14381"
             },
             {
               "name": "keyball44_rb_left_niceview.uf2",
@@ -1788,7 +1939,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 717312,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_rb_left_niceview.uf2",
+              "url": "./firmware/keyball44/dya/keyball44_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_rb_left_niceview.uf2",
               "sha256": "6f5ce6f8d1a42868fb4bb783f1d1e61557f9da0b1bb478a8abc90637e8a9647b"
             },
             {
@@ -1797,7 +1949,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 666112,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_rb_left_oled.uf2",
+              "url": "./firmware/keyball44/dya/keyball44_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_rb_left_oled.uf2",
               "sha256": "096b7d810c50ced87a5a1bd43cccb04c63dcdc129510e30c311b1fa6173abfc0"
             },
             {
@@ -1805,9 +1958,10 @@
               "role": "right",
               "variant": "rb-nv",
               "format": "uf2",
-              "size": 1178112,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_rb_right_niceview.uf2",
-              "sha256": "48818a158aafb9e17dccc1a0a9e1cf71b17a9c1572e405144820d09522ecc217"
+              "size": 1178624,
+              "url": "./firmware/keyball44/dya/keyball44_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_rb_right_niceview.uf2",
+              "sha256": "37f5c0b683ef9d9bcaafd2a2ec31a7250815d4681eb91eb5cf85ab62c95aa652"
             },
             {
               "name": "keyball44_rb_right_oled.uf2",
@@ -1815,8 +1969,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 1135616,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball44_rb_right_oled.uf2",
-              "sha256": "32be2dc5d0e014e8956ba202361ab93e9c3b63b58e23b89567220f17c91f6fc2"
+              "url": "./firmware/keyball44/dya/keyball44_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball44_rb_right_oled.uf2",
+              "sha256": "1555fce93fa3d738cb1e1f4bb2852027a536e266e03811b945a77dfe207d1560"
             },
             {
               "name": "settings_reset.uf2",
@@ -1824,7 +1979,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 108032,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/settings_reset.uf2",
+              "url": "./firmware/keyball44/dya/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
@@ -1883,10 +2039,10 @@
           "displayName": "ZMK-Vial",
           "editor": "vial",
           "description": "支持 Vial 实时改键、宏、Tap Dance、Combos 与轨迹球（WebHID + BLE）",
-          "latest": "1.0.0",
-          "tagName": "vial-1.0.0",
-          "publishedAt": "2026-12-29T07:35:49Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/vial-1.0.0",
+          "latest": "1.0.1",
+          "tagName": "zmk-vial-v1.0.1",
+          "publishedAt": "2026-12-29T09:00:35Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/zmk-vial-v1.0.1",
           "artifacts": [
             {
               "name": "keyball61_db_left_niceview.uf2",
@@ -1894,7 +2050,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 649216,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_db_left_niceview.uf2",
+              "url": "./firmware/keyball61/zmk-vial/keyball61_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_db_left_niceview.uf2",
               "sha256": "aa88f074e922a987ec5b0bc92fefeb87ff5552aae76541ad988300931a8729aa"
             },
             {
@@ -1903,7 +2060,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 605696,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_db_left_oled.uf2",
+              "url": "./firmware/keyball61/zmk-vial/keyball61_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_db_left_oled.uf2",
               "sha256": "0e36f1a85feb0339f71f3cbb853e12dcffa92e68f7d848bca67ce4f02629e75e"
             },
             {
@@ -1912,8 +2070,9 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 872960,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_db_right_niceview.uf2",
-              "sha256": "5020382a6e09e7de8403c15943715e4d6c8c4a5d4d3e0d44963ad4adb7cd0e97"
+              "url": "./firmware/keyball61/zmk-vial/keyball61_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_db_right_niceview.uf2",
+              "sha256": "5eb5786c07d1ec7dcf84b9ea82ac6fb2e12dcfc740f3f6ca8cd71a6ffd02cf01"
             },
             {
               "name": "keyball61_db_right_oled.uf2",
@@ -1921,8 +2080,9 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 825856,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_db_right_oled.uf2",
-              "sha256": "550057f14d6b1384cbe7af13174ebd9618d285f6d6ab965b9b97a8b4f3caa8aa"
+              "url": "./firmware/keyball61/zmk-vial/keyball61_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_db_right_oled.uf2",
+              "sha256": "309b52c2d935cd6a934bec5e723ae05eb09b05dfe114eb4242e2fe2db46ccbd1"
             },
             {
               "name": "keyball61_lb_left_niceview.uf2",
@@ -1930,8 +2090,9 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 874496,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_lb_left_niceview.uf2",
-              "sha256": "f37b253dad252805404773f72541a3edc4530c28ff2b4137517605769e63d884"
+              "url": "./firmware/keyball61/zmk-vial/keyball61_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_lb_left_niceview.uf2",
+              "sha256": "91d8546b085b99b57ca4c7e8d9ceb0764a324aaede556ee2dea9c8328d049b5a"
             },
             {
               "name": "keyball61_lb_left_oled.uf2",
@@ -1939,8 +2100,9 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 827392,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_lb_left_oled.uf2",
-              "sha256": "2356e1df8f5c42f573ead3dea8964e78b7a537238e3049d3cad11cfb67ff370c"
+              "url": "./firmware/keyball61/zmk-vial/keyball61_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_lb_left_oled.uf2",
+              "sha256": "450e0db4035b86d768b71e371ab233dc23998065c839beb384292d801124c208"
             },
             {
               "name": "keyball61_lb_right_niceview.uf2",
@@ -1948,7 +2110,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 643072,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_lb_right_niceview.uf2",
+              "url": "./firmware/keyball61/zmk-vial/keyball61_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_lb_right_niceview.uf2",
               "sha256": "8d174da629d72ec456fb660bf737517a6c026a4aaa1553932d61ce7a32d5aa3f"
             },
             {
@@ -1957,7 +2120,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 591872,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_lb_right_oled.uf2",
+              "url": "./firmware/keyball61/zmk-vial/keyball61_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_lb_right_oled.uf2",
               "sha256": "3b39ecd91254af3c130a5947fd0eaa54441cf4e232b6f9ef106262be6e760f5b"
             },
             {
@@ -1966,7 +2130,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 643072,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_nb_left_niceview.uf2",
+              "url": "./firmware/keyball61/zmk-vial/keyball61_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_nb_left_niceview.uf2",
               "sha256": "949000162aec509660cdf708446cac7b00a7d047cf739a31786b8f2e3f27d346"
             },
             {
@@ -1975,7 +2140,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 591872,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_nb_left_oled.uf2",
+              "url": "./firmware/keyball61/zmk-vial/keyball61_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_nb_left_oled.uf2",
               "sha256": "7aad6fff26ae8dfb90394f0eb71e58ca47bc27790ad9b632aed515d3140b1446"
             },
             {
@@ -1984,8 +2150,9 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 864768,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_nb_right_niceview.uf2",
-              "sha256": "3ee372d8864f99272ab1bf9b66acd309d465c6c30f747fc4d6b3a29ab70847b2"
+              "url": "./firmware/keyball61/zmk-vial/keyball61_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_nb_right_niceview.uf2",
+              "sha256": "496e6dabd983b39a070843112be84b0e3ae13213620393be84492395876b2d87"
             },
             {
               "name": "keyball61_nb_right_oled.uf2",
@@ -1993,8 +2160,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 809984,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_nb_right_oled.uf2",
-              "sha256": "0d9731edf8041bd1b219debc3c94b6a81225e853473b0751a1f9980afc1238e8"
+              "url": "./firmware/keyball61/zmk-vial/keyball61_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_nb_right_oled.uf2",
+              "sha256": "96c0db2fe3fc78449048529229b20b638ad05634a1d60e389ef869be25053cb2"
             },
             {
               "name": "keyball61_rb_left_niceview.uf2",
@@ -2002,7 +2170,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 643072,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_rb_left_niceview.uf2",
+              "url": "./firmware/keyball61/zmk-vial/keyball61_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_rb_left_niceview.uf2",
               "sha256": "06a283ad58850a554c98dbb2a0a541bd58a158ee2e82bf494a37fa42ba3d5d1d"
             },
             {
@@ -2011,7 +2180,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 591872,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_rb_left_oled.uf2",
+              "url": "./firmware/keyball61/zmk-vial/keyball61_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_rb_left_oled.uf2",
               "sha256": "58da79517a137c55b73f3f99e2a16315368e36dbc8a9c8488f2909052939a368"
             },
             {
@@ -2020,8 +2190,9 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 874496,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_rb_right_niceview.uf2",
-              "sha256": "2a9a5393c40f68b35d2e6155ead6c5a0fe66dd5b2f379e30e705704cc9a177f5"
+              "url": "./firmware/keyball61/zmk-vial/keyball61_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_rb_right_niceview.uf2",
+              "sha256": "4d561933862a0f663ac5fba69267d392fbfb1d5bfb691a81fade1650ca3e78f2"
             },
             {
               "name": "keyball61_rb_right_oled.uf2",
@@ -2029,8 +2200,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 827392,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/keyball61_rb_right_oled.uf2",
-              "sha256": "d9d86d075f79c0b29a080491cce9d948d14cdf6eb2a07af7e45f4b3e34afecc2"
+              "url": "./firmware/keyball61/zmk-vial/keyball61_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/keyball61_rb_right_oled.uf2",
+              "sha256": "807088ca65cf4ba7b1b20cfc4c1a51c80f12ec1f260e097346231a115a4d6e52"
             },
             {
               "name": "settings_reset.uf2",
@@ -2038,7 +2210,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 105472,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/vial-1.0.0/settings_reset.uf2",
+              "url": "./firmware/keyball61/zmk-vial/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-vial-v1.0.1/settings_reset.uf2",
               "sha256": "0dd6be82134d011c8ee58794940f87e03b4eaf8e859ab336ef123bca190eef3a"
             }
           ]
@@ -2049,10 +2222,10 @@
           "displayName": "ZMK Studio",
           "editor": "zmk-studio",
           "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）",
-          "latest": "1.0.0",
-          "tagName": "studio-1.0.0",
-          "publishedAt": "2026-12-29T07:35:46Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/studio-1.0.0",
+          "latest": "1.0.1",
+          "tagName": "zmk-studio-v1.0.1",
+          "publishedAt": "2026-12-29T08:56:46Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/zmk-studio-v1.0.1",
           "artifacts": [
             {
               "name": "keyball61_db_left_niceview.uf2",
@@ -2060,7 +2233,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 543744,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_db_left_niceview.uf2",
+              "url": "./firmware/keyball61/zmk-studio/keyball61_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_db_left_niceview.uf2",
               "sha256": "acd581771ff2d25bf1ad7b19335ea77a8873ef80fe25fc84ab719471c89c5718"
             },
             {
@@ -2069,7 +2243,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 499712,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_db_left_oled.uf2",
+              "url": "./firmware/keyball61/zmk-studio/keyball61_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_db_left_oled.uf2",
               "sha256": "116c694612628da2dda22d5dd3f6d8669857cb4c39bd2f8f3960e8733dd35122"
             },
             {
@@ -2078,8 +2253,9 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 761856,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_db_right_niceview.uf2",
-              "sha256": "6ebe696b856c07803dadb54c87ebef7c0ba00ce6483819cc18bbf4eb362e2ca5"
+              "url": "./firmware/keyball61/zmk-studio/keyball61_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_db_right_niceview.uf2",
+              "sha256": "61bf2384c371b1dc6901cb5d21b3c784b1dbadfc14ebf760e207c9061645d7ca"
             },
             {
               "name": "keyball61_db_right_oled.uf2",
@@ -2087,8 +2263,9 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 713728,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_db_right_oled.uf2",
-              "sha256": "d623e517a1af5e08f512ab9fc137ea563352e8febb29d9e5594b46b297bba995"
+              "url": "./firmware/keyball61/zmk-studio/keyball61_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_db_right_oled.uf2",
+              "sha256": "b1b55ce1cbf21f45cd719003caa467f92d903aac4699127d3576ea001ce2a81a"
             },
             {
               "name": "keyball61_lb_left_niceview.uf2",
@@ -2096,17 +2273,19 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 760320,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_lb_left_niceview.uf2",
-              "sha256": "edeb072b14bb43c0478d1633a518fab6b948f1f1df612c3a415cf99fb57d6973"
+              "url": "./firmware/keyball61/zmk-studio/keyball61_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_lb_left_niceview.uf2",
+              "sha256": "87dd4752cb6a0dc18d4be4f0af48ed8044c9dce274570a7aa9dd00bef899a461"
             },
             {
               "name": "keyball61_lb_left_oled.uf2",
               "role": "left",
               "variant": "lb-oled",
               "format": "uf2",
-              "size": 712192,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_lb_left_oled.uf2",
-              "sha256": "20e1f6d6d242f8d9cc02ddbb8617d150cebb6a6661878b10757099626e9a5c52"
+              "size": 712704,
+              "url": "./firmware/keyball61/zmk-studio/keyball61_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_lb_left_oled.uf2",
+              "sha256": "8ad460394b15c72bd8b49a9cb1ba8f20ed2bd6338cb9285d59de979941c204fa"
             },
             {
               "name": "keyball61_lb_right_niceview.uf2",
@@ -2114,7 +2293,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 536576,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_lb_right_niceview.uf2",
+              "url": "./firmware/keyball61/zmk-studio/keyball61_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_lb_right_niceview.uf2",
               "sha256": "444d22ed2e77d5e9b9c7e2a0d91293257a238e7ec258faa2ae2bd47e1d5f1a99"
             },
             {
@@ -2123,7 +2303,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 484864,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_lb_right_oled.uf2",
+              "url": "./firmware/keyball61/zmk-studio/keyball61_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_lb_right_oled.uf2",
               "sha256": "e4b76f0260c94dfc99f7054498ffd1bd7441e5503c676e5e535fe4e6fd557eb8"
             },
             {
@@ -2132,7 +2313,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 536576,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_nb_left_niceview.uf2",
+              "url": "./firmware/keyball61/zmk-studio/keyball61_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_nb_left_niceview.uf2",
               "sha256": "8c486fa16b005092e9790d677e7061480fcf654f5170ac8016f5b94d68a348be"
             },
             {
@@ -2141,7 +2323,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 484864,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_nb_left_oled.uf2",
+              "url": "./firmware/keyball61/zmk-studio/keyball61_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_nb_left_oled.uf2",
               "sha256": "a05a0324091de8932ade6987d87c9622385b084ccb32f2b827f056c848326ab3"
             },
             {
@@ -2150,8 +2333,9 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 753664,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_nb_right_niceview.uf2",
-              "sha256": "1ee70546bb86c8ea307834d885e3cfbb12b6ee9725597a7fcdfdf13b1e71eb01"
+              "url": "./firmware/keyball61/zmk-studio/keyball61_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_nb_right_niceview.uf2",
+              "sha256": "f99633eb13c37a36af0117e542e76aed715da0ba308a20e8a2f8c587b754dff8"
             },
             {
               "name": "keyball61_nb_right_oled.uf2",
@@ -2159,8 +2343,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 697856,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_nb_right_oled.uf2",
-              "sha256": "c06f19147006d07def245e96313532caaf131dc58cf6d89f6247b8d7fe8f4b92"
+              "url": "./firmware/keyball61/zmk-studio/keyball61_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_nb_right_oled.uf2",
+              "sha256": "355955b205c02c0f1fdcb07a4bfb9cde0b00310e388eacd5b0aac9abdc0e5b3c"
             },
             {
               "name": "keyball61_rb_left_niceview.uf2",
@@ -2168,7 +2353,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 536576,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_rb_left_niceview.uf2",
+              "url": "./firmware/keyball61/zmk-studio/keyball61_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_rb_left_niceview.uf2",
               "sha256": "6730b3fba28f33361af3ea9237bdf68e57aae8ff442bc7fb9ab638eda9746d35"
             },
             {
@@ -2177,7 +2363,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 484864,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_rb_left_oled.uf2",
+              "url": "./firmware/keyball61/zmk-studio/keyball61_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_rb_left_oled.uf2",
               "sha256": "572f61a027853d33e9b9606d78aebf34722047a028a63cf77132279dc63b47d6"
             },
             {
@@ -2186,8 +2373,9 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 760320,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_rb_right_niceview.uf2",
-              "sha256": "47a3988b1e6b6c1e78f574c7e30982d223dd1ed494f409e487d4fc39c001b800"
+              "url": "./firmware/keyball61/zmk-studio/keyball61_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_rb_right_niceview.uf2",
+              "sha256": "21c057e700383db509fa68753fdcfa15a8e92c77460422085eec13f567784604"
             },
             {
               "name": "keyball61_rb_right_oled.uf2",
@@ -2195,8 +2383,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 712192,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/keyball61_rb_right_oled.uf2",
-              "sha256": "1d7472f7abb34fd3af2a209a64d7bf2f20f8e7fda84eeea8a652d41068e2e8cc"
+              "url": "./firmware/keyball61/zmk-studio/keyball61_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/keyball61_rb_right_oled.uf2",
+              "sha256": "d06a47cd7c6d4ecbdc86a2ab5863d4399363c9f8aac02d611c1a8cdda4880ef5"
             },
             {
               "name": "settings_reset.uf2",
@@ -2204,7 +2393,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 92672,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/studio-1.0.0/settings_reset.uf2",
+              "url": "./firmware/keyball61/zmk-studio/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/zmk-studio-v1.0.1/settings_reset.uf2",
               "sha256": "4031c0b2f3482cd7070ea5c57b95f3713785c4ca61441bdd986d81fe7de16957"
             }
           ]
@@ -2215,10 +2405,10 @@
           "displayName": "DYA Studio",
           "editor": "dya",
           "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/宏/组合键/诊断",
-          "latest": "1.0.1",
-          "tagName": "dya-1.0.1",
-          "publishedAt": "2026-12-29T08:08:19Z",
-          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/dya-1.0.1",
+          "latest": "1.0.2",
+          "tagName": "DYA-v1.0.2",
+          "publishedAt": "2026-12-29T08:59:08Z",
+          "releaseUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/tag/DYA-v1.0.2",
           "artifacts": [
             {
               "name": "keyball61_db_left_niceview.uf2",
@@ -2226,7 +2416,8 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 750592,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_db_left_niceview.uf2",
+              "url": "./firmware/keyball61/dya/keyball61_db_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_db_left_niceview.uf2",
               "sha256": "94772e0e12f1c9d0a8e99e06babfb8c0b147f93eb49b4cf7d471532b9cc83ea4"
             },
             {
@@ -2235,7 +2426,8 @@
               "variant": "db-oled",
               "format": "uf2",
               "size": 707584,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_db_left_oled.uf2",
+              "url": "./firmware/keyball61/dya/keyball61_db_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_db_left_oled.uf2",
               "sha256": "67346f73e6e508aaeeff4ff6a4996d5b365cc384f67e35185c8b3fe1eed4e434"
             },
             {
@@ -2244,26 +2436,29 @@
               "variant": "db-nv",
               "format": "uf2",
               "size": 1183232,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_db_right_niceview.uf2",
-              "sha256": "40efbe8b057a58081059d75d8097a2b76ecea899cd0b3246f514edbc4cc7015e"
+              "url": "./firmware/keyball61/dya/keyball61_db_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_db_right_niceview.uf2",
+              "sha256": "ca2921d8ec93276396554a233d5488dcef7d43e595a5e8ddf53bd76562e1e3a9"
             },
             {
               "name": "keyball61_db_right_oled.uf2",
               "role": "right",
               "variant": "db-oled",
               "format": "uf2",
-              "size": 1140224,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_db_right_oled.uf2",
-              "sha256": "cfa9e2e41828f7bf0f39df6293b79bc772add58f6bd2b036acf48091f9a50b29"
+              "size": 1140736,
+              "url": "./firmware/keyball61/dya/keyball61_db_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_db_right_oled.uf2",
+              "sha256": "b87297e3ca9ecb041aed5e824131e6f18e67fc97ff22c37a8c68f8a2e75359fc"
             },
             {
               "name": "keyball61_lb_left_niceview.uf2",
               "role": "left",
               "variant": "lb-nv",
               "format": "uf2",
-              "size": 1181696,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_lb_left_niceview.uf2",
-              "sha256": "57105d3a58011adb3ad57f563a978dd10898dfcc4b835d305a2f1583ef9755fd"
+              "size": 1182208,
+              "url": "./firmware/keyball61/dya/keyball61_lb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_lb_left_niceview.uf2",
+              "sha256": "7e89368fc8625d9f68deba6904006acaada87c2901ad128b5a46d658d413c774"
             },
             {
               "name": "keyball61_lb_left_oled.uf2",
@@ -2271,8 +2466,9 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 1139200,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_lb_left_oled.uf2",
-              "sha256": "7152cb336c15d4c5ddbed5acc873800d4da4f307dd2e8d63e33716ad10e4e610"
+              "url": "./firmware/keyball61/dya/keyball61_lb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_lb_left_oled.uf2",
+              "sha256": "e1a0ee6ed39c985ed4a4b3c54d61d0fd970c8902fbe12bab71cf934a8067790b"
             },
             {
               "name": "keyball61_lb_right_niceview.uf2",
@@ -2280,7 +2476,8 @@
               "variant": "lb-nv",
               "format": "uf2",
               "size": 717824,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_lb_right_niceview.uf2",
+              "url": "./firmware/keyball61/dya/keyball61_lb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_lb_right_niceview.uf2",
               "sha256": "69e1807e139db53f812a3fca65feea506820c5f9a0052f80748a927758bab7bb"
             },
             {
@@ -2289,7 +2486,8 @@
               "variant": "lb-oled",
               "format": "uf2",
               "size": 666624,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_lb_right_oled.uf2",
+              "url": "./firmware/keyball61/dya/keyball61_lb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_lb_right_oled.uf2",
               "sha256": "9072a3c3547c2a53bf2e1e62f69e508087c367a62d93278804dae8fc05bc1c50"
             },
             {
@@ -2298,7 +2496,8 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 717824,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_nb_left_niceview.uf2",
+              "url": "./firmware/keyball61/dya/keyball61_nb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_nb_left_niceview.uf2",
               "sha256": "0ffd48d9512142b8baca2b03744710d47bad19de73b66cb38e253d1d752d51b8"
             },
             {
@@ -2307,7 +2506,8 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 666624,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_nb_left_oled.uf2",
+              "url": "./firmware/keyball61/dya/keyball61_nb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_nb_left_oled.uf2",
               "sha256": "39d25f05abfcaac1099a84987519eb0399cc6e1171e29c7d2e8dc7c368ccc372"
             },
             {
@@ -2316,8 +2516,9 @@
               "variant": "nb-nv",
               "format": "uf2",
               "size": 1106944,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_nb_right_niceview.uf2",
-              "sha256": "e6df0ea709b78ab4548298006124e87dd6e031a8e09e55285e997eb96542bf57"
+              "url": "./firmware/keyball61/dya/keyball61_nb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_nb_right_niceview.uf2",
+              "sha256": "862526c3e2bb6a3bafbd676a314db07aeb1574a4fc5c9696cd2d83e6308b9932"
             },
             {
               "name": "keyball61_nb_right_oled.uf2",
@@ -2325,8 +2526,9 @@
               "variant": "nb-oled",
               "format": "uf2",
               "size": 1056256,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_nb_right_oled.uf2",
-              "sha256": "d279879facde2f71c8059d4548058288db98e37cc995fe17e367e7c9cd5c8fe5"
+              "url": "./firmware/keyball61/dya/keyball61_nb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_nb_right_oled.uf2",
+              "sha256": "8787d8f1f6eaa533a7fbb04023c45d607c31aec399860f737c6cfad285e87f3b"
             },
             {
               "name": "keyball61_rb_left_niceview.uf2",
@@ -2334,7 +2536,8 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 717824,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_rb_left_niceview.uf2",
+              "url": "./firmware/keyball61/dya/keyball61_rb_left_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_rb_left_niceview.uf2",
               "sha256": "3b862eb562d5d82d46d8e1d2e85c0bd51c16a149f3c385c4317a3f633cf4c793"
             },
             {
@@ -2343,7 +2546,8 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 666624,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_rb_left_oled.uf2",
+              "url": "./firmware/keyball61/dya/keyball61_rb_left_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_rb_left_oled.uf2",
               "sha256": "e7857832bed369b8ac19e29ccf32b3fd28fe379356d7a6e13bf0d9dc31c284a5"
             },
             {
@@ -2352,8 +2556,9 @@
               "variant": "rb-nv",
               "format": "uf2",
               "size": 1181696,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_rb_right_niceview.uf2",
-              "sha256": "eaed09ef8ec0f389add17561990f04b9658dd4c0559b401b69d30520f7e46649"
+              "url": "./firmware/keyball61/dya/keyball61_rb_right_niceview.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_rb_right_niceview.uf2",
+              "sha256": "63e43e93edbbd607856d4650b7750802610a5d1af16616f0e418f6dfbd02f6ba"
             },
             {
               "name": "keyball61_rb_right_oled.uf2",
@@ -2361,8 +2566,9 @@
               "variant": "rb-oled",
               "format": "uf2",
               "size": 1139200,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/keyball61_rb_right_oled.uf2",
-              "sha256": "8c415045736357e07b372178124bff6b89085edb9e20593766bb57ad01bbf772"
+              "url": "./firmware/keyball61/dya/keyball61_rb_right_oled.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/keyball61_rb_right_oled.uf2",
+              "sha256": "b3877a44d73da7b31045cfb45ca517f58034bfd6cda278ebe040695d0b3cbafc"
             },
             {
               "name": "settings_reset.uf2",
@@ -2370,7 +2576,8 @@
               "variant": "all",
               "format": "uf2",
               "size": 108032,
-              "url": "https://github.com/tangbonze/zmk-config-keyball/releases/download/dya-1.0.1/settings_reset.uf2",
+              "url": "./firmware/keyball61/dya/settings_reset.uf2",
+              "fallbackUrl": "https://github.com/tangbonze/zmk-config-keyball/releases/download/DYA-v1.0.2/settings_reset.uf2",
               "sha256": "c4a080bbc8782321d27801b332cc1e0fdd56aaf066d59ddfa7bcae299456f1c8"
             }
           ]
