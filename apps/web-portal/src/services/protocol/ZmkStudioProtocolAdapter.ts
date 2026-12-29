@@ -240,6 +240,15 @@ export class ZmkStudioProtocolAdapter implements KeymapProtocolAdapter {
           index: idx,
           name: l.name || `Layout ${idx + 1}`,
           keyCount: l.keys.length,
+          keys: l.keys.map((k) => ({
+            width: k.width,
+            height: k.height,
+            x: k.x,
+            y: k.y,
+            r: k.r,
+            rx: k.rx,
+            ry: k.ry,
+          })),
         }));
         physicalLayouts = {
           activeIndex: pl.activeLayoutIndex ?? 0,

@@ -44,7 +44,7 @@ const EN_MESSAGES = {
     connect: 'Connect Keyboard',
     connecting: 'Connecting...',
     settingsTooltip: 'Proxy Settings',
-    languageTooltip: 'Switch language (EN / 中文)',
+    languageTooltip: 'Switch language (EN / ZH)',
   },
   bottomBar: {
     controlHidReady: (branch: string) => `0xFF69 Handshake (${branch})`,

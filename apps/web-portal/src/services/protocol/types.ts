@@ -17,10 +17,21 @@ export interface UnifiedCapabilities {
   transportLabel: string;
 }
 
+export interface UnifiedPhysicalKeyAttr {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+  r: number;
+  rx: number;
+  ry: number;
+}
+
 export interface UnifiedPhysicalLayout {
   index: number;
   name: string;
   keyCount: number;
+  keys?: UnifiedPhysicalKeyAttr[];
 }
 
 export interface UnifiedQmkSettings {

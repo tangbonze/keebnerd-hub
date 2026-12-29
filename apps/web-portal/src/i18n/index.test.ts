@@ -13,4 +13,25 @@ describe('i18n', () => {
     expect(readInitialLocale()).toBe('zh');
     expect(getMessages('zh').topBar.connect).toBe('连接键盘');
   });
+
+  it('contains zero CJK characters anywhere in English UI messages', () => {
+    const cjk = /[\u4e00-\u9fff]/;
+    const visit = (node: unknown, path: string): void => {
+      if (typeof node === 'string') {
+        expect(cjk.test(node), `${path}: ${node}`).toBe(false);
+        return;
+      }
+      if (typeof node === 'function') {
+        const out = String(node(0, 1, 'dya', 'Sofle'));
+        expect(cjk.test(out), `${path}(): ${out}`).toBe(false);
+        return;
+      }
+      if (node && typeof node === 'object') {
+        for (const [k, v] of Object.entries(node)) {
+          visit(v, `${path}.${k}`);
+        }
+      }
+    };
+    visit(getMessages('en'), 'en');
+  });
 });

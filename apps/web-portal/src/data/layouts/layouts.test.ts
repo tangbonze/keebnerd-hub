@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { CORNE_LAYOUT, resolveActiveLayoutKeys } from './index';
+import type { UnifiedPhysicalKeyAttr } from '../../services/protocol/types';
+
+function makeZmkKey(
+  x: number,
+  y: number,
+  width = 100,
+  height = 100,
+  r = 0,
+  rx = 0,
+  ry = 0,
+): UnifiedPhysicalKeyAttr {
+  return { x, y, width, height, r, rx, ry };
+}
+
+describe('resolveActiveLayoutKeys', () => {
+  it('returns default static layout keys when no firmware physicalLayouts are present', () => {
+    expect(resolveActiveLayoutKeys(CORNE_LAYOUT, undefined)).toBe(CORNE_LAYOUT.keys);
+    expect(resolveActiveLayoutKeys(CORNE_LAYOUT, { activeIndex: 0, layouts: [] })).toBe(
+      CORNE_LAYOUT.keys,
+    );
+  });
+
+  it('keeps static hand-tuned keys for active layout index 0 with matching key count', () => {
+    const mock6Col: UnifiedPhysicalKeyAttr[] = CORNE_LAYOUT.keys.map((k) =>
+      makeZmkKey(Math.round(k.x * 100), Math.round(k.y * 100)),
+    );
+    const resolved = resolveActiveLayoutKeys(CORNE_LAYOUT, {
+      activeIndex: 0,
+      layouts: [{ index: 0, name: '6 Columns', keyCount: 42, keys: mock6Col }],
+    });
+    expect(resolved).toBe(CORNE_LAYOUT.keys);
+  });
+
+  it('normalizes 5-column Corne (36 keys) from ZMK centi-units, re-baselines minX to 0, and keeps 1u sizing', () => {
+    // Simulated 36-key 5-column Corne starting at x=100 (1u inward from 6-col outer column)
+    const fiveColKeys: UnifiedPhysicalKeyAttr[] = [];
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 5; col++) {
+        fiveColKeys.push(makeZmkKey((col + 1) * 100, row * 100));
+      }
+      for (let col = 0; col < 5; col++) {
+        fiveColKeys.push(makeZmkKey((col + 8.5) * 100, row * 100));
+      }
+    }
+    // 6 thumb keys (including 150 centi-unit tall inner thumbs + rotation in centi-degrees)
+    fiveColKeys.push(
+      makeZmkKey(360, 315),
+      makeZmkKey(470, 322, 100, 100, 1200, 470, 322),
+      makeZmkKey(580, 338, 100, 150, 2400, 580, 338),
+      makeZmkKey(770, 338, 100, 150, -2400, 870, 338),
+      makeZmkKey(880, 322, 100, 100, -1200, 980, 322),
+      makeZmkKey(990, 315),
+    );
+
+    const resolved = resolveActiveLayoutKeys(CORNE_LAYOUT, {
+      activeIndex: 1,
+      layouts: [
+        { index: 0, name: '6 Columns', keyCount: 42 },
+        { index: 1, name: '5 Columns', keyCount: 36, keys: fiveColKeys },
+      ],
+    });
+
+    expect(resolved).toHaveLength(36);
+    expect(resolved[0].x).toBe(0);
+    expect(resolved[0].y).toBe(0);
+    expect(resolved[0].w).toBeUndefined();
+    expect(resolved[0].h).toBeUndefined();
+
+    const maxEndX = Math.max(...resolved.map((k) => k.x + (k.w ?? 1)));
+    const sixColMaxEndX = Math.max(...CORNE_LAYOUT.keys.map((k) => k.x + (k.w ?? 1)));
+    expect(maxEndX).toBeLessThan(sixColMaxEndX);
+
+    // Rotated inner thumb keys stay 1u and preserve rotation offset (rx - x) after minX=1 shift
+    const leftInnerThumb = resolved[32];
+    expect(leftInnerThumb.r).toBe(24);
+    expect(leftInnerThumb.x).toBe(4.8);
+    expect(leftInnerThumb.rx).toBe(4.8);
+    expect(leftInnerThumb.h).toBeUndefined();
+
+    const rightInnerThumb = resolved[33];
+    expect(rightInnerThumb.r).toBe(-24);
+    expect(rightInnerThumb.x).toBe(6.7);
+    expect(rightInnerThumb.rx).toBe(7.7);
+  });
+});

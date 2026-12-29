@@ -192,7 +192,7 @@ export class FirmwareService {
             ? lastError.message
             : String(lastError ?? 'Network/CORS blocked');
       throw new Error(
-        `Firmware download failed / 固件拉取失败 (${detail}). If fetching GitHub Releases directly, configure a CORS proxy in Settings or use a local .uf2/.zip file.`,
+        `Firmware download failed (${detail}). If fetching GitHub Releases directly, configure a CORS proxy in Settings or use a local .uf2/.zip file.`,
       );
     }
 
@@ -201,7 +201,7 @@ export class FirmwareService {
       const actual = await sha256Hex(buffer);
       if (actual.toLowerCase() !== artifact.sha256.toLowerCase()) {
         throw new Error(
-          `SHA-256 mismatch / 校验失败: expected ${artifact.sha256.slice(0, 12)}..., got ${actual.slice(0, 12)}...`,
+          `SHA-256 mismatch: expected ${artifact.sha256.slice(0, 12)}..., got ${actual.slice(0, 12)}...`,
         );
       }
     }

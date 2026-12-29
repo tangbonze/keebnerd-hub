@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, Info, Plus, Save, Trash2 } from 'lucide-react';
+import { resolveActiveLayoutKeys } from '../data/layouts';
 import type { KeyboardLayoutDef } from '../data/layouts/types';
 import { useI18n } from '../i18n';
 import { findActionById, formatActionLabels } from '../services/protocol/KeycodeCatalog';
@@ -23,6 +24,10 @@ export function CombosPanel({
   onSaveCombo,
 }: CombosPanelProps) {
   const { locale, t } = useI18n();
+  const activeKeys = useMemo(
+    () => resolveActiveLayoutKeys(layout, keymapState.physicalLayouts),
+    [layout, keymapState.physicalLayouts],
+  );
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [pickerTarget, setPickerTarget] = useState<
     { kind: 'trigger'; slot: number } | { kind: 'output' } | null
@@ -115,7 +120,15 @@ export function CombosPanel({
             const triggerLabel =
               c.mode === 'position'
                 ? c.keyPositions.length
-                  ? c.keyPositions.map((p) => layout.keys[p]?.label ?? `#${p}`).join(' + ')
+                  ? c.keyPositions
+                      .map((p) => {
+                        const b = keymapState.layers[0]?.bindings[p];
+                        if (b && b.id !== 'KC_TRNS' && b.id !== 'KC_NO') {
+                          return formatActionLabels(b, locale).label;
+                        }
+                        return activeKeys[p]?.label ?? `#${p}`;
+                      })
+                      .join(' + ')
                   : t.combos.unsetTrigger
                 : c.triggers.length
                   ? c.triggers.map((tItem) => formatActionLabels(tItem, locale).label).join(' + ')
@@ -330,12 +343,25 @@ export function CombosPanel({
                     <div
                       className="relative mx-auto"
                       style={{
-                        width: `${Math.max(...layout.keys.map((k) => k.x + (k.w ?? 1))) * MINI_UNIT}px`,
-                        height: `${(Math.max(...layout.keys.map((k) => k.y + (k.h ?? 1))) + 0.3) * MINI_UNIT}px`,
+                        width: `${Math.max(1, ...activeKeys.map((k) => k.x + (k.w ?? 1))) * MINI_UNIT}px`,
+                        height: `${(Math.max(1, ...activeKeys.map((k) => k.y + (k.h ?? 1))) + 0.3) * MINI_UNIT}px`,
                       }}
                     >
-                      {layout.keys.map((k) => {
+                      {activeKeys.map((k) => {
                         const active = activeCombo.keyPositions.includes(k.pos);
+                        const baseAction = keymapState.layers[0]?.bindings[k.pos];
+                        const keyLabel =
+                          baseAction && baseAction.id !== 'KC_TRNS' && baseAction.id !== 'KC_NO'
+                            ? formatActionLabels(baseAction, locale).label
+                            : k.label;
+                        let transform: string | undefined;
+                        let transformOrigin: string | undefined;
+                        if (k.r !== undefined) {
+                          const ox = ((k.rx ?? k.x) - k.x) * MINI_UNIT;
+                          const oy = ((k.ry ?? k.y) - k.y) * MINI_UNIT;
+                          transformOrigin = `${ox}px ${oy}px`;
+                          transform = `rotate(${k.r}deg)`;
+                        }
                         return (
                           <button
                             key={k.pos}
@@ -347,13 +373,15 @@ export function CombosPanel({
                               top: `${k.y * MINI_UNIT}px`,
                               width: `${(k.w ?? 1) * MINI_UNIT - MINI_GAP}px`,
                               height: `${(k.h ?? 1) * MINI_UNIT - MINI_GAP}px`,
+                              transform,
+                              transformOrigin,
                               backgroundColor: active ? 'var(--kn-accent)' : 'var(--kn-surface-2)',
                               borderColor: active ? 'var(--kn-accent)' : 'var(--kn-border)',
                               color: active ? 'var(--kn-accent-fg)' : 'var(--kn-text-muted)',
                             }}
                             className="flex cursor-pointer items-center justify-center rounded-md border text-[9px] font-medium"
                           >
-                            {k.label}
+                            {keyLabel}
                           </button>
                         );
                       })}

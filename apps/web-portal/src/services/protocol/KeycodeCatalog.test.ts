@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { KEYBOARD_LAYOUTS } from '../../data/layouts';
 import {
+  HOLD_TAP_KEY_OPTIONS,
+  KEYCODE_CATALOG,
   MOD_TAP_OPTIONS,
   QK_BOOTLOADER,
   QK_KB,
@@ -105,5 +108,40 @@ describe('KeycodeCatalog', () => {
     expect(formatActionLabels(mo1, 'zh').sublabel).toBe('按住切层');
     expect(zmkBindingToAction('runtime_tapdance', 0, 0).id).toBe('TD_0');
     expect(zmkBindingToAction('rtd', 2, 0).id).toBe('TD_2');
+  });
+
+  it('contains zero CJK characters in any keycode or preview binding when locale is EN', () => {
+    const cjk = /[\u4e00-\u9fff]/;
+
+    for (const item of KEYCODE_CATALOG) {
+      const en = formatActionLabels(item, 'en');
+      expect(cjk.test(en.label), `${item.id} label: ${en.label}`).toBe(false);
+      expect(cjk.test(en.sublabel ?? ''), `${item.id} sublabel: ${en.sublabel}`).toBe(false);
+    }
+
+    for (const tap of HOLD_TAP_KEY_OPTIONS) {
+      const lt = createLayerTapAction(1, tap);
+      const ltEn = formatActionLabels(lt, 'en');
+      expect(cjk.test(ltEn.label)).toBe(false);
+      expect(cjk.test(ltEn.sublabel ?? '')).toBe(false);
+
+      const mt = createModTapAction(MOD_TAP_OPTIONS[0], tap);
+      const mtEn = formatActionLabels(mt, 'en');
+      expect(cjk.test(mtEn.label)).toBe(false);
+      expect(cjk.test(mtEn.sublabel ?? '')).toBe(false);
+    }
+
+    for (const layout of Object.values(KEYBOARD_LAYOUTS)) {
+      for (const layer of layout.createPreviewLayers()) {
+        expect(cjk.test(layer.name)).toBe(false);
+        for (const binding of layer.bindings) {
+          const en = formatActionLabels(binding, 'en');
+          expect(cjk.test(en.label), `${layout.id} L${layer.index} ${binding.id}`).toBe(false);
+          expect(cjk.test(en.sublabel ?? ''), `${layout.id} L${layer.index} ${binding.id}`).toBe(
+            false,
+          );
+        }
+      }
+    }
   });
 });

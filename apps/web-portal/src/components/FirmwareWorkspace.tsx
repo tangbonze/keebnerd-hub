@@ -248,7 +248,7 @@ export function FirmwareWorkspace({
     }
 
     if (!isUf2Buffer(buffer)) {
-      throw new Error('Invalid UF2 firmware file / 无效的 UF2 固件文件');
+      throw new Error('Invalid UF2 firmware file');
     }
 
     // Flash directly via WebSerial (Adafruit nRF52 Bootloader SDK 11 DFU) — no UF2 drag needed!

@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { HoldTapModal } from './HoldTapModal';
+import { resolveActiveLayoutKeys } from '../data/layouts';
 import type { KeyboardLayoutDef } from '../data/layouts/types';
 import { useI18n } from '../i18n';
 import {
@@ -157,14 +158,25 @@ export function KeyboardCanvas({
     });
   }, [pickerTab, search, locale]);
 
+  const activeKeys = useMemo(
+    () => resolveActiveLayoutKeys(layout, keymapState.physicalLayouts),
+    [layout, keymapState.physicalLayouts],
+  );
+
+  useEffect(() => {
+    if (selectedKeyPos !== null && selectedKeyPos >= activeKeys.length) {
+      setSelectedKeyPos(activeKeys.length > 0 ? 0 : null);
+    }
+  }, [activeKeys.length, selectedKeyPos]);
+
   const canvasBounds = useMemo(() => {
-    const maxX = Math.max(...layout.keys.map((k) => k.x + (k.w ?? 1)));
-    const maxY = Math.max(...layout.keys.map((k) => k.y + (k.h ?? 1)));
+    const maxX = Math.max(1, ...activeKeys.map((k) => k.x + (k.w ?? 1)));
+    const maxY = Math.max(1, ...activeKeys.map((k) => k.y + (k.h ?? 1)));
     return {
       width: maxX * KEY_UNIT_PX + 20,
       height: maxY * KEY_UNIT_PX + 24,
     };
-  }, [layout]);
+  }, [activeKeys]);
 
   async function handlePickAction(action: UnifiedKeyAction) {
     if (keyboard && !isLiveConnected) {
@@ -659,7 +671,7 @@ export function KeyboardCanvas({
           {(keyTesterActive || testedPositions.length > 0) && keyTesterSupported && (
             <>
               <span style={{ color: 'var(--kn-text-muted)' }}>
-                {t.keymap.keyTesterCount(testedPositions.length, layout.keyCount)}
+                {t.keymap.keyTesterCount(testedPositions.length, activeKeys.length)}
               </span>
               <button
                 type="button"
@@ -689,7 +701,7 @@ export function KeyboardCanvas({
           }}
         >
           {/* Physical Keys */}
-          {layout.keys.map((key) => {
+          {activeKeys.map((key) => {
             const action = activeLayer?.bindings[key.pos];
             const selected = selectedEncoder === null && selectedKeyPos === key.pos;
             const isPressed = pressedSet.has(key.pos);
