@@ -143,6 +143,8 @@ export function inferKeyboardHeuristic(
     model = 'keyball39';
   } else if (lower.includes('hpd')) {
     model = 'hpd';
+  } else if (lower.includes('haili58') || lower.includes('haili')) {
+    model = 'haili58';
   }
 
   let branch: FirmwareBranchId = 'unknown';
@@ -171,7 +173,8 @@ export function inferKeyboardHeuristic(
             model === 'lily58' ||
             model === 'keyball39' ||
             model === 'keyball44' ||
-            model === 'keyball61'
+            model === 'keyball61' ||
+            model === 'haili58'
           ? 'left_central'
           : 'single',
     bootloaderCaps: { serialDfu: true, uf2: true },
@@ -231,6 +234,7 @@ export const SUPPORTED_CONTROL_MODELS = new Set([
   'keyball44',
   'keyball61',
   'hpd',
+  'haili58',
 ]);
 
 export function isSupportedControlModel(

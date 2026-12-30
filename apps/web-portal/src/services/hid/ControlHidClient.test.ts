@@ -276,4 +276,37 @@ describe('ControlHidClient', () => {
     expect(hpdInfo.splitRole).toBe('right_central');
     expect(hpdInfo.version).toBe('1.0.0');
   });
+
+  it('identifies Haili58 as left_central OLED in both heuristic and Control HID parsing', () => {
+    const hailiHeuristic = inferKeyboardHeuristic(
+      {
+        vendorId: 0x1d50,
+        productId: 0x615e,
+        productName: 'Haili58 by Keebnerd',
+        opened: false,
+        collections: [],
+      } as unknown as HIDDevice,
+    );
+    expect(hailiHeuristic.model).toBe('haili58');
+    expect(hailiHeuristic.splitRole).toBe('left_central');
+    expect(hailiHeuristic.variant).toBe('oled');
+
+    const hailiInfo = parseControlInfoPacket(
+      buildInfoPacket({
+        branch: 2,
+        role: 1,
+        caps: 3,
+        major: 1,
+        minor: 0,
+        patch: 0,
+        model: 'haili58',
+        variant: 'oled',
+      }),
+    );
+    expect(hailiInfo.model).toBe('haili58');
+    expect(hailiInfo.branch).toBe('zmk-studio');
+    expect(hailiInfo.variant).toBe('oled');
+    expect(hailiInfo.splitRole).toBe('left_central');
+    expect(hailiInfo.version).toBe('1.0.0');
+  });
 });

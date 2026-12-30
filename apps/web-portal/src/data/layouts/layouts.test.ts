@@ -111,4 +111,16 @@ describe('resolveActiveLayoutKeys', () => {
     expect(hpd.keys).toHaveLength(61);
     expect(hpd.guidedBoot).toEqual({ lowerPos: 59, raisePos: 48, bootPos: 50 });
   });
+
+  it('resolves Haili58 60-key OLED layout with dual encoders and boot guide', () => {
+    const haili = getKeyboardLayout('haili58', 'oled');
+    expect(haili.id).toBe('haili58');
+    expect(haili.keyCount).toBe(60);
+    expect(haili.hasEncoders).toBe(true);
+    expect(haili.encoders).toHaveLength(2);
+    expect(haili.keys).toHaveLength(60);
+    expect(haili.ftvMatrixToPos).toHaveLength(60);
+    expect(haili.guidedBoot).toEqual({ lowerPos: 56, raisePos: 57, bootPos: 59 });
+    expect(haili.createPreviewLayers()).toHaveLength(4);
+  });
 });

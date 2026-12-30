@@ -1,4 +1,5 @@
 import { CORNE_LAYOUT } from './corne';
+import { HAILI58_LAYOUT } from './haili58';
 import { HPD_LAYOUT } from './hpd';
 import { KEYBALL39_LAYOUT, KEYBALL44_LAYOUT, KEYBALL61_LAYOUT } from './keyball';
 import { LILY58_LAYOUT } from './lily58';
@@ -9,6 +10,7 @@ import type { KeyboardLayoutDef, KeyboardModelId, PhysicalKeyDef } from './types
 
 export * from './types';
 export { CORNE_LAYOUT } from './corne';
+export { HAILI58_LAYOUT } from './haili58';
 export { HPD_LAYOUT } from './hpd';
 export { KEYBALL39_LAYOUT, KEYBALL44_LAYOUT, KEYBALL61_LAYOUT } from './keyball';
 export { LILY58_LAYOUT } from './lily58';
@@ -24,6 +26,7 @@ export const KEYBOARD_LAYOUTS: Record<KeyboardModelId, KeyboardLayoutDef> = {
   keyball44: KEYBALL44_LAYOUT,
   keyball61: KEYBALL61_LAYOUT,
   hpd: HPD_LAYOUT,
+  haili58: HAILI58_LAYOUT,
 };
 
 export const SUPPORTED_MODEL_IDS: readonly KeyboardModelId[] = [
@@ -35,6 +38,7 @@ export const SUPPORTED_MODEL_IDS: readonly KeyboardModelId[] = [
   'keyball44',
   'keyball61',
   'hpd',
+  'haili58',
 ];
 
 export function normalizeModelId(model?: string | null): KeyboardModelId {
@@ -59,6 +63,9 @@ export function normalizeModelId(model?: string | null): KeyboardModelId {
   }
   if (lower.includes('hpd')) {
     return 'hpd';
+  }
+  if (lower.includes('haili58') || lower.includes('haili')) {
+    return 'haili58';
   }
   return 'sofle';
 }

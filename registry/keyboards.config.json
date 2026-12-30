@@ -297,6 +297,40 @@
           "description": "cormoran main+dya 增强栈，支持轨迹球实时调参/逐层编码器/宏/组合键/诊断"
         }
       }
+    },
+    {
+      "id": "haili58",
+      "displayName": "Haili58 (nRF52840)",
+      "repo": "tangbonze/zmk-config-Haili58",
+      "mcu": "nrf52840",
+      "layoutType": "split",
+      "productMatch": ["Haili58", "Haili58 by Keebnerd", "haili58"],
+      "variants": [
+        { "id": "oled", "label": "OLED (SSD1306)" }
+      ],
+      "branches": {
+        "zmk-vial": {
+          "gitBranch": "zmk-vial",
+          "displayName": "ZMK-Vial",
+          "editor": "vial",
+          "releasePrefix": "vial-",
+          "description": "支持 Vial 实时改键、宏、Tap Dance 与 Combos（WebHID + BLE）"
+        },
+        "zmk-studio": {
+          "gitBranch": "zmk-studio",
+          "displayName": "ZMK Studio",
+          "editor": "zmk-studio",
+          "releasePrefix": "studio-",
+          "description": "官方 ZMK v0.3.0 + 免解锁 ZMK Studio（WebSerial）"
+        },
+        "dya": {
+          "gitBranch": "DYA",
+          "displayName": "DYA Studio",
+          "editor": "dya",
+          "releasePrefix": "dya-",
+          "description": "cormoran main+dya 增强栈，支持逐层编码器/宏/组合键/诊断实时调校"
+        }
+      }
     }
   ]
 }
